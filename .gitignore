@@ -21,3 +21,4 @@ web/dist/
 # Misc
 .DS_Store
 .env
+*.tsbuildinfo
