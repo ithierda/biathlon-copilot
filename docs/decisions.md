@@ -4,13 +4,21 @@ Chaque choix structurant : le contexte, les options envisagées, la décision et
 
 ---
 
+## D10 · Tir balle par balle via les captures du chronométrage en direct (2026-12-04)
+- **Contexte** : l'API ne donne que les fautes par passage (D8). Le site biathlonresults.com, lui, rejoue chaque course depuis une « session » du chronométrage (Siwidata) : `api/SessionInfo?RaceId=` donne un jeton de lecture temporaire vers une capture compressée sur `ibu.blob.core.windows.net/sessions/`.
+- **Contenu** : pour chaque balle, son numéro, la cible, touché ou raté, le **temps depuis la balle précédente** et l'horodatage. Pour chaque passage, le couloir de tir, l'ordre des cibles, le temps de tir et le temps de pénalité. Champs de vent par balle présents mais vides. Disponible au moins depuis 2019-20.
+- **Validation** : en individuel, 99,5 % des passages (1 670 sur 1 678) donnent exactement le même nombre de fautes que l'API officielle. Les écarts sont des balles manquantes dans le flux.
+- **Décision** : collecte séparée (`copilot collect-shots`). Seules les tables extraites sont gardées, jamais les captures brutes (10 à 15 Mo chacune). Une pause de 2 s sépare deux téléchargements, et on télécharge d'abord la capture de la dernière course de l'étape, qui contient presque toutes les précédentes.
+- **Risque assumé** : ce format n'est pas documenté et peut changer. Le modèle de tir doit donc pouvoir se rabattre sur les données par passage (D8).
+- **Effet sur D8** : « Et si elle n'avait pas raté sa dernière balle ? » devient une question exacte.
+
 ## D9 · Extraction des PDF : des règles d'abord, le LLM en repli (proposé, 2026-12-04)
 - **Contexte** : les conditions de course figurent dans le PDF C82, dont la mise en page est stable depuis au moins 2022-23 (voir `docs/exploration.md`).
 - **Options** : (a) tout faire passer par un LLM ; (b) un modèle de vision ; (c) des règles, avec le LLM en repli quand la validation échoue.
 - **Décision** : (c), avec une mesure de la précision des deux voies sur un échantillon annoté.
 - **Pourquoi** : sur un document structuré, les règles sont plus justes, plus rapides et gratuites. On montre ainsi qu'on réserve le LLM aux cas où il apporte quelque chose.
 
-## D8 · Tir modélisé par passage, pas balle par balle (2026-12-04)
+## D8 · Tir modélisé par passage, pas balle par balle (2026-12-04, remplacé en partie par D10)
 - **Contexte** : l'API ne donne que les fautes par passage (`"1+0"`).
 - **Décision** : loi binomiale sur 5 balles par passage. L'agent « Et si » traduit « la dernière balle » en « une faute de moins sur ce passage » et l'indique dans sa réponse.
 

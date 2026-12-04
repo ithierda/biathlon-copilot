@@ -31,7 +31,7 @@
 | `SKIT` | temps de ski en individuel uniquement | |
 | `PURS` | temps de la poursuite seule | |
 
-### ⚠️ Correction d'une hypothèse du cahier des charges
+### ⚠️ Correction d'une hypothèse du cahier des charges (puis résolue : voir §2 bis)
 
 **Il n'y a pas de tir balle par balle.** On n'a que le **nombre de fautes par passage** (`"1+0"`), ce qui suffit pour modéliser *P(0 faute sur un passage)* et le nombre de fautes (loi binomiale sur 5 balles), mais pas l'ordre des balles. Une question comme « et si elle n'avait pas raté sa **dernière** balle ? » se traduira donc par « une faute de moins sur ce passage ». C'est sans conséquence sur le calcul, mais il faudra le formuler honnêtement dans « Et si ».
 
@@ -49,6 +49,19 @@
 Le format de C82 est identique en 2022-23 et en 2025-26. Le texte s'extrait proprement avec `pdfplumber`, sans OCR.
 
 **Conséquence pour l'agent d'extraction.** De simples règles (expressions régulières) suffiront probablement pour atteindre près de 100 % de précision sur C82. Je propose donc d'**extraire d'abord avec des règles**, de ne passer **au LLM qu'en cas d'échec** de la validation (champ manquant, valeur hors bornes), et de **mesurer les deux** sur un échantillon annoté à la main. Ce sera plus honnête, et c'est un bon argument en entretien : *on n'utilise le LLM que là où il apporte quelque chose*.
+
+## 2 bis. Le tir balle par balle existe, dans les captures du chronométrage en direct ✅
+
+`api/SessionInfo?RaceId=` donne un jeton de lecture vers `ibu.blob.core.windows.net/sessions/<course>.initchangeset.session.js`. C'est du JSON compressé (deflate + base64) qui reconstruit tout le graphe d'objets d'une étape : Starter → `RaceData["S1"…]` → `BTHShooting` → `Shots[]`. Les temps sont en microsecondes.
+
+| Niveau | Champs |
+|---|---|
+| Balle | `ShotNr`, `TargetNr`, `Hit`, `IntervalTime` (temps depuis la balle précédente ; pour la 1re balle, depuis l'arrivée sur le tapis), `DayTime` ; `WindMPS` et `WindDegrees` vides |
+| Passage | `LaneNr` (couloir), `Target` (ordre des cibles), `ShootingTime`, `PenaltyTime`, `ArrivalTime`, `DepartureTime`, `MissedShots`, `SpareRounds` |
+
+- En individuel, **99,5 %** des passages concordent exactement avec l'API. Disponible au moins depuis 2019-20.
+- En relais, le Starter est l'équipe et les passages sont numérotés de 1 à 8 : relais = (passage+1)//2.
+- Taux de réussite par rang de balle (sprint F, Östersund) : de 80 à 83 %, sans « dernière balle » nettement plus ratée sur cet échantillon. On le testera sur les 5 saisons.
 
 ## 3. Bonus : météo en direct au stade
 
