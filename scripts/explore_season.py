@@ -15,9 +15,11 @@ import sys
 from collections import Counter, defaultdict
 from pathlib import Path
 
+import requests
+
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "pipeline"))
 
-from copilot.collect.ibu import IBUClient  # noqa: E402
+from copilot.collect.ibu import IBUClient
 
 OUT = Path(__file__).resolve().parents[1] / "data" / "exploration"
 ANALYTIC_TYPES = ["CRST", "RNGT", "STTM", "SKIT", "PURS", "CRS1", "RNG1", "S1TM"]
@@ -81,7 +83,7 @@ def main() -> None:
         for t in ANALYTIC_TYPES:
             try:
                 a = client.analytic(rid, t)
-            except Exception as exc:  # some types do not exist for some disciplines
+            except requests.RequestException as exc:  # some types do not exist for some disciplines
                 print(f"  Analytic {t}: error {exc}")
                 continue
             arows = a.get("Results", [])
