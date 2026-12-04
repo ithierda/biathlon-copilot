@@ -1,0 +1,447 @@
+{
+ "engine": "qwen2.5-0.5b",
+ "model": "Qwen2.5-0.5B-Instruct-GGUF/qwen2.5-0.5b-instruct-q4_k_m.gguf",
+ "cases": 24,
+ "calls": 48,
+ "json_valid": 0.4167,
+ "verified_first_try": 0.0,
+ "llm_text_published": 0.0,
+ "invented_number": 0.0,
+ "athlete_not_in_race": 0.0,
+ "shape_issue": 1.0,
+ "latency_ms_p50": 21433,
+ "latency_ms_p95": 24422,
+ "tokens_per_s": 30.2,
+ "examples": [
+  {
+   "race": "Individuel 15 km femmes",
+   "summary": "Lou Jeanmonnot part favorite avec 17 % de chances de victoire, devant Franziska Preuss (13 %).",
+   "favourites": [
+    {
+     "ibu_id": "BTFRA22810199801",
+     "text": "Lou Jeanmonnot : podium 35 %, point fort : le ski (4e du plateau), tir couché 93 % et debout 88 %."
+    },
+    {
+     "ibu_id": "BTGER21103199401",
+     "text": "Franziska Preuss : podium 30 %, point fort : le ski (6e du plateau), tir couché 94 % et debout 87 %."
+    },
+    {
+     "ibu_id": "BTITA20402199501",
+     "text": "Lisa Vittozzi : podium 19 %, point fort : le ski (13e du plateau), tir couché 90 % et debout 90 %."
+    }
+   ],
+   "fallback": true
+  },
+  {
+   "race": "Individuel 15 km femmes",
+   "summary": "Lou Jeanmonnot part favorite avec 17 % de chances de victoire, devant Franziska Preuss (10 %).",
+   "favourites": [
+    {
+     "ibu_id": "BTFRA22810199801",
+     "text": "Lou Jeanmonnot : podium 37 %, point fort : le ski (4e du plateau), tir couché 94 % et debout 88 %."
+    },
+    {
+     "ibu_id": "BTGER21103199401",
+     "text": "Franziska Preuss : podium 25 %, point fort : le ski (8e du plateau), tir couché 93 % et debout 87 %."
+    },
+    {
+     "ibu_id": "BTITA20402199501",
+     "text": "Lisa Vittozzi : podium 24 %, point fort : la vitesse au pas de tir (4e du plateau), tir couché 89 % et debout 91 %."
+    }
+   ],
+   "fallback": true
+  },
+  {
+   "race": "Individuel 15 km femmes",
+   "summary": "Lou Jeanmonnot part favorite avec 19 % de chances de victoire, devant Lisa Vittozzi (10 %).",
+   "favourites": [
+    {
+     "ibu_id": "BTFRA22810199801",
+     "text": "Lou Jeanmonnot : podium 37 %, point fort : le ski (3e du plateau), tir couché 94 % et debout 88 %."
+    },
+    {
+     "ibu_id": "BTITA20402199501",
+     "text": "Lisa Vittozzi : podium 24 %, point fort : la vitesse au pas de tir (3e du plateau), tir couché 89 % et debout 90 %."
+    },
+    {
+     "ibu_id": "BTSWE22602199901",
+     "text": "Elvira Oeberg : podium 18 %, point fort : le ski (4e du plateau), tir couché 86 % et debout 85 %."
+    }
+   ],
+   "fallback": true
+  }
+ ],
+ "issues": [
+  {
+   "race_id": "BT2526SWRLCP01SWIN",
+   "attempt": 1,
+   "issues": [
+    "favoris manquants ou dans le désordre"
+   ]
+  },
+  {
+   "race_id": "BT2526SWRLCP01SWIN",
+   "attempt": 2,
+   "issues": [
+    "favoris manquants ou dans le désordre",
+    "texte trop court pour PREUSS"
+   ]
+  },
+  {
+   "race_id": "BT2526SWRLOG__SWIN",
+   "attempt": 1,
+   "issues": [
+    "json: Unterminated string starting at: line 1 column 13 (char 12)"
+   ]
+  },
+  {
+   "race_id": "BT2526SWRLOG__SWIN",
+   "attempt": 2,
+   "issues": [
+    "favoris manquants ou dans le désordre",
+    "texte trop court pour PREUSS",
+    "texte trop court pour VITTOZZI"
+   ]
+  },
+  {
+   "race_id": "BT2526SWRLCP07SWIN",
+   "attempt": 1,
+   "issues": [
+    "json: Unterminated string starting at: line 1 column 12 (char 11)"
+   ]
+  },
+  {
+   "race_id": "BT2526SWRLCP07SWIN",
+   "attempt": 2,
+   "issues": [
+    "json: Unterminated string starting at: line 1 column 1559 (char 1558)"
+   ]
+  },
+  {
+   "race_id": "BT2627SWRLCP01SWIN",
+   "attempt": 1,
+   "issues": [
+    "json: Unterminated string starting at: line 1 column 1527 (char 1526)"
+   ]
+  },
+  {
+   "race_id": "BT2627SWRLCP01SWIN",
+   "attempt": 2,
+   "issues": [
+    "favoris manquants ou dans le désordre",
+    "texte trop court pour VITTOZZI"
+   ]
+  },
+  {
+   "race_id": "BT2526SWRLCP01SMIN",
+   "attempt": 1,
+   "issues": [
+    "favoris manquants ou dans le désordre",
+    "le texte de LAEGREID ne le ou la nomme pas",
+    "texte trop court pour LAEGREID"
+   ]
+  },
+  {
+   "race_id": "BT2526SWRLCP01SMIN",
+   "attempt": 2,
+   "issues": [
+    "json: Unterminated string starting at: line 1 column 1239 (char 1238)"
+   ]
+  },
+  {
+   "race_id": "BT2526SWRLOG__SMIN",
+   "attempt": 1,
+   "issues": [
+    "favoris manquants ou dans le désordre"
+   ]
+  },
+  {
+   "race_id": "BT2526SWRLOG__SMIN",
+   "attempt": 2,
+   "issues": [
+    "json: Unterminated string starting at: line 1 column 1553 (char 1552)"
+   ]
+  },
+  {
+   "race_id": "BT2526SWRLCP07SMIN",
+   "attempt": 1,
+   "issues": [
+    "json: Unterminated string starting at: line 1 column 1853 (char 1852)"
+   ]
+  },
+  {
+   "race_id": "BT2526SWRLCP07SMIN",
+   "attempt": 2,
+   "issues": [
+    "favoris manquants ou dans le désordre",
+    "texte trop court pour LAEGREID"
+   ]
+  },
+  {
+   "race_id": "BT2627SWRLCP01SMIN",
+   "attempt": 1,
+   "issues": [
+    "json: Unterminated string starting at: line 1 column 1549 (char 1548)"
+   ]
+  },
+  {
+   "race_id": "BT2627SWRLCP01SMIN",
+   "attempt": 2,
+   "issues": [
+    "json: 1 validation error for Narration\nfavourites\n  List should have at most 8 items after validation, not 9 [type=too_long, input_value=[{'ibu_id': 'BTNOR1200219...jevdal (victoire 6 %)'}], input_type=list"
+   ]
+  },
+  {
+   "race_id": "BT2526SWRLCP01SWSP",
+   "attempt": 1,
+   "issues": [
+    "json: Unterminated string starting at: line 1 column 1544 (char 1543)"
+   ]
+  },
+  {
+   "race_id": "BT2526SWRLCP01SWSP",
+   "attempt": 2,
+   "issues": [
+    "json: Unterminated string starting at: line 1 column 12 (char 11)"
+   ]
+  },
+  {
+   "race_id": "BT2526SWRLCP02SWSP",
+   "attempt": 1,
+   "issues": [
+    "json: Unterminated string starting at: line 1 column 1526 (char 1525)"
+   ]
+  },
+  {
+   "race_id": "BT2526SWRLCP02SWSP",
+   "attempt": 2,
+   "issues": [
+    "json: 1 validation error for Narration\nfavourites\n  List should have at least 1 item after validation, not 0 [type=too_short, input_value=[], input_type=list]\n    For further information visit https://error"
+   ]
+  },
+  {
+   "race_id": "BT2526SWRLCP03SWSP",
+   "attempt": 1,
+   "issues": [
+    "favoris manquants ou dans le désordre",
+    "texte trop court pour JEANMONNOT",
+    "le texte de OEBERG ne le ou la nomme pas",
+    "texte trop court pour OEBERG",
+    "le texte de PREUSS ne le ou la nomme pas",
+    "texte trop court pour PREUSS"
+   ]
+  },
+  {
+   "race_id": "BT2526SWRLCP03SWSP",
+   "attempt": 2,
+   "issues": [
+    "favoris manquants ou dans le désordre"
+   ]
+  },
+  {
+   "race_id": "BT2526SWRLCP04SWSP",
+   "attempt": 1,
+   "issues": [
+    "json: Unterminated string starting at: line 1 column 1557 (char 1556)"
+   ]
+  },
+  {
+   "race_id": "BT2526SWRLCP04SWSP",
+   "attempt": 2,
+   "issues": [
+    "json: Unterminated string starting at: line 1 column 1557 (char 1556)"
+   ]
+  },
+  {
+   "race_id": "BT2526SWRLCP01SMSP",
+   "attempt": 1,
+   "issues": [
+    "favoris manquants ou dans le désordre",
+    "le texte de SAMUELSSON ne le ou la nomme pas",
+    "texte trop court pour SAMUELSSON"
+   ]
+  },
+  {
+   "race_id": "BT2526SWRLCP01SMSP",
+   "attempt": 2,
+   "issues": [
+    "json: 1 validation error for Narration\nsummary\n  String should have at most 600 characters [type=string_too_long, input_value='La course Sprint 10 km m...nsiluoma (victoire 8%).', input_type=str]\n    For fu"
+   ]
+  },
+  {
+   "race_id": "BT2526SWRLCP02SMSP",
+   "attempt": 1,
+   "issues": [
+    "favoris manquants ou dans le désordre",
+    "texte trop court pour LAEGREID"
+   ]
+  },
+  {
+   "race_id": "BT2526SWRLCP02SMSP",
+   "attempt": 2,
+   "issues": [
+    "json: Unterminated string starting at: line 1 column 1498 (char 1497)"
+   ]
+  },
+  {
+   "race_id": "BT2526SWRLCP03SMSP",
+   "attempt": 1,
+   "issues": [
+    "favoris manquants ou dans le désordre",
+    "le texte de LAEGREID ne le ou la nomme pas",
+    "le texte de PERROT ne le ou la nomme pas",
+    "le texte de FILLON MAILLET ne le ou la nomme pas"
+   ]
+  },
+  {
+   "race_id": "BT2526SWRLCP03SMSP",
+   "attempt": 2,
+   "issues": [
+    "favoris manquants ou dans le désordre",
+    "texte trop court pour LAEGREID",
+    "texte trop court pour PERROT",
+    "texte trop court pour FILLON MAILLET"
+   ]
+  },
+  {
+   "race_id": "BT2526SWRLCP04SMSP",
+   "attempt": 1,
+   "issues": [
+    "favoris manquants ou dans le désordre",
+    "le texte de GIACOMEL ne le ou la nomme pas",
+    "texte trop court pour GIACOMEL"
+   ]
+  },
+  {
+   "race_id": "BT2526SWRLCP04SMSP",
+   "attempt": 2,
+   "issues": [
+    "favoris manquants ou dans le désordre",
+    "le texte de GIACOMEL ne le ou la nomme pas",
+    "texte trop court pour GIACOMEL"
+   ]
+  },
+  {
+   "race_id": "BT2526SWRLCP01SWPU",
+   "attempt": 1,
+   "issues": [
+    "json: Unterminated string starting at: line 1 column 1518 (char 1517)"
+   ]
+  },
+  {
+   "race_id": "BT2526SWRLCP01SWPU",
+   "attempt": 2,
+   "issues": [
+    "json: Unterminated string starting at: line 1 column 1729 (char 1728)"
+   ]
+  },
+  {
+   "race_id": "BT2526SWRLCP02SWPU",
+   "attempt": 1,
+   "issues": [
+    "json: Unterminated string starting at: line 1 column 1619 (char 1618)"
+   ]
+  },
+  {
+   "race_id": "BT2526SWRLCP02SWPU",
+   "attempt": 2,
+   "issues": [
+    "favoris manquants ou dans le désordre"
+   ]
+  },
+  {
+   "race_id": "BT2526SWRLCP03SWPU",
+   "attempt": 1,
+   "issues": [
+    "json: Unterminated string starting at: line 1 column 1561 (char 1560)"
+   ]
+  },
+  {
+   "race_id": "BT2526SWRLCP03SWPU",
+   "attempt": 2,
+   "issues": [
+    "json: Unterminated string starting at: line 1 column 12 (char 11)"
+   ]
+  },
+  {
+   "race_id": "BT2526SWRLCP04SWPU",
+   "attempt": 1,
+   "issues": [
+    "favoris manquants ou dans le désordre",
+    "le texte de SIMON ne le ou la nomme pas",
+    "texte trop court pour SIMON"
+   ]
+  },
+  {
+   "race_id": "BT2526SWRLCP04SWPU",
+   "attempt": 2,
+   "issues": [
+    "favoris manquants ou dans le désordre",
+    "le texte de SIMON ne le ou la nomme pas",
+    "texte trop court pour SIMON",
+    "le résumé ne nomme pas le ou la favorite"
+   ]
+  },
+  {
+   "race_id": "BT2526SWRLCP01SMPU",
+   "attempt": 1,
+   "issues": [
+    "json: Unterminated string starting at: line 1 column 1556 (char 1555)"
+   ]
+  },
+  {
+   "race_id": "BT2526SWRLCP01SMPU",
+   "attempt": 2,
+   "issues": [
+    "json: Unterminated string starting at: line 1 column 1679 (char 1678)"
+   ]
+  },
+  {
+   "race_id": "BT2526SWRLCP02SMPU",
+   "attempt": 1,
+   "issues": [
+    "favoris manquants ou dans le désordre",
+    "le texte de PERROT ne le ou la nomme pas",
+    "texte trop court pour PERROT"
+   ]
+  },
+  {
+   "race_id": "BT2526SWRLCP02SMPU",
+   "attempt": 2,
+   "issues": [
+    "json: Unterminated string starting at: line 1 column 1463 (char 1462)"
+   ]
+  },
+  {
+   "race_id": "BT2526SWRLCP03SMPU",
+   "attempt": 1,
+   "issues": [
+    "json: Unterminated string starting at: line 1 column 12 (char 11)"
+   ]
+  },
+  {
+   "race_id": "BT2526SWRLCP03SMPU",
+   "attempt": 2,
+   "issues": [
+    "json: 1 validation error for Narration\nsummary\n  String should have at most 600 characters [type=string_too_long, input_value='La course Poursuite 12,5...d et ski 8e du plateau.', input_type=str]\n    For fu"
+   ]
+  },
+  {
+   "race_id": "BT2526SWRLCP04SMPU",
+   "attempt": 1,
+   "issues": [
+    "json: Unterminated string starting at: line 1 column 1422 (char 1421)"
+   ]
+  },
+  {
+   "race_id": "BT2526SWRLCP04SMPU",
+   "attempt": 2,
+   "issues": [
+    "favoris manquants ou dans le désordre",
+    "le texte de GIACOMEL ne le ou la nomme pas",
+    "texte trop court pour GIACOMEL"
+   ]
+  }
+ ],
+ "generated_at": "2026-12-04T17:22:27+00:00"
+}
