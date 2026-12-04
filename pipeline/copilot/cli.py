@@ -29,6 +29,8 @@ def main() -> None:
     sh.add_argument("--to", dest="last", default=cur)
     ex = sub.add_parser("export", help="warehouse -> web/public/data/*.json")
     ex.add_argument("--season", default=cur)
+    sub.add_parser("predict", help="forecasts for the races of the next 10 days")
+    sub.add_parser("backtest", help="score the prediction model on past seasons (make eval)")
     args = ap.parse_args()
 
     if args.cmd == "collect":
@@ -44,6 +46,15 @@ def main() -> None:
         from .export.site import export
 
         print("Export:", export(args.season))
+
+    elif args.cmd == "predict":
+        from .predict.run import predict_upcoming
+
+        print("Predict:", predict_upcoming())
+    elif args.cmd == "backtest":
+        from .predict.run import backtest, print_backtest
+
+        print_backtest(backtest())
 
 
 if __name__ == "__main__":
