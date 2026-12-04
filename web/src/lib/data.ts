@@ -86,6 +86,9 @@ export interface Explanation {
   favourites: { ibu_id: string; text: string }[];
   verified: boolean;
   model: string;
+  fallback: boolean;
+  attempts: number;
+  rejected_issues: string[];
 }
 
 export interface RaceForecast {

@@ -34,10 +34,14 @@ export function ForecastPage() {
           <ul className="explain__list">
             {data.explanation.favourites.map(f => {
               const a = data.athletes.find(x => x.ibu_id === f.ibu_id);
-              return <li key={f.ibu_id}><b>{a ? displayName(a.name) : ''}</b> {f.text}</li>;
+              return <li key={f.ibu_id}><span className="explain__flag">{a ? flag(a.nat) : ""}</span> {f.text}</li>;
             })}
           </ul>
-          <p className="explain__foot">Texte rédigé par {data.explanation.model}, un petit modèle open source, à partir des seuls chiffres ci-dessous.</p>
+          <p className="explain__foot">
+            {data.explanation.fallback
+              ? <>Le texte du modèle de langue a été refusé par l'agent vérificateur ({data.explanation.rejected_issues[0]}) : voici le texte de secours, écrit sans LLM à partir des mêmes chiffres.</>
+              : <>Texte rédigé par {data.explanation.model.split('/')[0]}, un petit modèle open source, à partir des seuls chiffres ci-dessous, puis contrôlé par l'agent vérificateur{data.explanation.attempts > 1 ? ' (accepté au 2e essai)' : ''}.</>}
+          </p>
         </section>
       )}
 

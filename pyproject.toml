@@ -12,6 +12,10 @@ dependencies = [
     "numpy>=2.5.5",
 ]
 
+[project.optional-dependencies]
+# Only where a model runs (CI narrator, local tests): `uv sync --extra llm`
+llm = ["llama-cpp-python==0.3.38", "huggingface_hub>=0.30"]
+
 [dependency-groups]
 dev = ["ruff>=0.6", "pytest>=8"]
 

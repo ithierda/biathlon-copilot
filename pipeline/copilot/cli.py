@@ -30,6 +30,14 @@ def main() -> None:
     ex = sub.add_parser("export", help="warehouse -> web/public/data/*.json")
     ex.add_argument("--season", default=cur)
     sub.add_parser("predict", help="forecasts for the races of the next 10 days")
+    na = sub.add_parser("narrate", help="LLM explanations of upcoming forecasts (+ verifier)")
+    na.add_argument("--engine", default="qwen3-4b",
+                    help="qwen3-4b | gemma3-4b | qwen2.5-3b | qwen2.5-0.5b | repo:file | template")
+    na.add_argument("--force", action="store_true", help="re-narrate even if facts are unchanged")
+    ev = sub.add_parser("eval-narrator", help="compare LLM engines on fixed narrator cases")
+    ev.add_argument("--build", action="store_true", help="rebuild the case file")
+    ev.add_argument("--engine", help="engine to score")
+    ev.add_argument("--summary", action="store_true", help="merge results for the site")
     sub.add_parser("backtest", help="score the prediction model on past seasons (make eval)")
     args = ap.parse_args()
 
@@ -51,6 +59,20 @@ def main() -> None:
         from .predict.run import predict_upcoming
 
         print("Predict:", predict_upcoming())
+    elif args.cmd == "narrate":
+        from .agents.narrator import narrate_cli
+
+        print("Narrate:", narrate_cli(args.engine, args.force))
+    elif args.cmd == "eval-narrator":
+        from .agents import eval_narrator as ev_
+
+        if args.build:
+            print("Cases:", ev_.build_cases())
+        if args.engine:
+            r = ev_.run_engine(args.engine)
+            print({k: v for k, v in r.items() if k not in ("examples", "issues")})
+        if args.summary:
+            print("Summary:", ev_.summary())
     elif args.cmd == "backtest":
         from .predict.run import backtest, print_backtest
 

@@ -10,6 +10,10 @@ on:
     branches: [main]
     paths: ['pipeline/**', 'uv.lock', '.github/workflows/data.yml']
 
+env:
+  NARRATOR_ENGINE: qwen3-4b   # chosen by the narrator eval (D14)
+  HF_HUB_DISABLE_XET: '1'
+
 concurrency:
   group: data-refresh
   cancel-in-progress: false
@@ -51,6 +55,18 @@ jobs:
           uv run copilot predict
           uv run copilot backtest
 
+      # Batch LLM (D5): only forecasts whose facts changed are narrated, then verified.
+      - name: Model cache
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/huggingface/hub
+          key: gguf-${{ env.NARRATOR_ENGINE }}
+
+      - name: Narrate forecasts (small open-source LLM + verifier)
+        run: |
+          uv sync --frozen --extra llm
+          uv run copilot narrate --engine "$NARRATOR_ENGINE"
+
       - name: Export site data
         run: uv run copilot export
 
@@ -62,6 +78,7 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add data/warehouse web/public/data
+          if [ -d data/llm_logs ]; then git add data/llm_logs; fi
           uv run python scripts/drop_unchanged.py
           # Timestamps alone (manifest.json, meta.json) are not worth a commit and a redeploy
           if [ -z "$(git diff --cached --name-only | grep -vE '(manifest|meta)\.json$')" ]; then

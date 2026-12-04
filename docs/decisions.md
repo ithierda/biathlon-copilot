@@ -4,6 +4,20 @@ Chaque choix structurant : le contexte, les options envisagées, la décision et
 
 ---
 
+## D14 · Narrateur LLM + vérificateur déterministe (2026-12-04)
+- **Rôle du LLM** : il **raconte**, il ne calcule rien. Python prépare une fiche de faits par course (probabilités, rang du ski dans le plateau, réussite au tir, derniers résultats, écart au départ), déjà arrondis et formulés en français. Le modèle écrit un JSON `{summary, favourites[]}` à partir de cette fiche (prompt versionné : `pipeline/copilot/prompts/narrator.md`).
+- **Sortie contrainte** : llama.cpp force la structure du JSON par une grammaire tirée du schéma Pydantic. Les bornes de longueur sont retirées de la grammaire (elles la rendaient énorme) et vérifiées après coup.
+- **Vérificateur déterministe** (`agents/verifier.py`), pas un second LLM :
+  - chaque nombre du texte doit figurer dans la fiche ;
+  - aucun athlète absent de la course ;
+  - chaque favori a sa phrase, qui le nomme ;
+  - pas de consigne recopiée.
+  En cas d'échec, un second essai liste les erreurs au modèle. S'il échoue encore, c'est un **texte de secours sans LLM** qui s'affiche, et le site le dit.
+- **Journal** : chaque appel est consigné dans `data/llm_logs/` (prompt, modèle, latence, jetons, validité, problèmes relevés).
+- **Choix du modèle par l'éval** : 24 pronostics figés de courses passées (`data/evals/narrator_cases.jsonl`) passent par chaque candidat de D5. Le workflow `narrator-eval.yml` les fait tourner sur le runner gratuit, et la comparaison est publiée sur le site. Qwen3-4B reste le modèle par défaut tant que l'éval n'a pas tranché.
+- **Constat local** (Mac M1, 8 Go, 2 Go de disque libre, d'où des essais avec Qwen2.5-0.5B seulement) : le 0,5B recopie les consignes ou coupe son JSON. Le vérificateur le rejette à chaque fois, ce qui montre que le garde-fou fonctionne, mais confirme qu'il faut au moins 3 à 4 milliards de paramètres.
+- **Coût** : la narration ne tourne que si la fiche de faits d'une course a changé (empreinte `facts_hash`), et le modèle n'est chargé qu'à ce moment-là.
+
 ## D13 · Moteur de pronostic : trois modèles simples + Monte-Carlo (2026-12-04)
 - **Constat de départ** : sur 5 saisons, le temps final se décompose en écart au départ + temps de ski (CRST) + temps au pas de tir (RNGT) + un coût par faute (24 à 27 s de boucle, 60 s en individuel, 45 s en individuel court), avec un résidu de 10 à 15 s.
 - **Modèles** (`pipeline/copilot/predict/`) :

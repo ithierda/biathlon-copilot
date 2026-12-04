@@ -19,7 +19,7 @@ from pathlib import Path
 import polars as pl
 
 from ..collect.warehouse import current_season
-from ..export.site import OUT, race_label
+from ..export.site import OUT, ROOT, race_label  # noqa: F401 (ROOT re-exported)
 from .backtest import report, run
 from .contracts import AthleteForecast, RaceForecast
 from .data import History, load_history
