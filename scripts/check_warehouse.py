@@ -54,6 +54,21 @@ def main() -> None:
         (pl.col("misses") == 0).mean().alias("p_clean"),
     ).sort("position"))
 
+    print("\n== Shot-by-shot (live snapshots) vs official per-bout misses (individual races)")
+    shots = t("shots")
+    ind_races = races.filter(~pl.col("discipline").is_in(["RL", "SR"]) & pl.col("is_final"))
+    off = bouts.join(ind_races.select("race_id", "season"), on="race_id").rename(
+        {"entity": "ibu_id"})
+    mine = shots.group_by("race_id", "ibu_id", "bout").agg(
+        (~pl.col("hit")).sum().alias("m"), pl.len().alias("n"))
+    agree = off.join(mine, on=["race_id", "ibu_id", "bout"], how="left")
+    print(agree.group_by("season").agg(
+        pl.len().alias("bouts"),
+        ((pl.col("m") == pl.col("misses")) & (pl.col("n") == 5)).fill_null(False).mean()
+        .alias("exact_match"),
+        pl.col("m").is_null().mean().alias("missing"),
+    ).sort("season"))
+
     print("\n== PDF extraction (C82, rules)")
     print(log.group_by("status").len())
     errs = log.filter(pl.col("status") == "error")

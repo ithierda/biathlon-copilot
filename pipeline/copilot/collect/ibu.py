@@ -53,7 +53,7 @@ class IBUClient:
 
     def get(self, method: str, refresh: bool = False, **params: Any) -> Any:
         path = self._cache_path(method, params)
-        if path.exists() and not refresh:
+        if path.exists() and (not refresh or self.offline):
             self.stats["cache"] += 1
             return json.loads(path.read_text())
         if self.offline:

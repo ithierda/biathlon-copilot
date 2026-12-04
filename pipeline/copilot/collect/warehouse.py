@@ -26,6 +26,7 @@ PDF_CACHE = ROOT / "data" / "cache" / "pdf"
 RELAYS = {"RL", "SR"}
 TOTAL_METRICS = ["CRST", "RNGT", "STTM"]
 START_LIST_HORIZON = timedelta(days=10)
+CANCELLED_AFTER = timedelta(days=2)
 
 
 def _is_final(comp: dict) -> bool:
@@ -87,11 +88,17 @@ class Collector:
         })
         if not final and start - self.now > START_LIST_HORIZON:
             return  # far-future race: nothing to fetch yet
+        if not final and self.now - start > CANCELLED_AFTER:
+            return  # never became official: cancelled or abandoned
 
         # Re-fetch anything that was not final when cached
         cached = self._cached_results(rid)
         refresh = not (cached and cached.get("Competition", {}).get("StatusId") == 11)
-        res = self.client.get("Results", refresh=refresh, RaceId=rid)
+        try:
+            res = self.client.get("Results", refresh=refresh, RaceId=rid)
+        except FileNotFoundError:  # offline rebuild and never fetched
+            self.log(f"  (offline) no cached results for {rid}, skipped")
+            return
         self._add_results(season, c, res)
         if not final:
             return
@@ -174,6 +181,12 @@ class Collector:
         except Exception as exc:  # noqa: BLE001 - any failure is logged, never fatal
             self.rows["extraction_log"].append({**log, "status": "error", "error": repr(exc)[:300]})
             return
+        numeric = [getattr(m, f) for m in rc.moments
+                   for f in ("snow_temp_c", "air_temp_c", "humidity_pct", "wind_ms")]
+        if all(v is None for v in numeric):  # layout not recognized (e.g. Olympic C82)
+            log = {**log, "status": "empty", "error": "no numeric weather value recognized"}
+        elif any(v is None for v in numeric):
+            log = {**log, "status": "partial", "error": "some numeric weather values missing"}
         self.rows["extraction_log"].append(log)
         for m in rc.moments:
             self.rows["conditions"].append({"race_id": rid, **m.model_dump()})
