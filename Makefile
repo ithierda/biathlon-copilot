@@ -1,4 +1,4 @@
-.PHONY: install collect collect-offline check test lint
+.PHONY: install collect collect-shots collect-offline export check test lint web
 
 install:
 	uv sync
@@ -8,6 +8,15 @@ collect:          ## IBU API + PDFs -> data/warehouse (cached, polite)
 
 collect-offline:  ## rebuild the warehouse from the disk cache only
 	uv run copilot collect --offline
+
+collect-shots:    ## shot-by-shot data from IBU live-timing snapshots
+	uv run copilot collect-shots
+
+export:           ## warehouse -> web/public/data/*.json
+	uv run copilot export
+
+web:              ## local dev server on http://127.0.0.1:5173
+	npm --prefix web run dev -- --host 127.0.0.1
 
 check:            ## data-quality report
 	uv run python scripts/check_warehouse.py

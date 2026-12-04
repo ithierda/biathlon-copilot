@@ -25,6 +25,8 @@ def main() -> None:
     sh = sub.add_parser("collect-shots", help="shot-by-shot data from live-timing snapshots")
     sh.add_argument("--from", dest="first", default="2223")
     sh.add_argument("--to", dest="last", default=cur)
+    ex = sub.add_parser("export", help="warehouse -> web/public/data/*.json")
+    ex.add_argument("--season", default=cur)
     args = ap.parse_args()
 
     if args.cmd == "collect":
@@ -36,6 +38,10 @@ def main() -> None:
         from .collect.shots import collect_shots
 
         print("\nShots:", collect_shots(_season_ids(args.first, args.last)))
+    elif args.cmd == "export":
+        from .export.site import export
+
+        print("Export:", export(args.season))
 
 
 if __name__ == "__main__":
