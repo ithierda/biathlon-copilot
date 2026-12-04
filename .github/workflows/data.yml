@@ -57,6 +57,7 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add data/warehouse web/public/data
+          uv run python scripts/drop_unchanged.py
           # Timestamps alone (manifest.json, meta.json) are not worth a commit and a redeploy
           if [ -z "$(git diff --cached --name-only | grep -vE '(manifest|meta)\.json$')" ]; then
             echo "Nothing new"; exit 0
