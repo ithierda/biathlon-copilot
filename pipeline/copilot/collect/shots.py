@@ -73,6 +73,7 @@ def collect_shots(seasons: list[str], verbose: bool = True) -> dict[str, int]:
 
 
 def write_shots(out_dir: Path = WAREHOUSE) -> dict[str, int]:
+    out_dir.mkdir(parents=True, exist_ok=True)
     counts = {}
     for kind, name in (("shots", "shots"), ("bouts", "live_bouts")):
         files = sorted(SHOT_CACHE.glob(f"*/*.{kind}.parquet"))
