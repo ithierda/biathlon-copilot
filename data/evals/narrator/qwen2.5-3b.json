@@ -1,0 +1,189 @@
+{
+ "engine": "qwen2.5-3b",
+ "model": "Qwen2.5-3B-Instruct-GGUF/qwen2.5-3b-instruct-q4_k_m.gguf",
+ "cases": 24,
+ "calls": 34,
+ "json_valid": 1.0,
+ "verified_first_try": 0.5833,
+ "llm_text_published": 0.75,
+ "invented_number": 0.0294,
+ "athlete_not_in_race": 0.0,
+ "shape_issue": 0.4412,
+ "latency_ms_p50": 29290,
+ "latency_ms_p95": 37073,
+ "tokens_per_s": 6.8,
+ "examples": [
+  {
+   "race": "Individuel 15 km femmes",
+   "summary": "Lou Jeanmonnot part favorite avec 17 % de chances de victoire, devant Franziska Preuss (13 %).",
+   "favourites": [
+    {
+     "ibu_id": "BTFRA22810199801",
+     "text": "Lou Jeanmonnot : podium 35 %, point fort : le ski (4e du plateau), tir couché 93 % et debout 88 %."
+    },
+    {
+     "ibu_id": "BTGER21103199401",
+     "text": "Franziska Preuss : podium 30 %, point fort : le ski (6e du plateau), tir couché 94 % et debout 87 %."
+    },
+    {
+     "ibu_id": "BTITA20402199501",
+     "text": "Lisa Vittozzi : podium 19 %, point fort : le ski (13e du plateau), tir couché 90 % et debout 90 %."
+    }
+   ],
+   "fallback": true
+  },
+  {
+   "race": "Individuel 15 km femmes",
+   "summary": "Lou Jeanmonnot est la favorite de cette course, avec une forte probabilité de podium et de top 10 grâce à son ski rapide et à sa précision au tir.",
+   "favourites": [
+    {
+     "ibu_id": "BTFRA22810199801",
+     "text": "Lou Jeanmonnot, avec son ski rapide et sa précision au tir, peut gagner cette course."
+    },
+    {
+     "ibu_id": "BTGER21103199401",
+     "text": "Franziska Preuss, avec sa précision au tir, peut grimper sur le podium."
+    },
+    {
+     "ibu_id": "BTITA20402199501",
+     "text": "Lisa Vittozzi, avec son ski rapide, peut atteindre le top 10."
+    }
+   ],
+   "fallback": false
+  },
+  {
+   "race": "Individuel 15 km femmes",
+   "summary": "Lou Jeanmonnot est la favorite de cette course, avec une forte probabilité de podium et top 10 grâce à son ski rapide et à son excellent tir.",
+   "favourites": [
+    {
+     "ibu_id": "BTFRA22810199801",
+     "text": "Lou Jeanmonnot, avec son ski 3e du plateau et sa rapidité au pas de tir 33e, peut gagner avec son excellent tir couché 94 % et debout 88 %."
+    },
+    {
+     "ibu_id": "BTITA20402199501",
+     "text": "Lisa Vittozzi, avec son tir couché 89 % et debout 90 %, peut gagner avec son ski 15e du plateau."
+    },
+    {
+     "ibu_id": "BTSWE22602199901",
+     "text": "Elvira Oeberg, avec son tir couché 86 % et debout 85 %, peut gagner avec son ski 4e du plateau."
+    }
+   ],
+   "fallback": false
+  }
+ ],
+ "issues": [
+  {
+   "race_id": "BT2526SWRLCP01SWIN",
+   "attempt": 1,
+   "issues": [
+    "favoris manquants ou dans le désordre"
+   ]
+  },
+  {
+   "race_id": "BT2526SWRLCP01SWIN",
+   "attempt": 2,
+   "issues": [
+    "favoris manquants ou dans le désordre"
+   ]
+  },
+  {
+   "race_id": "BT2526SWRLCP01SMIN",
+   "attempt": 1,
+   "issues": [
+    "nombre absent des faits : 80"
+   ]
+  },
+  {
+   "race_id": "BT2526SWRLCP07SMIN",
+   "attempt": 1,
+   "issues": [
+    "favoris manquants ou dans le désordre"
+   ]
+  },
+  {
+   "race_id": "BT2526SWRLCP07SMIN",
+   "attempt": 2,
+   "issues": [
+    "favoris manquants ou dans le désordre"
+   ]
+  },
+  {
+   "race_id": "BT2627SWRLCP01SMIN",
+   "attempt": 1,
+   "issues": [
+    "favoris manquants ou dans le désordre"
+   ]
+  },
+  {
+   "race_id": "BT2526SWRLCP02SWSP",
+   "attempt": 1,
+   "issues": [
+    "favoris manquants ou dans le désordre"
+   ]
+  },
+  {
+   "race_id": "BT2526SWRLCP02SWSP",
+   "attempt": 2,
+   "issues": [
+    "favoris manquants ou dans le désordre"
+   ]
+  },
+  {
+   "race_id": "BT2526SWRLCP03SWSP",
+   "attempt": 1,
+   "issues": [
+    "favoris manquants ou dans le désordre"
+   ]
+  },
+  {
+   "race_id": "BT2526SWRLCP03SWSP",
+   "attempt": 2,
+   "issues": [
+    "favoris manquants ou dans le désordre"
+   ]
+  },
+  {
+   "race_id": "BT2526SWRLCP04SMSP",
+   "attempt": 1,
+   "issues": [
+    "favoris manquants ou dans le désordre"
+   ]
+  },
+  {
+   "race_id": "BT2526SWRLCP04SMSP",
+   "attempt": 2,
+   "issues": [
+    "favoris manquants ou dans le désordre"
+   ]
+  },
+  {
+   "race_id": "BT2526SWRLCP04SWPU",
+   "attempt": 1,
+   "issues": [
+    "favoris manquants ou dans le désordre"
+   ]
+  },
+  {
+   "race_id": "BT2526SWRLCP02SMPU",
+   "attempt": 1,
+   "issues": [
+    "favoris manquants ou dans le désordre"
+   ]
+  },
+  {
+   "race_id": "BT2526SWRLCP03SMPU",
+   "attempt": 1,
+   "issues": [
+    "favoris manquants ou dans le désordre"
+   ]
+  },
+  {
+   "race_id": "BT2526SWRLCP03SMPU",
+   "attempt": 2,
+   "issues": [
+    "favoris manquants ou dans le désordre"
+   ]
+  }
+ ],
+ "generated_at": "2026-12-04T17:40:12+00:00"
+}
