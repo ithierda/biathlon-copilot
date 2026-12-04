@@ -153,13 +153,16 @@ class Collector:
                     "spares": b.spares,
                 })
             if r.get("IBUId") and not r.get("IsTeam"):
-                self.athletes.setdefault(r["IBUId"], {
-                    "ibu_id": r["IBUId"], "name": r.get("Name"), "family_name": r.get("FamilyName"),
+                # Latest season wins (seasons are collected in order), like a --merge refresh
+                rec = self.athletes.setdefault(r["IBUId"], {"ibu_id": r["IBUId"]})
+                latest = {
+                    "name": r.get("Name"), "family_name": r.get("FamilyName"),
                     "given_name": r.get("GivenName"), "nat": r.get("Nat"),
                     "gender": _gender(c["catId"]),
-                })
-                if self.athletes[r["IBUId"]]["gender"] is None:
-                    self.athletes[r["IBUId"]]["gender"] = _gender(c["catId"])
+                }
+                rec.update({k: v for k, v in latest.items() if v is not None})
+                for k in latest:
+                    rec.setdefault(k, None)
 
     # -- official PDF: race conditions ------------------------------------------
     def _collect_conditions(self, season: str, rid: str, refresh: bool) -> None:
@@ -206,12 +209,18 @@ class Collector:
             if merge_seasons is not None and path.exists():
                 df = merge_table(pl.read_parquet(path), df, merge_seasons,
                                  key="ibu_id" if name == "athletes" else None)
-            df.write_parquet(path)
+            stable_sort(df).write_parquet(path)
             counts[name] = df.height
         manifest = {"generated_at": self.now.isoformat(timespec="seconds"), "rows": counts,
                     "requests": self.client.stats}
         (out_dir / "manifest.json").write_text(json.dumps(manifest, indent=1))
         return counts
+
+
+def stable_sort(df: pl.DataFrame) -> pl.DataFrame:
+    """Deterministic row order, so unchanged data gives byte-identical Parquet files
+    (no spurious data commits in CI)."""
+    return df.sort(df.columns, nulls_last=True) if df.width else df
 
 
 def season_of(df: pl.DataFrame) -> pl.Expr:

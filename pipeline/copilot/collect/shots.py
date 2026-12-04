@@ -15,7 +15,7 @@ import polars as pl
 
 from .ibu import IBUClient
 from .session import extract_shots, fetch_changeset
-from .warehouse import ROOT, WAREHOUSE, _is_final, merge_table
+from .warehouse import ROOT, WAREHOUSE, _is_final, merge_table, stable_sort
 
 SHOT_CACHE = ROOT / "data" / "cache" / "shots"
 PAUSE_S = 2.0  # between snapshot downloads (10-15 MB each)
@@ -83,6 +83,6 @@ def write_shots(out_dir: Path = WAREHOUSE, seasons: set[str] | None = None) -> d
         path = out_dir / f"{name}.parquet"
         if seasons and path.exists():
             df = merge_table(pl.read_parquet(path), df, seasons)
-        df.write_parquet(path)
+        stable_sort(df).write_parquet(path)
         counts[name] = df.height
     return counts
