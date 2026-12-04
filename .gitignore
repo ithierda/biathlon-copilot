@@ -1,0 +1,23 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+.ruff_cache/
+
+# Raw API / PDF cache (re-fetchable, never committed)
+data/cache/
+data/pdf/
+data/exploration/
+
+# Models
+*.gguf
+models/
+
+# Node
+node_modules/
+web/dist/
+
+# Misc
+.DS_Store
+.env
