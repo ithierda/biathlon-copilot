@@ -1,0 +1,31 @@
+import React from 'react';
+import ReactDOM from 'react-dom/client';
+import { BrowserRouter, Route, Routes } from 'react-router-dom';
+import { Layout } from './components/Layout';
+import { Home } from './pages/Home';
+import { CalendarPage } from './pages/CalendarPage';
+import { RacePage } from './pages/RacePage';
+import { Soon } from './pages/Soon';
+import './styles.css';
+
+if ('serviceWorker' in navigator && import.meta.env.PROD) {
+  navigator.serviceWorker.register('/sw.js');
+}
+
+ReactDOM.createRoot(document.getElementById('root')!).render(
+  <React.StrictMode>
+    <BrowserRouter>
+      <Routes>
+        <Route element={<Layout />}>
+          <Route index element={<Home />} />
+          <Route path="calendrier" element={<CalendarPage />} />
+          <Route path="course/:id" element={<RacePage />} />
+          {['pronostics', 'et-si', 'athletes', 'chat', 'sous-le-capot'].map(p => (
+            <Route key={p} path={p} element={<Soon page={p} />} />
+          ))}
+          <Route path="*" element={<Soon page="sous-le-capot" />} />
+        </Route>
+      </Routes>
+    </BrowserRouter>
+  </React.StrictMode>,
+);
