@@ -69,6 +69,16 @@ class IBUClient:
         path.write_text(json.dumps(data, ensure_ascii=False))
         return data
 
+    def get_uncached(self, method: str, **params: Any) -> Any:
+        """For short-lived answers (e.g. read tokens) that must never be cached."""
+        resp = self._fetch(method, params)
+        if resp.status_code == 401:
+            self._key = None
+            resp = self._fetch(method, params)
+        resp.raise_for_status()
+        self.stats["network"] += 1
+        return resp.json()
+
     # -- endpoints ---------------------------------------------------------
     def events(self, season_id: str, level: int = 1) -> list[dict]:
         return self.get("Events", SeasonId=season_id, Level=level)
