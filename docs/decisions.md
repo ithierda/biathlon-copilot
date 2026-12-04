@@ -10,6 +10,7 @@ Chaque choix structurant : le contexte, les options envisagées, la décision et
 - **Fréquence** : tous les jours vers 5 h UTC, puis toutes les 2 h de 10 h à 22 h UTC de novembre à mars. Les crons sont posés à une minute « impaire », comme dans tele7sport. On ne commite que si quelque chose a changé, et chaque commit de données redéploie Vercel.
 - **Robustesse** : une course absente de sa capture n'est pas mise en cache comme vide, elle sera retentée au passage suivant. Les tests tournent avant chaque commit de données.
 - **CI séparée** (`ci.yml`) : ruff, pytest et build du site à chaque push de code.
+- **Pas de commit vide** : les fichiers Parquet n'ont pas les mêmes octets d'une machine à l'autre, même à contenu identique. Les lignes sont donc triées de façon stable, et `scripts/drop_unchanged.py` compare le *contenu* de chaque table avec la version commitée avant de commiter. Les horodatages seuls (`manifest.json`, `meta.json`) ne déclenchent pas de commit. Résultat vérifié : un passage sans nouvelle course se termine par « Nothing new », sans commit ni redéploiement.
 
 ## D11 · PWA sans plugin : service worker écrit à la main (2026-12-04)
 - **Contexte** : `vite-plugin-pwa` (workbox) ne se construit pas avec la version de Node installée en local (18.16), à cause de dépendances transitives qui demandent Node 18.19 ou plus.
