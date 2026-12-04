@@ -15,7 +15,7 @@ import polars as pl
 
 from .ibu import IBUClient
 from .session import extract_shots, fetch_changeset
-from .warehouse import ROOT, WAREHOUSE, _is_final
+from .warehouse import ROOT, WAREHOUSE, _is_final, merge_table
 
 SHOT_CACHE = ROOT / "data" / "cache" / "shots"
 PAUSE_S = 2.0  # between snapshot downloads (10-15 MB each)
@@ -45,16 +45,14 @@ def collect_event(client: IBUClient, season: str, event_id: str, verbose: bool =
         except Exception as exc:  # noqa: BLE001 - logged, the race is skipped
             if verbose:
                 print(f"    {target}: snapshot unavailable ({exc!r:.120})")
-            _save(season, target, [], [])
-            pending.pop()
+            pending.pop()  # not cached: retried on the next run
             continue
         bouts, shots = extract_shots(changeset, rsc)
         found = {r["race_id"] for r in shots}
         for rid in found & set(pending):
             _save(season, rid, [b for b in bouts if b["race_id"] == rid],
                   [s for s in shots if s["race_id"] == rid])
-        if target not in found:  # its own snapshot has no shots: don't loop
-            _save(season, target, [], [])
+        # A race missing from its own snapshot is not cached either: retried next run
         if verbose:
             print(f"    snapshot {target}: {len(found)} races, {len(shots)} shots")
         pending = [r for r in pending if r not in found and r != target]
@@ -69,16 +67,22 @@ def collect_shots(seasons: list[str], verbose: bool = True) -> dict[str, int]:
             if verbose:
                 print(f"== {season} {e['ShortDescription']}")
             collect_event(client, season, e["EventId"], verbose)
-    return write_shots()
+    return write_shots(seasons=set(seasons))
 
 
-def write_shots(out_dir: Path = WAREHOUSE) -> dict[str, int]:
+def write_shots(out_dir: Path = WAREHOUSE, seasons: set[str] | None = None) -> dict[str, int]:
+    """Build the shot tables from the per-race cache. With `seasons`, only those seasons are
+    rebuilt and other seasons' rows already in the warehouse are kept (cold CI cache)."""
     out_dir.mkdir(parents=True, exist_ok=True)
     counts = {}
     for kind, name in (("shots", "shots"), ("bouts", "live_bouts")):
-        files = sorted(SHOT_CACHE.glob(f"*/*.{kind}.parquet"))
+        dirs = [SHOT_CACHE / s for s in sorted(seasons)] if seasons else [SHOT_CACHE]
+        files = sorted(p for d in dirs for p in d.glob(f"**/*.{kind}.parquet"))
         frames = [f for f in (pl.read_parquet(p) for p in files) if f.height]
         df = pl.concat(frames, how="diagonal_relaxed") if frames else pl.DataFrame()
-        df.write_parquet(out_dir / f"{name}.parquet")
+        path = out_dir / f"{name}.parquet"
+        if seasons and path.exists():
+            df = merge_table(pl.read_parquet(path), df, seasons)
+        df.write_parquet(path)
         counts[name] = df.height
     return counts

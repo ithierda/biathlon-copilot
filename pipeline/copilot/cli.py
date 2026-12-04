@@ -22,6 +22,8 @@ def main() -> None:
     c.add_argument("--laps-from", default=f"{int(cur[:2]) - 1:02d}{int(cur[:2]):02d}",
                    help="fetch per-lap analytics from this season on")
     c.add_argument("--offline", action="store_true", help="cache only, no network")
+    c.add_argument("--merge", action="store_true",
+                   help="replace only the collected seasons in the existing warehouse")
     sh = sub.add_parser("collect-shots", help="shot-by-shot data from live-timing snapshots")
     sh.add_argument("--from", dest="first", default="2223")
     sh.add_argument("--to", dest="last", default=cur)
@@ -32,7 +34,7 @@ def main() -> None:
     if args.cmd == "collect":
         seasons = _season_ids(args.first, args.last)
         laps = {s for s in seasons if s >= args.laps_from}
-        counts = collect(seasons, laps, offline=args.offline)
+        counts = collect(seasons, laps, offline=args.offline, merge=args.merge)
         print("\nWarehouse:", counts)
     elif args.cmd == "collect-shots":
         from .collect.shots import collect_shots

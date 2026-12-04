@@ -193,18 +193,47 @@ class Collector:
         self.rows["courses"].append({"race_id": rid, **rc.course.model_dump()})
 
     # -- output ----------------------------------------------------------------
-    def write(self, out_dir: Path = WAREHOUSE) -> dict[str, int]:
+    def write(self, out_dir: Path = WAREHOUSE, merge_seasons: set[str] | None = None
+              ) -> dict[str, int]:
+        """Write all tables. With merge_seasons, replace only those seasons' rows and keep
+        the rest of the existing warehouse (incremental refresh in CI)."""
         out_dir.mkdir(parents=True, exist_ok=True)
         tables = {**self.rows, "athletes": list(self.athletes.values())}
         counts = {}
         for name, rows in tables.items():
             df = pl.DataFrame(rows, infer_schema_length=None)
-            df.write_parquet(out_dir / f"{name}.parquet")
+            path = out_dir / f"{name}.parquet"
+            if merge_seasons is not None and path.exists():
+                df = merge_table(pl.read_parquet(path), df, merge_seasons,
+                                 key="ibu_id" if name == "athletes" else None)
+            df.write_parquet(path)
             counts[name] = df.height
         manifest = {"generated_at": self.now.isoformat(timespec="seconds"), "rows": counts,
                     "requests": self.client.stats}
         (out_dir / "manifest.json").write_text(json.dumps(manifest, indent=1))
         return counts
+
+
+def season_of(df: pl.DataFrame) -> pl.Expr:
+    """Season id of each row: 'season' column, else from race/event ids ('BT2627...')."""
+    if "season" in df.columns:
+        return pl.col("season")
+    col = "race_id" if "race_id" in df.columns else "event_id"
+    return pl.col(col).str.slice(2, 4)
+
+
+def merge_table(old: pl.DataFrame, new: pl.DataFrame, seasons: set[str],
+                key: str | None = None) -> pl.DataFrame:
+    """Keep old rows of other seasons, add new rows. Season-less tables (athletes) are
+    merged by `key`, new rows winning."""
+    if new.height == 0:
+        kept = old if key else old.filter(~season_of(old).is_in(list(seasons)))
+        return kept
+    if key:
+        kept = old.filter(~pl.col(key).is_in(new[key].implode()))
+    else:
+        kept = old.filter(~season_of(old).is_in(list(seasons)))
+    return pl.concat([kept, new], how="diagonal_relaxed")
 
 
 def current_season(today: datetime | None = None) -> str:
@@ -214,9 +243,10 @@ def current_season(today: datetime | None = None) -> str:
     return f"{y % 100:02d}{(y + 1) % 100:02d}"
 
 
-def collect(seasons: list[str], lap_seasons: set[str], offline: bool = False) -> dict[str, int]:
+def collect(seasons: list[str], lap_seasons: set[str], offline: bool = False,
+            merge: bool = False) -> dict[str, int]:
     col = Collector(IBUClient(cache_dir=CACHE_DIR, offline=offline))
     cur = current_season()
     for s in seasons:
         col.collect_season(s, laps=s in lap_seasons, current=(s == cur and not offline))
-    return col.write()
+    return col.write(merge_seasons=set(seasons) if merge else None)
