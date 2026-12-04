@@ -15,6 +15,7 @@ from pathlib import Path
 import polars as pl
 
 from ..collect.warehouse import WAREHOUSE, current_season
+from ..whatif import TIME_PENALTY, loop_costs
 
 ROOT = Path(__file__).resolve().parents[3]
 OUT = ROOT / "web" / "public" / "data"
@@ -48,7 +49,7 @@ def _write(path: Path, data: object) -> None:
 def export(season: str | None = None, out: Path = OUT) -> dict[str, int]:
     season = season or current_season()
     races, events, results = _t("races"), _t("events"), _t("results")
-    shots = _t("shots")
+    shots, live = _t("shots"), _t("live_bouts")
 
     ev = events.filter(pl.col("season") == season).sort("start_date")
     rs = races.filter(pl.col("season") == season).sort("start_time_utc")
@@ -80,7 +81,8 @@ def export(season: str | None = None, out: Path = OUT) -> dict[str, int]:
                     for x in top.iter_rows(named=True)
                 ]
                 _write(out / "races" / f"{r['race_id']}.json",
-                       race_detail(race, r, rr, shots.filter(pl.col("race_id") == r["race_id"])))
+                       race_detail(race, r, rr, shots.filter(pl.col("race_id") == r["race_id"]),
+                                   live.filter(pl.col("race_id") == r["race_id"])))
                 n_race_files += 1
             elif rr.height:  # start list published
                 race["start_list"] = rr.filter(pl.col("leg") == 0).height
@@ -99,8 +101,13 @@ def export(season: str | None = None, out: Path = OUT) -> dict[str, int]:
     return {"stages": ev.height, "races": rs.height, "race_files": n_race_files}
 
 
-def race_detail(race: dict, r: dict, rr: pl.DataFrame, shots: pl.DataFrame) -> dict:
-    """Full ranking; each athlete gets per-bout hit strings like '11011' (1 = hit)."""
+def race_detail(race: dict, r: dict, rr: pl.DataFrame, shots: pl.DataFrame,
+                live: pl.DataFrame | None = None) -> dict:
+    """Full ranking; each athlete gets per-bout hit strings like '11011' (1 = hit), and the
+    cost of one miss for « Et si » (see whatif.py)."""
+    team_race = r["discipline"] in ("RL", "SR")
+    default, loops = (0.0, {}) if team_race or live is None else loop_costs(
+        live, r["discipline"], r["penalty_seconds"])
     hits: dict[tuple[str, int], str] = {}
     for (ibu, bout), g in shots.sort("shot_nr").group_by(["ibu_id", "bout"]):
         hits[(ibu, bout)] = "".join("1" if h else "0" for h in g["hit"].to_list()[:5])
@@ -113,7 +120,11 @@ def race_detail(race: dict, r: dict, rr: pl.DataFrame, shots: pl.DataFrame) -> d
             "id": x["entity"], "team": x["is_team"], "time": x["total_s"],
             "behind": x["behind_s"], "shootings": x["shootings"], "misses": x["misses"],
             "irm": x["irm"], "wc": x["wc_points"],
+            "loop": None if team_race else loops.get(x["entity"], default),
             "hits": [hits.get((x["entity"], b)) for b in range(1, n_bouts + 1)]
             if not x["is_team"] else None,
         })
-    return {**race, "positions": r["shooting_positions"], "results": rows}
+    return {**race, "positions": r["shooting_positions"], "results": rows,
+            "penalty": None if team_race else {
+                "kind": "minute" if r["discipline"] in TIME_PENALTY else "loop",
+                "default_s": default}}

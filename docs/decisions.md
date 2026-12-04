@@ -4,6 +4,13 @@ Chaque choix structurant : le contexte, les options envisagées, la décision et
 
 ---
 
+## D15 · « Et si » sur une course passée : un calcul exact, pas une simulation (2026-12-04, précise D3)
+- **Constat** : sur une course terminée, tout est connu sauf ce qu'on change. Changer une balle ne change que le nombre de pénalités, donc le recalcul est **exact** et n'a besoin d'aucun hasard.
+- **Calcul** : nouveau temps = temps réel ± fautes × coût d'une faute **pour cet athlète, ce jour-là**. En sprint, poursuite et mass start, ce coût est mesuré dans le chronométrage en direct : temps dans la zone de pénalité, moins les ~5,7 s que tout le monde y passe même sans faute, divisé par le nombre de boucles. On obtient de 22 à 26 s selon l'athlète ; la médiane de la course sert pour qui n'a pas tourné. En individuel, c'est la règle : 60 s, ou 45 s en individuel court.
+- **Une seule logique, deux langages** : `pipeline/copilot/whatif.py` fait référence, `web/src/lib/whatif.ts` tourne dans le navigateur, et le même fichier de cas (`tests/fixtures/whatif_cases.json`) est vérifié par pytest et par vitest, en CI.
+- **Limite affichée** : en poursuite et en mass start, un autre temps changerait aussi les groupes et l'aspiration. Ce n'est pas modélisé, et la page le dit.
+- **D3 reste valable** pour les courses à venir : un « Et si » en langage naturel (V3) relancera la simulation de Monte-Carlo dans le navigateur.
+
 ## D14 · Narrateur LLM + vérificateur déterministe (2026-12-04)
 - **Rôle du LLM** : il **raconte**, il ne calcule rien. Python prépare une fiche de faits par course (probabilités, rang du ski dans le plateau, réussite au tir, derniers résultats, écart au départ), déjà arrondis et formulés en français. Le modèle écrit un JSON `{summary, favourites[]}` à partir de cette fiche (prompt versionné : `pipeline/copilot/prompts/narrator.md`).
 - **Sortie contrainte** : llama.cpp force la structure du JSON par une grammaire tirée du schéma Pydantic. Les bornes de longueur sont retirées de la grammaire (elles la rendaient énorme) et vérifiées après coup.

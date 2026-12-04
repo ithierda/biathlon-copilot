@@ -18,6 +18,7 @@ export function RacePage() {
       <Link to="/calendrier" className="back">← Calendrier</Link>
       <h1 className="page__title">{data.label}</h1>
       <p className="page__lede">{dayParis(data.start)} · {hourParis(data.start)}</p>
+      {!team && <Link to={`/et-si/${data.id}`} className="hero__cta whatif-cta">Et si… ? Rejouer le tir →</Link>}
       {!team && (
         <p className="stat-line">
           <b>{clean}</b> sans-faute sur {ranked.length} classés · tir balle par balle :

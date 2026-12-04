@@ -1,0 +1,1103 @@
+{
+"race_id": "BT2627SWRLCP02SWSP",
+"rows": [
+{
+"id": "BTITA20402199501",
+"time": 1212.6,
+"misses": 0,
+"loop": 24.4
+},
+{
+"id": "BTNOR20103200301",
+"time": 1215.0,
+"misses": 0,
+"loop": 24.4
+},
+{
+"id": "BTFRA20403200201",
+"time": 1227.6,
+"misses": 0,
+"loop": 24.4
+},
+{
+"id": "BTNOR20601199501",
+"time": 1228.1,
+"misses": 0,
+"loop": 24.4
+},
+{
+"id": "BTGER21606199601",
+"time": 1245.2,
+"misses": 1,
+"loop": 22.7
+},
+{
+"id": "BTFRA20910199601",
+"time": 1249.7,
+"misses": 1,
+"loop": 22.8
+},
+{
+"id": "BTSWE23103199501",
+"time": 1259.2,
+"misses": 0,
+"loop": 24.4
+},
+{
+"id": "BTNOR20501199901",
+"time": 1263.5,
+"misses": 0,
+"loop": 24.4
+},
+{
+"id": "BTFIN22002200201",
+"time": 1263.9,
+"misses": 1,
+"loop": 23.3
+},
+{
+"id": "BTNOR22309199601",
+"time": 1264.2,
+"misses": 2,
+"loop": 22.2
+},
+{
+"id": "BTEST20401199501",
+"time": 1272.4,
+"misses": 0,
+"loop": 24.4
+},
+{
+"id": "BTPOL22708199101",
+"time": 1274.8,
+"misses": 0,
+"loop": 24.4
+},
+{
+"id": "BTFRA20407199601",
+"time": 1278.6,
+"misses": 3,
+"loop": 22.4
+},
+{
+"id": "BTSUI22312199601",
+"time": 1280.9,
+"misses": 0,
+"loop": 24.4
+},
+{
+"id": "BTCZE22807199401",
+"time": 1281.9,
+"misses": 0,
+"loop": 24.4
+},
+{
+"id": "BTSWE22207200001",
+"time": 1282.8,
+"misses": 2,
+"loop": 24.8
+},
+{
+"id": "BTGER22505199601",
+"time": 1282.9,
+"misses": 0,
+"loop": 24.4
+},
+{
+"id": "BTFRA22611199801",
+"time": 1283.7,
+"misses": 1,
+"loop": 23.0
+},
+{
+"id": "BTPOL20203199901",
+"time": 1283.8,
+"misses": 1,
+"loop": 23.7
+},
+{
+"id": "BTFRA22810199801",
+"time": 1284.4,
+"misses": 1,
+"loop": 25.2
+},
+{
+"id": "BTSUI20902199401",
+"time": 1284.4,
+"misses": 1,
+"loop": 25.4
+},
+{
+"id": "BTBUL23008200301",
+"time": 1285.4,
+"misses": 0,
+"loop": 24.4
+},
+{
+"id": "BTFIN21003199501",
+"time": 1285.6,
+"misses": 0,
+"loop": 24.4
+},
+{
+"id": "BTFRA21808199901",
+"time": 1287.6,
+"misses": 1,
+"loop": 23.1
+},
+{
+"id": "BTFRA20609200001",
+"time": 1288.7,
+"misses": 1,
+"loop": 25.8
+},
+{
+"id": "BTLAT22706199101",
+"time": 1289.0,
+"misses": 1,
+"loop": 24.0
+},
+{
+"id": "BTAUT20301199401",
+"time": 1289.4,
+"misses": 0,
+"loop": 24.4
+},
+{
+"id": "BTSWE20109200001",
+"time": 1289.7,
+"misses": 1,
+"loop": 25.0
+},
+{
+"id": "BTGRL20909200101",
+"time": 1292.1,
+"misses": 0,
+"loop": 24.4
+},
+{
+"id": "BTGER20710199701",
+"time": 1294.2,
+"misses": 3,
+"loop": 22.6
+},
+{
+"id": "BTITA23004199801",
+"time": 1294.4,
+"misses": 0,
+"loop": 24.4
+},
+{
+"id": "BTAUT22601200301",
+"time": 1303.4,
+"misses": 2,
+"loop": 22.5
+},
+{
+"id": "BTNOR22705200001",
+"time": 1303.5,
+"misses": 1,
+"loop": 23.7
+},
+{
+"id": "BTGER21603200301",
+"time": 1303.7,
+"misses": 0,
+"loop": 24.4
+},
+{
+"id": "BTSLO21604199701",
+"time": 1310.7,
+"misses": 2,
+"loop": 24.2
+},
+{
+"id": "BTBUL22304200301",
+"time": 1311.4,
+"misses": 2,
+"loop": 23.4
+},
+{
+"id": "BTEST21308199601",
+"time": 1311.7,
+"misses": 1,
+"loop": 26.5
+},
+{
+"id": "BTGER20108200501",
+"time": 1314.3,
+"misses": 4,
+"loop": 23.7
+},
+{
+"id": "BTEST23101199601",
+"time": 1318.1,
+"misses": 1,
+"loop": 24.2
+},
+{
+"id": "BTSVK22707200001",
+"time": 1321.3,
+"misses": 2,
+"loop": 24.5
+},
+{
+"id": "BTSUI22909200001",
+"time": 1321.5,
+"misses": 3,
+"loop": 21.4
+},
+{
+"id": "BTCAN21607199701",
+"time": 1322.6,
+"misses": 1,
+"loop": 26.1
+},
+{
+"id": "BTCZE23105200001",
+"time": 1323.4,
+"misses": 2,
+"loop": 23.4
+},
+{
+"id": "BTITA21005199701",
+"time": 1324.3,
+"misses": 4,
+"loop": 25.2
+},
+{
+"id": "BTUKR20607200401",
+"time": 1326.0,
+"misses": 0,
+"loop": 24.4
+},
+{
+"id": "BTGBR20504200201",
+"time": 1333.4,
+"misses": 0,
+"loop": 24.4
+},
+{
+"id": "BTSWE22602199901",
+"time": 1334.2,
+"misses": 5,
+"loop": 21.9
+},
+{
+"id": "BTGER12601200401",
+"time": 1334.9,
+"misses": 4,
+"loop": 23.4
+},
+{
+"id": "BTUSA20312200001",
+"time": 1338.4,
+"misses": 3,
+"loop": 24.2
+},
+{
+"id": "BTUSA22705199201",
+"time": 1338.5,
+"misses": 2,
+"loop": 23.7
+},
+{
+"id": "BTSLO20804200301",
+"time": 1339.3,
+"misses": 3,
+"loop": 24.9
+},
+{
+"id": "BTCZE20102199301",
+"time": 1339.4,
+"misses": 4,
+"loop": 22.9
+},
+{
+"id": "BTITA22803200101",
+"time": 1342.9,
+"misses": 2,
+"loop": 26.2
+},
+{
+"id": "BTSUI20203200101",
+"time": 1343.6,
+"misses": 2,
+"loop": 23.5
+},
+{
+"id": "BTFIN20812199401",
+"time": 1344.3,
+"misses": 3,
+"loop": 23.6
+},
+{
+"id": "BTUSA22404199801",
+"time": 1346.0,
+"misses": 0,
+"loop": 24.4
+},
+{
+"id": "BTCZE21205200701",
+"time": 1346.3,
+"misses": 0,
+"loop": 24.4
+},
+{
+"id": "BTSWE22905199401",
+"time": 1346.8,
+"misses": 4,
+"loop": 24.1
+},
+{
+"id": "BTITA20607200201",
+"time": 1347.0,
+"misses": 3,
+"loop": 23.8
+},
+{
+"id": "BTUKR21401200501",
+"time": 1347.1,
+"misses": 3,
+"loop": 25.5
+},
+{
+"id": "BTCAN20403200201",
+"time": 1348.1,
+"misses": 3,
+"loop": 24.5
+},
+{
+"id": "BTSUI20107199501",
+"time": 1349.9,
+"misses": 3,
+"loop": 23.6
+},
+{
+"id": "BTPOL21811199701",
+"time": 1352.4,
+"misses": 4,
+"loop": 23.6
+},
+{
+"id": "BTKAZ21902200401",
+"time": 1354.3,
+"misses": 0,
+"loop": 24.4
+},
+{
+"id": "BTUSA21011199701",
+"time": 1354.3,
+"misses": 0,
+"loop": 24.4
+},
+{
+"id": "BTSWE22210199901",
+"time": 1354.6,
+"misses": 3,
+"loop": 25.5
+},
+{
+"id": "BTNOR21702199901",
+"time": 1357.0,
+"misses": 4,
+"loop": 23.7
+},
+{
+"id": "BTLAT22401200501",
+"time": 1358.1,
+"misses": 2,
+"loop": 26.2
+},
+{
+"id": "BTMDA21107199501",
+"time": 1358.2,
+"misses": 2,
+"loop": 26.2
+},
+{
+"id": "BTUKR21401199501",
+"time": 1364.3,
+"misses": 2,
+"loop": 24.8
+},
+{
+"id": "BTSLO22809200601",
+"time": 1365.1,
+"misses": 2,
+"loop": 26.4
+},
+{
+"id": "BTAUT21409199901",
+"time": 1368.7,
+"misses": 3,
+"loop": 23.4
+},
+{
+"id": "BTPOL22205199201",
+"time": 1372.2,
+"misses": 2,
+"loop": 26.8
+},
+{
+"id": "BTBUL21801199801",
+"time": 1373.3,
+"misses": 4,
+"loop": 24.0
+},
+{
+"id": "BTSVK22707200002",
+"time": 1373.9,
+"misses": 4,
+"loop": 23.0
+},
+{
+"id": "BTRUS22610199002",
+"time": 1384.2,
+"misses": 2,
+"loop": 25.1
+},
+{
+"id": "BTFIN22311199501",
+"time": 1389.4,
+"misses": 2,
+"loop": 25.6
+},
+{
+"id": "BTITA22803200401",
+"time": 1390.4,
+"misses": 4,
+"loop": 24.8
+},
+{
+"id": "BTEST22207199901",
+"time": 1394.3,
+"misses": 3,
+"loop": 24.4
+},
+{
+"id": "BTAUT22604200201",
+"time": 1394.4,
+"misses": 4,
+"loop": 24.3
+},
+{
+"id": "BTBEL21811200501",
+"time": 1394.9,
+"misses": 0,
+"loop": 24.4
+},
+{
+"id": "BTSLO21702200601",
+"time": 1399.5,
+"misses": 4,
+"loop": 27.0
+},
+{
+"id": "BTBUL23007199801",
+"time": 1401.4,
+"misses": 4,
+"loop": 25.1
+},
+{
+"id": "BTCZE21108200301",
+"time": 1403.5,
+"misses": 1,
+"loop": 27.1
+},
+{
+"id": "BTFIN21712200501",
+"time": 1408.0,
+"misses": 2,
+"loop": 28.2
+},
+{
+"id": "BTUKR21207200501",
+"time": 1412.2,
+"misses": 2,
+"loop": 26.6
+},
+{
+"id": "BTRUS22808198401",
+"time": 1415.5,
+"misses": 4,
+"loop": 23.4
+},
+{
+"id": "BTFRA20910200301",
+"time": 1416.2,
+"misses": 2,
+"loop": 27.6
+},
+{
+"id": "BTKAZ20505200201",
+"time": 1425.0,
+"misses": 1,
+"loop": 28.6
+},
+{
+"id": "BTSVK21412200201",
+"time": 1430.6,
+"misses": 2,
+"loop": 26.9
+},
+{
+"id": "BTAUT20501200101",
+"time": 1434.4,
+"misses": 6,
+"loop": 23.5
+},
+{
+"id": "BTKAZ21502200101",
+"time": 1435.9,
+"misses": 2,
+"loop": 23.9
+},
+{
+"id": "BTBRT22912200401",
+"time": 1454.9,
+"misses": 4,
+"loop": 26.3
+},
+{
+"id": "BTKOR21109199701",
+"time": 1455.4,
+"misses": 3,
+"loop": 24.5
+},
+{
+"id": "BTLAT22004200102",
+"time": 1475.3,
+"misses": 4,
+"loop": 25.9
+},
+{
+"id": "BTCAN20311199901",
+"time": 1503.0,
+"misses": 4,
+"loop": 26.5
+},
+{
+"id": "BTCRO20506199701",
+"time": 1541.0,
+"misses": 7,
+"loop": 25.9
+},
+{
+"id": "BTLTU21704198501",
+"time": 1549.6,
+"misses": 6,
+"loop": 26.5
+},
+{
+"id": "BTGRE21307200201",
+"time": 1606.8,
+"misses": 4,
+"loop": 29.1
+},
+{
+"id": "BTFRA21912200001",
+"time": null,
+"misses": 0,
+"loop": 24.4
+},
+{
+"id": "BTNOR20609199501",
+"time": null,
+"misses": 0,
+"loop": 24.4
+},
+{
+"id": "BTPOL20909199801",
+"time": null,
+"misses": 2,
+"loop": 25.2
+}
+],
+"cases": [
+{
+"delta": {},
+"expected": [
+{
+"id": "BTITA20402199501",
+"time": 1212.6,
+"misses": 0,
+"rank": 1
+},
+{
+"id": "BTNOR20103200301",
+"time": 1215.0,
+"misses": 0,
+"rank": 2
+},
+{
+"id": "BTFRA20403200201",
+"time": 1227.6,
+"misses": 0,
+"rank": 3
+},
+{
+"id": "BTNOR20601199501",
+"time": 1228.1,
+"misses": 0,
+"rank": 4
+},
+{
+"id": "BTGER21606199601",
+"time": 1245.2,
+"misses": 1,
+"rank": 5
+},
+{
+"id": "BTFRA20910199601",
+"time": 1249.7,
+"misses": 1,
+"rank": 6
+},
+{
+"id": "BTSWE23103199501",
+"time": 1259.2,
+"misses": 0,
+"rank": 7
+},
+{
+"id": "BTNOR20501199901",
+"time": 1263.5,
+"misses": 0,
+"rank": 8
+},
+{
+"id": "BTFIN22002200201",
+"time": 1263.9,
+"misses": 1,
+"rank": 9
+},
+{
+"id": "BTNOR22309199601",
+"time": 1264.2,
+"misses": 2,
+"rank": 10
+},
+{
+"id": "BTEST20401199501",
+"time": 1272.4,
+"misses": 0,
+"rank": 11
+},
+{
+"id": "BTPOL22708199101",
+"time": 1274.8,
+"misses": 0,
+"rank": 12
+},
+{
+"id": "BTFRA20407199601",
+"time": 1278.6,
+"misses": 3,
+"rank": 13
+},
+{
+"id": "BTSUI22312199601",
+"time": 1280.9,
+"misses": 0,
+"rank": 14
+},
+{
+"id": "BTCZE22807199401",
+"time": 1281.9,
+"misses": 0,
+"rank": 15
+}
+]
+},
+{
+"delta": {
+"BTFRA20910199601": -1
+},
+"expected": [
+{
+"id": "BTITA20402199501",
+"time": 1212.6,
+"misses": 0,
+"rank": 1
+},
+{
+"id": "BTNOR20103200301",
+"time": 1215.0,
+"misses": 0,
+"rank": 2
+},
+{
+"id": "BTFRA20910199601",
+"time": 1226.9,
+"misses": 0,
+"rank": 3
+},
+{
+"id": "BTFRA20403200201",
+"time": 1227.6,
+"misses": 0,
+"rank": 4
+},
+{
+"id": "BTNOR20601199501",
+"time": 1228.1,
+"misses": 0,
+"rank": 5
+},
+{
+"id": "BTGER21606199601",
+"time": 1245.2,
+"misses": 1,
+"rank": 6
+},
+{
+"id": "BTSWE23103199501",
+"time": 1259.2,
+"misses": 0,
+"rank": 7
+},
+{
+"id": "BTNOR20501199901",
+"time": 1263.5,
+"misses": 0,
+"rank": 8
+},
+{
+"id": "BTFIN22002200201",
+"time": 1263.9,
+"misses": 1,
+"rank": 9
+},
+{
+"id": "BTNOR22309199601",
+"time": 1264.2,
+"misses": 2,
+"rank": 10
+},
+{
+"id": "BTEST20401199501",
+"time": 1272.4,
+"misses": 0,
+"rank": 11
+},
+{
+"id": "BTPOL22708199101",
+"time": 1274.8,
+"misses": 0,
+"rank": 12
+},
+{
+"id": "BTFRA20407199601",
+"time": 1278.6,
+"misses": 3,
+"rank": 13
+},
+{
+"id": "BTSUI22312199601",
+"time": 1280.9,
+"misses": 0,
+"rank": 14
+},
+{
+"id": "BTCZE22807199401",
+"time": 1281.9,
+"misses": 0,
+"rank": 15
+}
+]
+},
+{
+"delta": {
+"BTITA20402199501": 2
+},
+"expected": [
+{
+"id": "BTNOR20103200301",
+"time": 1215.0,
+"misses": 0,
+"rank": 1
+},
+{
+"id": "BTFRA20403200201",
+"time": 1227.6,
+"misses": 0,
+"rank": 2
+},
+{
+"id": "BTNOR20601199501",
+"time": 1228.1,
+"misses": 0,
+"rank": 3
+},
+{
+"id": "BTGER21606199601",
+"time": 1245.2,
+"misses": 1,
+"rank": 4
+},
+{
+"id": "BTFRA20910199601",
+"time": 1249.7,
+"misses": 1,
+"rank": 5
+},
+{
+"id": "BTSWE23103199501",
+"time": 1259.2,
+"misses": 0,
+"rank": 6
+},
+{
+"id": "BTITA20402199501",
+"time": 1261.4,
+"misses": 2,
+"rank": 7
+},
+{
+"id": "BTNOR20501199901",
+"time": 1263.5,
+"misses": 0,
+"rank": 8
+},
+{
+"id": "BTFIN22002200201",
+"time": 1263.9,
+"misses": 1,
+"rank": 9
+},
+{
+"id": "BTNOR22309199601",
+"time": 1264.2,
+"misses": 2,
+"rank": 10
+},
+{
+"id": "BTEST20401199501",
+"time": 1272.4,
+"misses": 0,
+"rank": 11
+},
+{
+"id": "BTPOL22708199101",
+"time": 1274.8,
+"misses": 0,
+"rank": 12
+},
+{
+"id": "BTFRA20407199601",
+"time": 1278.6,
+"misses": 3,
+"rank": 13
+},
+{
+"id": "BTSUI22312199601",
+"time": 1280.9,
+"misses": 0,
+"rank": 14
+},
+{
+"id": "BTCZE22807199401",
+"time": 1281.9,
+"misses": 0,
+"rank": 15
+}
+]
+},
+{
+"delta": {
+"BTGER21606199601": -1,
+"BTNOR20103200301": 1
+},
+"expected": [
+{
+"id": "BTITA20402199501",
+"time": 1212.6,
+"misses": 0,
+"rank": 1
+},
+{
+"id": "BTGER21606199601",
+"time": 1222.5,
+"misses": 0,
+"rank": 2
+},
+{
+"id": "BTFRA20403200201",
+"time": 1227.6,
+"misses": 0,
+"rank": 3
+},
+{
+"id": "BTNOR20601199501",
+"time": 1228.1,
+"misses": 0,
+"rank": 4
+},
+{
+"id": "BTNOR20103200301",
+"time": 1239.4,
+"misses": 1,
+"rank": 5
+},
+{
+"id": "BTFRA20910199601",
+"time": 1249.7,
+"misses": 1,
+"rank": 6
+},
+{
+"id": "BTSWE23103199501",
+"time": 1259.2,
+"misses": 0,
+"rank": 7
+},
+{
+"id": "BTNOR20501199901",
+"time": 1263.5,
+"misses": 0,
+"rank": 8
+},
+{
+"id": "BTFIN22002200201",
+"time": 1263.9,
+"misses": 1,
+"rank": 9
+},
+{
+"id": "BTNOR22309199601",
+"time": 1264.2,
+"misses": 2,
+"rank": 10
+},
+{
+"id": "BTEST20401199501",
+"time": 1272.4,
+"misses": 0,
+"rank": 11
+},
+{
+"id": "BTPOL22708199101",
+"time": 1274.8,
+"misses": 0,
+"rank": 12
+},
+{
+"id": "BTFRA20407199601",
+"time": 1278.6,
+"misses": 3,
+"rank": 13
+},
+{
+"id": "BTSUI22312199601",
+"time": 1280.9,
+"misses": 0,
+"rank": 14
+},
+{
+"id": "BTCZE22807199401",
+"time": 1281.9,
+"misses": 0,
+"rank": 15
+}
+]
+},
+{
+"delta": {
+"BTEST20401199501": -5
+},
+"expected": [
+{
+"id": "BTITA20402199501",
+"time": 1212.6,
+"misses": 0,
+"rank": 1
+},
+{
+"id": "BTNOR20103200301",
+"time": 1215.0,
+"misses": 0,
+"rank": 2
+},
+{
+"id": "BTFRA20403200201",
+"time": 1227.6,
+"misses": 0,
+"rank": 3
+},
+{
+"id": "BTNOR20601199501",
+"time": 1228.1,
+"misses": 0,
+"rank": 4
+},
+{
+"id": "BTGER21606199601",
+"time": 1245.2,
+"misses": 1,
+"rank": 5
+},
+{
+"id": "BTFRA20910199601",
+"time": 1249.7,
+"misses": 1,
+"rank": 6
+},
+{
+"id": "BTSWE23103199501",
+"time": 1259.2,
+"misses": 0,
+"rank": 7
+},
+{
+"id": "BTNOR20501199901",
+"time": 1263.5,
+"misses": 0,
+"rank": 8
+},
+{
+"id": "BTFIN22002200201",
+"time": 1263.9,
+"misses": 1,
+"rank": 9
+},
+{
+"id": "BTNOR22309199601",
+"time": 1264.2,
+"misses": 2,
+"rank": 10
+},
+{
+"id": "BTEST20401199501",
+"time": 1272.4,
+"misses": 0,
+"rank": 11
+},
+{
+"id": "BTPOL22708199101",
+"time": 1274.8,
+"misses": 0,
+"rank": 12
+},
+{
+"id": "BTFRA20407199601",
+"time": 1278.6,
+"misses": 3,
+"rank": 13
+},
+{
+"id": "BTSUI22312199601",
+"time": 1280.9,
+"misses": 0,
+"rank": 14
+},
+{
+"id": "BTCZE22807199401",
+"time": 1281.9,
+"misses": 0,
+"rank": 15
+}
+]
+}
+]
+}

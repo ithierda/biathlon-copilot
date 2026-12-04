@@ -43,9 +43,13 @@ export interface ResultRow {
   irm: string | null;
   wc: number | null;
   hits: (string | null)[] | null; // per bout, '1' = hit, '0' = miss
+  loop: number | null; // seconds lost per miss (penalty loop or minute), for « Et si »
 }
 
-export interface RaceDetail extends Race { positions: string; results: ResultRow[] }
+export interface RaceDetail extends Race {
+  positions: string; results: ResultRow[];
+  penalty: { kind: 'loop' | 'minute'; default_s: number } | null;
+}
 
 export interface Meta { generated_at: string; season: string; races: number }
 
