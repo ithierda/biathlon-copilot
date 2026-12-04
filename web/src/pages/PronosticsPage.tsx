@@ -47,6 +47,7 @@ export function PronosticsPage() {
       </section>
 
       <Scorecard />
+      <NarratorBench />
 
       {past.length > 0 && (
         <section className="section">
@@ -126,5 +127,61 @@ function Calibration({ bins }: { bins: { predicted: number; observed: number; n:
         observée (en %). Sur la diagonale, « 30 % » veut dire 30 % : les points en restent proches.
       </figcaption>
     </figure>
+  );
+}
+
+interface Engine {
+  engine: string; cases: number; json_valid: number; verified_first_try: number;
+  llm_text_published: number; invented_number: number; athlete_not_in_race: number;
+  latency_ms_p50: number | null; tokens_per_s: number | null;
+}
+
+const ENGINE_FR: Record<string, string> = {
+  'qwen3-4b': 'Qwen3 4B', 'gemma3-4b': 'Gemma 3 4B', 'qwen2.5-3b': 'Qwen2.5 3B',
+  'qwen2.5-0.5b': 'Qwen2.5 0,5B',
+};
+
+const rate = (x: number) => `${Math.round(x * 100)} %`;
+
+export function NarratorBench() {
+  const { data } = useJson<{ cases: number; engines: Engine[] }>('evals/narrator.json');
+  if (!data) return null;
+  const rows = [...data.engines].sort((a, b) =>
+    b.llm_text_published - a.llm_text_published || b.verified_first_try - a.verified_first_try);
+  return (
+    <section className="section">
+      <h2 className="section__title">Qui écrit les textes ?</h2>
+      <p className="page__lede">
+        Un petit modèle de langue open source, qui tourne sans carte graphique dans GitHub Actions.
+        Il ne calcule rien : il raconte une fiche de chiffres préparée par le modèle statistique,
+        et un agent vérificateur rejette tout texte qui contient un nombre absent de la fiche ou
+        un athlète absent de la course. Les candidats ont été comparés sur les mêmes {data.cases} courses passées.
+      </p>
+      <div className="table-wrap">
+        <table className="results">
+          <thead>
+            <tr>
+              <th>Modèle</th>
+              <th className="num">Textes publiés</th>
+              <th className="num hide-sm">Validés du 1er coup</th>
+              <th className="num hide-sm">Chiffres inventés</th>
+              <th className="num">Temps par texte</th>
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((e, i) => (
+              <tr key={e.engine} className={i === 0 ? 'top top--1' : ''}>
+                <td><b>{ENGINE_FR[e.engine] ?? e.engine}</b>{i === 0 && <span className="chip chip--accent" style={{ marginLeft: 8 }}>en service</span>}</td>
+                <td className="num mono">{rate(e.llm_text_published)}</td>
+                <td className="num mono hide-sm">{rate(e.verified_first_try)}</td>
+                <td className="num mono hide-sm">{rate(e.invented_number)}</td>
+                <td className="num mono muted">{e.latency_ms_p50 ? `${Math.round(e.latency_ms_p50 / 1000)} s` : '—'}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p className="empty small">« Chiffres inventés » : part des réponses où le vérificateur a trouvé un nombre absent de la fiche. Ces textes ne sont jamais publiés : le modèle a une seconde chance, puis un texte de secours sans LLM prend le relais.</p>
+    </section>
   );
 }

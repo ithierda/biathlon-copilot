@@ -15,6 +15,11 @@ Chaque choix structurant : le contexte, les options envisagées, la décision et
   En cas d'échec, un second essai liste les erreurs au modèle. S'il échoue encore, c'est un **texte de secours sans LLM** qui s'affiche, et le site le dit.
 - **Journal** : chaque appel est consigné dans `data/llm_logs/` (prompt, modèle, latence, jetons, validité, problèmes relevés).
 - **Choix du modèle par l'éval** : 24 pronostics figés de courses passées (`data/evals/narrator_cases.jsonl`) passent par chaque candidat de D5. Le workflow `narrator-eval.yml` les fait tourner sur le runner gratuit, et la comparaison est publiée sur le site. Qwen3-4B reste le modèle par défaut tant que l'éval n'a pas tranché.
+- **Résultat de l'éval** (24 cas, runner GitHub gratuit, CPU) :
+  - Qwen3-4B-Instruct-2507 : 100 % des textes publiés, 100 % validés au premier essai, aucun problème relevé, 34 s par texte (médiane) ;
+  - Gemma-3-4B : 100 % publiés, 92 % au premier essai, 1 chiffre inventé (rattrapé au second essai), 61 s ;
+  - Qwen2.5-3B : 75 % publiés (favoris oubliés), 29 s.
+  → **Qwen3-4B est en service.** Limite connue : le vérificateur contrôle les chiffres et les noms, pas le sens. Une relecture humaine a relevé des maladresses (« bonne position de départ » pour un sprint), mais aucune erreur de fait.
 - **Constat local** (Mac M1, 8 Go, 2 Go de disque libre, d'où des essais avec Qwen2.5-0.5B seulement) : le 0,5B recopie les consignes ou coupe son JSON. Le vérificateur le rejette à chaque fois, ce qui montre que le garde-fou fonctionne, mais confirme qu'il faut au moins 3 à 4 milliards de paramètres.
 - **Coût** : la narration ne tourne que si la fiche de faits d'une course a changé (empreinte `facts_hash`), et le modèle n'est chargé qu'à ce moment-là.
 
