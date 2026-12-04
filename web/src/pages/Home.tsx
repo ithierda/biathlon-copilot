@@ -41,7 +41,9 @@ export function Home() {
                   <time className="schedule__time">{hourParis(r.start)}</time>
                   <span className="schedule__label">{r.label}</span>
                   <span className="schedule__where">{r.stage.name}</span>
-                  {r.start_list ? <span className="chip">Départs publiés</span> : null}
+                  {r.forecast
+                    ? <Link to={`/pronostics/${r.id}`} className="chip chip--accent">Voir le pronostic</Link>
+                    : r.start_list ? <span className="chip">Départs publiés</span> : null}
                 </li>
               ))}
             </ul>
@@ -74,6 +76,7 @@ function NextRace({ race, now }: { race: R; now: number }) {
         <span className="hero__hour">{hourParis(race.start)}</span>
         <span className="hero__countdown">{countdown(race.start, now)}</span>
       </p>
+      {race.forecast && <Link to={`/pronostics/${race.id}`} className="hero__cta">Voir le pronostic →</Link>}
       <div className="hero__targets" aria-hidden="true">
         {[0, 1, 2, 3, 4].map(i => <span key={i} className="hero__target" style={{ animationDelay: `${i * 0.18}s` }} />)}
       </div>

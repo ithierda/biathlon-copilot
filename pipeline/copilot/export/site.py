@@ -84,6 +84,8 @@ def export(season: str | None = None, out: Path = OUT) -> dict[str, int]:
                 n_race_files += 1
             elif rr.height:  # start list published
                 race["start_list"] = rr.filter(pl.col("leg") == 0).height
+            if (out / "predictions" / f"{r['race_id']}.json").exists():
+                race["forecast"] = True
             stage["races"].append(race)
         calendar["stages"].append(stage)
 

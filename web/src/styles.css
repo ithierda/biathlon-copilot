@@ -226,3 +226,43 @@ a.race-line__label:hover { color: var(--accent); }
 .day__title::first-letter, .card__meta::first-letter, .race-line__when::first-letter { text-transform: uppercase; }
 .day__title, .card__meta, .race-line__when { display: block; }
 .race-line__when { display: inline-block; }
+
+/* ---- Pronostics ---- */
+.chip--accent { background: color-mix(in srgb, var(--accent) 16%, transparent); color: var(--accent); text-decoration: none; }
+.hero__cta { display: inline-block; margin-top: 16px; padding: 9px 16px; border-radius: 999px; background: var(--accent); color: #fff; font-weight: 700; text-decoration: none; }
+.hero__cta:hover { filter: brightness(1.08); }
+.odds { list-style: none; padding: 0; margin: 0 0 8px; }
+.odds__row { display: grid; grid-template-columns: 24px 1fr 56px 44px; align-items: center; gap: 6px; padding: 4px 0; }
+.odds__name { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.odds__bar, .prob__bar { height: 6px; border-radius: 3px; background: var(--ice); overflow: hidden; }
+.odds__bar span, .prob__bar span { display: block; height: 100%; background: var(--accent); border-radius: 3px; }
+.odds__p { text-align: right; font-variant-numeric: tabular-nums; font-weight: 700; }
+.prob { display: inline-grid; grid-template-columns: 48px 44px; align-items: center; gap: 6px; }
+.prob__v { font-variant-numeric: tabular-nums; text-align: right; }
+.prob--strong .prob__v { font-weight: 700; }
+.prob:not(.prob--strong) .prob__bar span { background: var(--ink-2); opacity: .55; }
+.forecast small { color: var(--ink-2); font-size: 11px; }
+.real--1 { color: var(--gold); font-weight: 700; }
+.real--2 { color: var(--silver); font-weight: 700; }
+.real--3 { color: var(--bronze); font-weight: 700; }
+.small { font-size: 13px; margin-top: 10px; }
+.score-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
+.score { background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px; }
+.score__label { margin: 0; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; color: var(--ink-2); }
+.score__gain { margin: 4px 0; font: 700 44px/1 var(--font-display); color: var(--accent); }
+.score__text { margin: 0; font-size: 13px; color: var(--ink-2); }
+.calib { margin: 16px 0 0; display: flex; flex-wrap: wrap; gap: 16px; align-items: center; background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px; }
+.calib svg { width: 240px; height: 240px; flex: none; }
+.calib figcaption { max-width: 42ch; color: var(--ink-2); font-size: 14px; }
+.calib figcaption b { color: var(--ink); }
+.calib__diag { stroke: var(--line); stroke-dasharray: 4 4; }
+.calib__axis { stroke: var(--ink-2); opacity: .4; }
+.calib__tick { font-size: 10px; fill: var(--ink-2); }
+.calib__line { fill: none; stroke: var(--accent); stroke-width: 2; }
+.calib__dot { fill: var(--accent); fill-opacity: .85; }
+.explain { background: var(--paper); border: 1px solid var(--line); border-left: 4px solid var(--accent); border-radius: var(--radius); padding: 16px 18px; margin-bottom: 16px; }
+.explain__kicker { margin: 0 0 6px; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; color: var(--ink-2); display: flex; gap: 8px; align-items: center; }
+.explain__summary { margin: 0 0 8px; font-size: 17px; }
+.explain__list { margin: 0; padding-left: 18px; }
+.explain__list li { margin: 4px 0; }
+.explain__foot { margin: 10px 0 0; font-size: 12px; color: var(--ink-2); }

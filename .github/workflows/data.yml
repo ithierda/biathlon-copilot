@@ -46,6 +46,11 @@ jobs:
           uv run copilot collect --from "$SEASON" --to "$SEASON" --merge
           uv run copilot collect-shots --from "$SEASON" --to "$SEASON"
 
+      - name: Predict upcoming races and score the model (backtest)
+        run: |
+          uv run copilot predict
+          uv run copilot backtest
+
       - name: Export site data
         run: uv run copilot export
 

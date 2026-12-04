@@ -117,7 +117,7 @@ def predict_upcoming(now: datetime | None = None, out: Path = OUT) -> dict[str, 
     pdir = out / "predictions"
     written = skipped = 0
     for race in todo.iter_rows(named=True):
-        r = fit(h.before(race["start"]), now)
+        r = fit(h.before(race["start"]), race["start"])  # same as the backtest; stable output
         f = forecast(h, race, r)  # every lookup in `forecast` stops before the race start
         if f is None:
             skipped += 1

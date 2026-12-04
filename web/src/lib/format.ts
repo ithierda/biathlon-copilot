@@ -73,3 +73,13 @@ export const NAT_FR: Record<string, string> = {
   SUI: 'Suisse', FIN: 'Finlande', CZE: 'Tchéquie', SLO: 'Slovénie', POL: 'Pologne', USA: 'États-Unis',
   CAN: 'Canada', EST: 'Estonie', SVK: 'Slovaquie',
 };
+
+/** 0.4728 -> "47 %", 0.004 -> "<1 %" */
+export function pct(p: number): string {
+  if (p <= 0) return '0 %';
+  if (p < 0.01) return '<1 %';
+  if (p > 0.99) return '>99 %';
+  return `${Math.round(p * 100)} %`;
+}
+
+export const season = (s: string) => `20${s.slice(0, 2)}-${s.slice(2)}`;

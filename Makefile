@@ -1,4 +1,4 @@
-.PHONY: install collect collect-shots collect-offline export check test lint web
+.PHONY: install collect collect-shots collect-offline predict eval export check test lint web
 
 install:
 	uv sync
@@ -11,6 +11,12 @@ collect-offline:  ## rebuild the warehouse from the disk cache only
 
 collect-shots:    ## shot-by-shot data from IBU live-timing snapshots
 	uv run copilot collect-shots
+
+predict:          ## forecasts for the races of the next 10 days
+	uv run copilot predict
+
+eval:             ## backtest of the prediction model vs. the World Cup ranking
+	uv run copilot backtest
 
 export:           ## warehouse -> web/public/data/*.json
 	uv run copilot export

@@ -33,7 +33,9 @@ export function CalendarPage() {
                     </span>
                     {r.final
                       ? <Link to={`/course/${r.id}`} className="race-line__label">{r.label}</Link>
-                      : <span className="race-line__label">{r.label}</span>}
+                      : r.forecast
+                        ? <Link to={`/pronostics/${r.id}`} className="race-line__label">{r.label} <span className="chip chip--accent">Pronostic</span></Link>
+                        : <span className="race-line__label">{r.label}</span>}
                     {r.podium?.[0] && (
                       <span className="race-line__winner">
                         {flag(r.podium[0].nat)} {displayName(r.podium[0].name, r.discipline === 'RL' || r.discipline === 'SR')}

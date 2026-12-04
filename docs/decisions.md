@@ -4,6 +4,20 @@ Chaque choix structurant : le contexte, les options envisagées, la décision et
 
 ---
 
+## D13 · Moteur de pronostic : trois modèles simples + Monte-Carlo (2026-12-04)
+- **Constat de départ** : sur 5 saisons, le temps final se décompose en écart au départ + temps de ski (CRST) + temps au pas de tir (RNGT) + un coût par faute (24 à 27 s de boucle, 60 s en individuel, 45 s en individuel court), avec un résidu de 10 à 15 s.
+- **Modèles** (`pipeline/copilot/predict/`) :
+  - ski : log(temps de ski) = effet course + effet athlète. L'effet course absorbe la piste, la neige et la composition du plateau (une mass start ne réunit que les 30 meilleurs) ;
+  - pas de tir : secondes par passage = effet course + effet athlète ;
+  - tir : réussite par athlète et par position (Beta-Binomiale). Les fautes se regroupent dans un même passage (rafale, rythme), donc la réussite d'un passage est elle-même tirée dans une loi Beta dont la concentration est estimée sur les données ;
+  - toutes les moyennes sont pondérées par l'ancienneté (demi-vie de 180 jours pour le ski, 2 ans pour le tir) et ramenées vers le niveau d'un débutant quand l'historique est court ;
+  - en poursuite et en mass start, les écarts de ski sont resserrés d'environ 25 % (aspiration), mesuré sur les données.
+- **Simulation** : 10 000 courses par pronostic. La formule reste simple pour être reprise telle quelle dans le navigateur par « Et si » (D3).
+- **Pas de fuite** : chaque course du backtest est prédite avec les seules courses terminées avant son départ. Réglages choisis sur 2024-25 uniquement ; 2025-26 et 2026-27 servent de test.
+- **Résultat sur le test** (56 courses, 4 254 athlètes-courses), en score de Brier contre le classement Coupe du monde des 365 derniers jours : −16 % d'erreur pour la victoire, −13 % pour le podium, −23 % pour le top 10. Le modèle gagne dans chaque discipline, surtout en poursuite (le classement CM ignore les écarts au départ). La calibration est bonne jusqu'à environ 50 % ; au-delà, il y a trop peu de cas pour conclure.
+- **Pronostics publiés** : courses des 10 prochains jours. Ils sont recalculés à chaque passage jusqu'au départ, puis **figés**, pour comparer honnêtement pronostic et résultat. Sans liste de départ, le sprint et l'individuel utilisent le plateau de la dernière course (signalé comme « provisoire ») ; la poursuite et la mass start attendent leur liste.
+- **Limites assumées** : relais non couverts en V1, ni chutes, ni abandons, ni fartage, ni tactique du dernier tour.
+
 ## D12 · Rafraîchissement automatique incrémental (2026-12-04)
 - **Contexte** : le cache brut (environ 200 Mo) n'est pas commité, et un runner GitHub démarre à vide. Tout recollecter prendrait environ une heure à chaque passage.
 - **Décision** : le workflow `data.yml` ne collecte que la **saison en cours**, puis **fusionne** le résultat avec l'entrepôt commité (`--merge` : les lignes des autres saisons sont conservées). Le cache brut de la saison en cours est gardé entre deux passages avec `actions/cache`.
