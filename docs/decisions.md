@@ -4,6 +4,13 @@ Chaque choix structurant : le contexte, les options envisagées, la décision et
 
 ---
 
+## D12 · Rafraîchissement automatique incrémental (2026-12-04)
+- **Contexte** : le cache brut (environ 200 Mo) n'est pas commité, et un runner GitHub démarre à vide. Tout recollecter prendrait environ une heure à chaque passage.
+- **Décision** : le workflow `data.yml` ne collecte que la **saison en cours**, puis **fusionne** le résultat avec l'entrepôt commité (`--merge` : les lignes des autres saisons sont conservées). Le cache brut de la saison en cours est gardé entre deux passages avec `actions/cache`.
+- **Fréquence** : tous les jours vers 5 h UTC, puis toutes les 2 h de 10 h à 22 h UTC de novembre à mars. Les crons sont posés à une minute « impaire », comme dans tele7sport. On ne commite que si quelque chose a changé, et chaque commit de données redéploie Vercel.
+- **Robustesse** : une course absente de sa capture n'est pas mise en cache comme vide, elle sera retentée au passage suivant. Les tests tournent avant chaque commit de données.
+- **CI séparée** (`ci.yml`) : ruff, pytest et build du site à chaque push de code.
+
 ## D11 · PWA sans plugin : service worker écrit à la main (2026-12-04)
 - **Contexte** : `vite-plugin-pwa` (workbox) ne se construit pas avec la version de Node installée en local (18.16), à cause de dépendances transitives qui demandent Node 18.19 ou plus.
 - **Options** : (a) installer une version récente de Node ; (b) contourner en épinglant des dépendances ; (c) un service worker de 30 lignes, réseau d'abord avec le cache en secours (le même principe que tele7sport).
