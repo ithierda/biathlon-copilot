@@ -77,3 +77,22 @@ Son `robots.txt` interdit `/useddatacurrent/`, le dossier qui contient les donn�
 - **Ski** : on prend `CRST` rapporté à la médiane de la course (comme realbiathlon), avec comme covariables la température de la neige, l'état de la neige, le dénivelé (C82) et l'altitude.
 - **Pénalités** : la durée du tour de pénalité dépend du site, et on l'estime à partir de C77 pour simuler précisément « une faute de moins ».
 - **Volume** : environ 80 requêtes par saison pour les résultats et les analyses de base, plus 69 PDF C82. Avec le cache sur disque et 1 requête par seconde, une saison prend moins de 5 minutes.
+
+## 6. Bilan de la collecte complète (2022-23 → 2026-27)
+
+*`make collect` puis `uv run copilot collect-shots`. Contrôle qualité : `make check`.*
+
+| Table | Lignes | Remarque |
+|---|---|---|
+| races | 347 | 51 étapes, Mondiaux et JO compris ; une course annulée (2022-23) |
+| results | 23 926 | athlètes, équipes et relayeurs |
+| bouts (API) | 61 459 | fautes par passage |
+| analytics | 108 329 | temps de ski, au pas de tir et de tir (par tour pour 2025-26 et 2026-27) |
+| shots (direct) | 307 722 | **balle par balle**, 282 courses sur 284 |
+| conditions | 1 136 | 284 PDF C82 : 279 `ok`, 5 `empty` (JO 2026, autre mise en page) |
+
+- **Concordance entre le tir balle par balle et l'API** : 99,5 à 99,7 % des passages identiques de 2023-24 à 2026-27 ; 97,6 % en 2022-23 (2,1 % de passages absents des captures).
+- **Temps total = ski + pas de tir + pénalités** : en sprint, environ 30 s par tour de pénalité (médiane), plus environ 5 s de passage par la zone de pénalité.
+- **Tir** : 85,4 % de réussite au couché et 80,0 % au debout ; 49 % de passages sans faute au couché et 35 % au debout.
+- **Conditions** : de −15 à +15,8 °C au départ (Canmore, Nove Mesto et Otepää en mars, au soleil, valeurs vérifiées) ; vent maximal de 4,4 m/s.
+- Les **5 PDF des JO** sont le premier vrai cas pour le repli LLM de l'agent d'extraction (D9).
