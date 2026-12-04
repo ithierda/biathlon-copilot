@@ -4,6 +4,11 @@ Chaque choix structurant : le contexte, les options envisagées, la décision et
 
 ---
 
+## D11 · PWA sans plugin : service worker écrit à la main (2026-12-04)
+- **Contexte** : `vite-plugin-pwa` (workbox) ne se construit pas avec la version de Node installée en local (18.16), à cause de dépendances transitives qui demandent Node 18.19 ou plus.
+- **Options** : (a) installer une version récente de Node ; (b) contourner en épinglant des dépendances ; (c) un service worker de 30 lignes, réseau d'abord avec le cache en secours (le même principe que tele7sport).
+- **Décision** : (c). Une dépendance de moins, un comportement entièrement lisible et adapté à des données qui changent plusieurs fois par jour.
+
 ## D10 · Tir balle par balle via les captures du chronométrage en direct (2026-12-04)
 - **Contexte** : l'API ne donne que les fautes par passage (D8). Le site biathlonresults.com, lui, rejoue chaque course depuis une « session » du chronométrage (Siwidata) : `api/SessionInfo?RaceId=` donne un jeton de lecture temporaire vers une capture compressée sur `ibu.blob.core.windows.net/sessions/`.
 - **Contenu** : pour chaque balle, son numéro, la cible, touché ou raté, le **temps depuis la balle précédente** et l'horodatage. Pour chaque passage, le couloir de tir, l'ordre des cibles, le temps de tir et le temps de pénalité. Champs de vent par balle présents mais vides. Disponible au moins depuis 2019-20.
