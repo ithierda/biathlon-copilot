@@ -1,0 +1,47 @@
+# Journal des décisions
+
+Chaque choix structurant : le contexte, les options envisagées, la décision et sa raison. Le plus récent est en haut.
+
+---
+
+## D9 · Extraction des PDF : des règles d'abord, le LLM en repli (proposé, 2026-12-04)
+- **Contexte** : les conditions de course figurent dans le PDF C82, dont la mise en page est stable depuis au moins 2022-23 (voir `docs/exploration.md`).
+- **Options** : (a) tout faire passer par un LLM ; (b) un modèle de vision ; (c) des règles, avec le LLM en repli quand la validation échoue.
+- **Décision** : (c), avec une mesure de la précision des deux voies sur un échantillon annoté.
+- **Pourquoi** : sur un document structuré, les règles sont plus justes, plus rapides et gratuites. On montre ainsi qu'on réserve le LLM aux cas où il apporte quelque chose.
+
+## D8 · Tir modélisé par passage, pas balle par balle (2026-12-04)
+- **Contexte** : l'API ne donne que les fautes par passage (`"1+0"`).
+- **Décision** : loi binomiale sur 5 balles par passage. L'agent « Et si » traduit « la dernière balle » en « une faute de moins sur ce passage » et l'indique dans sa réponse.
+
+## D7 · realbiathlon.com : référence, pas source de données (2026-12-04)
+- **Options** : (a) récupérer ses données ; (b) s'en servir comme référence de métriques et de contrôle ; (c) demander l'accès à l'auteur.
+- **Décision** : (b), et (c) reste possible.
+- **Pourquoi** : son `robots.txt` interdit le dossier des données, le site vit d'un Patreon, et ses données brutes viennent de l'IBU, que nous interrogeons directement.
+
+## D6 · Client IBU maison avec cache sur disque (2026-12-04)
+- **Contexte** : le package `biathlonresults` n'a ni délai d'expiration, ni cache, ni limite de débit, et n'expose pas `Reports2` ni `weather2`.
+- **Décision** : `pipeline/copilot/collect/ibu.py` réutilise seulement la récupération de la clé API et les en-têtes du package. Il ajoute un cache JSON sur disque, une limite d'une requête par seconde et un délai d'expiration de 30 s.
+
+## D5 · Modèles LLM : choix par comparaison sur nos évals
+- **Batch** (runner GitHub Actions, CPU) : candidats Qwen3-4B-Instruct, Gemma-3-4B-it et Qwen2.5-3B-Instruct en GGUF Q4_K_M, avec `llama-cpp-python` et une sortie JSON contrainte par le schéma.
+- **Navigateur** : WebLLM avec un modèle de 1,5 à 1,7 milliard de paramètres, **chargé seulement si l'utilisateur l'active** (environ 1 Go), et un routeur par règles en repli.
+- **Pourquoi** : le choix du modèle devient lui-même un résultat d'évaluation, et la sortie contrainte rend les petits modèles fiables sur le JSON.
+
+## D4 · Stockage : Parquet + DuckDB
+- **Options** : SQLite, Parquet + DuckDB, CSV.
+- **Décision** : cache brut non commité, entrepôt Parquet commité (quelques Mo).
+- **Pourquoi** : c'est fait pour l'analyse, ça se lit directement avec polars, et la CI peut faire des mises à jour incrémentales sans tout recharger.
+
+## D3 · « Et si… ? » simulé dans le navigateur
+- **Options** : (a) fonction Python avec numpy sur Vercel ; (b) TypeScript côté client.
+- **Décision** : (b), avec Python comme implémentation de référence et un test qui vérifie sur des cas fixes que les deux donnent les mêmes résultats.
+- **Pourquoi** : 10 000 tirages Monte-Carlo prennent moins de 100 ms en JS, sans démarrage à froid ni limite de durée du plan gratuit, et le site reste 100 % statique.
+
+## D2 · Front : Vite + React + TypeScript
+- **Options** : Next.js en export statique, Astro, Vite + React.
+- **Pourquoi** : le site est statique et le LLM tourne dans le navigateur, donc le rendu serveur n'apporte rien. Vite est le plus simple. PWA via `vite-plugin-pwa`.
+
+## D1 · Schéma général repris de tele7sport
+- Batch Python sur un cron GitHub Actions → JSON statique commité → Vercel sert le site. On reprend le schéma, pas le code ni le design.
+- Détail repris : un cron à une minute « impaire », parce que GitHub retarde les tâches lancées pile à l'heure.

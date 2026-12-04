@@ -1,0 +1,66 @@
+# Exploration des données IBU (V0)
+
+*4 décembre 2026. Script : `uv run python scripts/explore_season.py --season 2526`. Les échantillons bruts sont écrits dans `data/exploration/` (non commité).*
+
+## 1. Ce que donne l'API (biathlonresults.com)
+
+**Couverture.** La saison 2025-26 compte 10 étapes de Coupe du monde et 69 courses, toutes avec `HasAnalysis = true`. La saison en cours (2026-27, 11 étapes) est déjà là : l'étape d'Hochfilzen a ses sprints officiels et les listes de départ des poursuites sont publiées. Le format est le même en 2022-23.
+
+| Discipline | Courses (F / H / mixte) |
+|---|---|
+| Sprint (SP) | 8 / 8 |
+| Poursuite (PU) | 8 / 8 |
+| Mass start (MS) | 5 / 5 |
+| Individuel (IN) et individuel court (SI) | 3+1 / 3+1 |
+| Relais (RL), relais mixte, relais mixte simple (SR) | 6 / 6 / 4+3 |
+
+**Étapes (`Events`).** On y trouve `Altitude` (de 124 m à Kontiolahti à 1 634 m à Antholz), `UTCOffset`, `OrganizerId` et les dates. → La table des sites (coordonnées GPS pour Open-Meteo) reste à construire, mais l'altitude est fournie.
+
+**Courses (`Competitions`).** On y trouve `StartTime` (UTC), `LocalUTCOffset`, `NrShootings`, `ShootingPositions` (par ex. `PPSS`), `PenaltySeconds` (60 en individuel, 0 ailleurs), `NrSpareRounds`, `ResultStatus` et `ScheduleStatus`. → Le calendrier heure par heure se construit directement à partir de ces champs.
+
+**Résultats (`Results`).** On y trouve le rang, le dossard, la nation, `TotalTime`, `Behind`, `Shootings` (`"1+0+2+0"`), `ShootingTotal`, les points WC et NC, `StartTime` et `StartGroup`, `IRM` (DNS/DNF/DSQ) et, pour les relais, `Leg` et `LegRank`.
+
+**Analyses (`AnalyticResults`, un `TypeId` par mesure)** :
+
+| TypeId | Contenu | Utilité |
+|---|---|---|
+| `CRST` | temps de ski total (sans pas de tir ni pénalités) | **modèle ski** |
+| `CRS1..n` | temps de ski par tour | profil de course, débriefs |
+| `RNGT`, `RNG1..n` | temps au pas de tir (total et par passage) | débriefs |
+| `STTM`, `S1TM..n` | temps de tir (total et par passage) | rythme de tir |
+| `SKIT` | temps de ski en individuel uniquement | |
+| `PURS` | temps de la poursuite seule | |
+
+### ⚠️ Correction d'une hypothèse du cahier des charges
+
+**Il n'y a pas de tir balle par balle.** On n'a que le **nombre de fautes par passage** (`"1+0"`), ce qui suffit pour modéliser *P(0 faute sur un passage)* et le nombre de fautes (loi binomiale sur 5 balles), mais pas l'ordre des balles. Une question comme « et si elle n'avait pas raté sa **dernière** balle ? » se traduira donc par « une faute de moins sur ce passage ». C'est sans conséquence sur le calcul, mais il faudra le formuler honnêtement dans « Et si ».
+
+## 2. Les PDF officiels : les conditions de course sont bien là ✅
+
+`Reports2?RaceId=…` (endpoint non exposé par le package, trouvé dans le code du site) renvoie 9 à 12 documents par course, hébergés sur `ibu.blob.core.windows.net/docs/`. Les plus utiles :
+
+| Code | Document | Contenu |
+|---|---|---|
+| **C82** | *Competition Data Summary* (1 page) | **Météo à 4 moments** (30 min avant, au départ, 30 min après, à l'arrivée) : temps, **état de la neige** (*Hard packed variable*…), **température de la neige**, température de l'air, humidité, vent (direction et m/s). Plus le **profil de la piste** (longueur, dénivelé, montée maximale, montée totale), les décisions du jury et le nombre de DNS/DNF |
+| C77 | *Competition Analysis* (environ 14 pages) | par athlète et par tour : temps, rang, temps de tir, temps au pas de tir, temps de ski, **temps de pénalité** |
+| C73 | *Results* | identique à l'API, avec les décisions du jury |
+| C51 / C59 | Listes de départ | |
+
+Le format de C82 est identique en 2022-23 et en 2025-26. Le texte s'extrait proprement avec `pdfplumber`, sans OCR.
+
+**Conséquence pour l'agent d'extraction.** De simples règles (expressions régulières) suffiront probablement pour atteindre près de 100 % de précision sur C82. Je propose donc d'**extraire d'abord avec des règles**, de ne passer **au LLM qu'en cas d'échec** de la validation (champ manquant, valeur hors bornes), et de **mesurer les deux** sur un échantillon annoté à la main. Ce sera plus honnête, et c'est un bon argument en entretien : *on n'utilise le LLM que là où il apporte quelque chose*.
+
+## 3. Bonus : météo en direct au stade
+
+`weather2?OrganizerId=HOC` donne les relevés de la station du stade (air, neige, humidité, pression, vent min/max, état de la neige), **mais seulement pour l'étape en cours**. C'est utile pour l'avant-course. Pour l'historique et les prévisions, on garde Open-Meteo.
+
+## 4. realbiathlon.com
+
+Son `robots.txt` interdit `/useddatacurrent/`, le dossier qui contient les données de course, et le reste passe par des endpoints PHP internes. Nous ne récupérons pas ses données. Nous reprenons ses **définitions de métriques**, qui sont publiques (temps de parcours, écart à la médiane, z-score, perte de temps théorique au tir), et nous comparons à la main quelques-unes de nos statistiques aux siennes.
+
+## 5. Ce que ça change pour la modélisation
+
+- **Tir** : on modélise le nombre de fautes par passage (binomiale sur 5 balles) par athlète × position (couché ou debout), avec un rapprochement vers la moyenne pour les athlètes qui ont peu de données. Variables explicatives : vent (C82), forme récente, altitude, type de course (le debout en mass start est plus difficile).
+- **Ski** : on prend `CRST` rapporté à la médiane de la course (comme realbiathlon), avec comme covariables la température de la neige, l'état de la neige, le dénivelé (C82) et l'altitude.
+- **Pénalités** : la durée du tour de pénalité dépend du site, et on l'estime à partir de C77 pour simuler précisément « une faute de moins ».
+- **Volume** : environ 80 requêtes par saison pour les résultats et les analyses de base, plus 69 PDF C82. Avec le cache sur disque et 1 requête par seconde, une saison prend moins de 5 minutes.
