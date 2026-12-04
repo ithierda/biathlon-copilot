@@ -1,0 +1,64 @@
+name: Données (collecte → export)
+
+on:
+  schedule:
+    # Off-the-hour minutes: GitHub delays jobs scheduled exactly on the hour.
+    - cron: '23 5 * * *'                 # every day, early morning (UTC)
+    - cron: '43 10-22/2 * 11,12,1,2,3 *' # every 2 h on race-season afternoons/evenings
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['pipeline/**', 'uv.lock', '.github/workflows/data.yml']
+
+concurrency:
+  group: data-refresh
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: '3.12'
+          enable-cache: true
+
+      - run: uv sync --frozen
+
+      # Raw API answers, PDFs and per-race shot tables of the current season.
+      # A new key each run, restored from the latest one: the cache keeps growing.
+      - name: Restore raw-data cache
+        uses: actions/cache@v4
+        with:
+          path: data/cache
+          key: raw-${{ github.run_id }}
+          restore-keys: raw-
+
+      - name: Collect current season (merged into the committed warehouse)
+        run: |
+          SEASON=$(uv run python -c "from copilot.collect.warehouse import current_season; print(current_season())")
+          echo "season=$SEASON"
+          uv run copilot collect --from "$SEASON" --to "$SEASON" --merge
+          uv run copilot collect-shots --from "$SEASON" --to "$SEASON"
+
+      - name: Export site data
+        run: uv run copilot export
+
+      - name: Tests
+        run: uv run pytest -q
+
+      - name: Commit if anything changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/warehouse web/public/data
+          if git diff --cached --quiet; then echo "Nothing new"; exit 0; fi
+          git commit -m "data: refresh $(date -u +%Y-%m-%dT%H:%MZ)"
+          # Code may have been pushed meanwhile: rebase before pushing (3 tries)
+          for i in 1 2 3; do git pull --rebase origin main && git push && exit 0; sleep 10; done
+          exit 1
