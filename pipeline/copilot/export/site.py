@@ -4,6 +4,7 @@ Files:
     meta.json                 generation time, row counts
     calendar.json             current season: stages and races (with podiums)
     races/<race_id>.json      full results of a finished race, with shot-by-shot hits
+    athletes/index.json       the season's athletes; athletes/<ibu_id>.json: one sheet each
 """
 
 from __future__ import annotations
@@ -15,7 +16,10 @@ from pathlib import Path
 import polars as pl
 
 from ..collect.warehouse import WAREHOUSE, current_season
+from ..predict.data import load_history
+from ..predict.model import fit
 from ..whatif import TIME_PENALTY, loop_costs
+from .athletes import Tables, build
 
 ROOT = Path(__file__).resolve().parents[3]
 OUT = ROOT / "web" / "public" / "data"
@@ -92,13 +96,34 @@ def export(season: str | None = None, out: Path = OUT) -> dict[str, int]:
         calendar["stages"].append(stage)
 
     _write(out / "calendar.json", calendar)
+    n_athletes = export_athletes(season, out, Tables(results, events, _t("analytics"), shots, live))
     meta = {
         "generated_at": datetime.now(UTC).isoformat(timespec="seconds"),
         "season": season, "races": rs.height, "race_files": n_race_files,
         "warehouse": json.loads((WAREHOUSE / "manifest.json").read_text()).get("rows", {}),
     }
     _write(out / "meta.json", meta)
-    return {"stages": ev.height, "races": rs.height, "race_files": n_race_files}
+    return {"stages": ev.height, "races": rs.height, "race_files": n_race_files,
+            "athletes": n_athletes}
+
+
+def export_athletes(season: str, out: Path, tables: Tables) -> int:
+    """One sheet per athlete of the season, from the same ratings as the forecasts."""
+    now = datetime.now(UTC)
+    h = load_history()
+    past = h.before(now)
+    if past.ski.is_empty():
+        return 0
+    index, sheets = build(h, tables, fit(past, now), season, now, label=race_label)
+    folder = out / "athletes"
+    folder.mkdir(parents=True, exist_ok=True)
+    for old in folder.glob("BT*.json"):
+        if old.stem not in sheets:
+            old.unlink()
+    for ibu_id, sheet in sheets.items():
+        _write(folder / f"{ibu_id}.json", sheet)
+    _write(folder / "index.json", {"season": season, "athletes": index})
+    return len(sheets)
 
 
 def race_detail(race: dict, r: dict, rr: pl.DataFrame, shots: pl.DataFrame,
