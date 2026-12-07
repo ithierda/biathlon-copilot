@@ -1,7 +1,10 @@
 import { useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { allRaces, Calendar, RaceDetail, ResultRow, useJson } from '../lib/data';
-import { behind, dayParis, displayName, flag, raceTime } from '../lib/format';
+import { behind, clock, dayParis, displayName, fr1, raceTime, shortDay, stopsOf, venue } from '../lib/format';
+import { Trace } from '../components/Trace';
+import { TargetLegend } from '../components/Targets';
+import { Go, Head, PageHead, Who } from '../components/ui';
 import { replay } from '../lib/whatif';
 
 const TEAM = new Set(['RL', 'SR']);
@@ -13,22 +16,33 @@ export function EtSiPage() {
   if (!data) return <div className="skeleton" />;
   const races = allRaces(data).filter(r => r.final && !TEAM.has(r.discipline)).reverse();
   return (
-    <div>
-      <h1 className="page__title">Et si… ?</h1>
-      <p className="page__lede">
-        Choisissez une course terminée, puis touchez les cibles : une balle manquée devient
+    <div className="stack">
+      <PageHead title="Et si" />
+      <p className="lede">
+        Choisissez une course terminée, puis changez les cibles : une balle manquée devient
         touchée, ou l'inverse. Le classement est recalculé avec le vrai temps de boucle de
         pénalité de chaque athlète ce jour-là.
       </p>
-      <div className="cards">
-        {races.map(r => (
-          <Link key={r.id} to={`/et-si/${r.id}`} className="card">
-            <p className="card__meta">{r.stage.name} · {dayParis(r.start, { weekday: 'short', month: 'short' })}</p>
-            <h3 className="card__title">{r.label}</h3>
-            {r.podium?.[0] && <p className="card__meta">Vainqueur : {flag(r.podium[0].nat)} {displayName(r.podium[0].name)}</p>}
-          </Link>
-        ))}
-      </div>
+      <section>
+        <Head title="Courses à rejouer" aside={`${races.length} courses individuelles terminées`} />
+        <div className="table-wrap">
+          <table className="t">
+            <thead><tr><th>Jour</th><th>Lieu</th><th>Épreuve</th><th>Déroulé</th><th>Vainqueur réel</th><th /></tr></thead>
+            <tbody>
+              {races.map(r => (
+                <tr key={r.id}>
+                  <td className="day muted">{shortDay(r.start)}</td>
+                  <td>{venue(r.stage.name)}</td>
+                  <td><Link to={`/et-si/${r.id}`} className="race">{r.label}</Link></td>
+                  <td style={{ width: 150 }}><Trace stops={stopsOf(r.discipline)} width={120} height={26} /></td>
+                  <td>{r.podium?.[0] && <Who name={displayName(r.podium[0].name)} nat={r.podium[0].nat} />}</td>
+                  <td className="num"><Go to={`/et-si/${r.id}`}>Rejouer</Go></td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
     </div>
   );
 }
@@ -81,73 +95,74 @@ export function EtSiRace() {
   const crowd = data.discipline === 'PU' || data.discipline === 'MS';
 
   return (
-    <div>
-      <Link to="/et-si" className="back">← Et si… ?</Link>
-      <h1 className="page__title">{data.label}</h1>
-      <p className="page__lede">
-        Touchez une cible pour la changer. Une faute coûte {data.penalty.kind === 'minute'
+    <div className="stack">
+      <PageHead crumbs={[{ to: '/et-si', label: 'Et si' }, { label: data.label }]}
+        title={data.label}
+        when={`${dayParis(data.start, { weekday: 'short', month: 'short' })}, ${clock(data.start)}`}
+        note="course terminée, rejouée au tir" />
+      <p className="lede">
+        Cliquez sur une cible pour la changer. Une faute coûte {data.penalty.kind === 'minute'
           ? `${data.penalty.default_s} s (pénalité fixe)`
-          : `une boucle de pénalité : ${data.penalty.default_s.toFixed(1).replace('.', ',')} s en moyenne ce jour-là, le vrai temps de chaque athlète quand il est connu`}.
+          : `une boucle de pénalité : ${fr1(data.penalty.default_s)} s en moyenne ce jour-là, le vrai temps de chaque athlète quand il est connu`}.
       </p>
 
-      <div className={`whatif-story ${story ? '' : 'whatif-story--idle'}`}>
-        {story ?? 'Aucun changement pour l\'instant : c\'est le vrai classement.'}
-        {changed.size > 0 && <button className="btn-ghost" onClick={() => setEdits({})}>Réinitialiser</button>}
-      </div>
-
-      <div className="table-wrap">
-        <table className="results whatif">
-          <thead>
-            <tr>
-              <th className="num">#</th><th className="num">±</th><th>Athlète</th>
-              <th>Tir (touchez)</th><th className="num">Temps</th><th className="num">Écart</th>
-            </tr>
-          </thead>
-          <tbody>
-            {shown.map(x => {
-              const r = model.byId.get(x.id)!;
-              const hs = edits[x.id] ?? model.base.get(x.id)!.hits;
-              const move = r.rank != null && x.rank != null ? r.rank - x.rank : 0;
-              return (
-                <tr key={x.id} className={`${changed.has(x.id) ? 'whatif--edited' : ''} ${x.rank && x.rank <= 3 ? `top top--${x.rank}` : ''}`}>
-                  <td className="num">{x.rank ?? <span className="irm">{r.irm}</span>}</td>
-                  <td className={`num mono move ${move > 0 ? 'move--up' : move < 0 ? 'move--down' : ''}`}>
-                    {move > 0 ? `▲${move}` : move < 0 ? `▼${-move}` : ''}
-                  </td>
-                  <td>
-                    <span className="who">
-                      <span className="who__flag">{flag(r.nat)}</span>
-                      <span className="who__name">{displayName(r.name)}</span>
-                    </span>
-                  </td>
-                  <td>
-                    <span className="bouts">
-                      {hs.map((h, b) => (
-                        <span key={b} className="targets" title={POS_FR[data.positions[b]] ?? ''}>
-                          {[...h].map((c, s) => (
-                            <button key={s} type="button"
-                              className={`target target--btn ${c === '1' ? 'target--hit' : 'target--miss'}`}
-                              aria-label={`${displayName(r.name)}, tir ${b + 1} ${POS_FR[data.positions[b]] ?? ''}, balle ${s + 1} : ${c === '1' ? 'touchée' : 'manquée'}`}
-                              onClick={() => toggle(x.id, b, s)} />
-                          ))}
-                        </span>
-                      ))}
-                    </span>
-                    {!model.base.get(x.id)!.exact && <small className="muted"> ordre des balles inconnu</small>}
-                  </td>
-                  <td className="num mono">{raceTime(x.time)}</td>
-                  <td className="num mono muted">{x.time != null && x.rank !== 1 ? behind(Math.round((x.time - leader) * 10) / 10) : ''}</td>
-                </tr>
-              );
-            })}
-          </tbody>
-        </table>
-      </div>
-      {!all && out.length > shown.length && <button className="btn-ghost" onClick={() => setAll(true)}>Voir les {out.length} athlètes</button>}
-      <p className="empty small">
-        Calcul exact pour le tir, tout le reste de la course restant identique.
-        {crowd && ' En poursuite et en mass start, changer de temps change aussi les groupes et l\'aspiration : ce n\'est pas pris en compte.'}
-      </p>
+      <section>
+        <p className={`story ${story ? '' : 'story--idle'}`} aria-live="polite">
+          <span>{story ?? 'Aucun changement pour l\'instant : c\'est le vrai classement.'}</span>
+          {changed.size > 0 && <button type="button" className="textbtn" onClick={() => setEdits({})}>Revenir au vrai classement</button>}
+        </p>
+        <div className="toolbar"><span /><TargetLegend /></div>
+        <div className="table-wrap">
+          <table className="t">
+            <thead>
+              <tr>
+                <th style={{ width: 44 }}>Rang</th><th style={{ width: 70 }}>Places</th><th>Athlète</th>
+                <th>Tir (cliquez une cible)</th><th className="num">Temps</th><th className="num">Écart</th>
+              </tr>
+            </thead>
+            <tbody>
+              {shown.map(x => {
+                const r = model.byId.get(x.id)!;
+                const hs = edits[x.id] ?? model.base.get(x.id)!.hits;
+                const move = r.rank != null && x.rank != null ? r.rank - x.rank : 0;
+                return (
+                  <tr key={x.id} className={`${changed.has(x.id) ? 'is-edited' : ''} ${x.rank === 1 ? 'is-lead' : ''}`}>
+                    <td className="rank">{x.rank ?? <span className="irm">{r.irm}</span>}</td>
+                    <td className={`move ${move > 0 ? 'move--up' : move < 0 ? 'move--down' : ''}`}>
+                      {move > 0 ? `+${move} ↑` : move < 0 ? `−${-move} ↓` : ''}
+                    </td>
+                    <td><Who name={displayName(r.name)} nat={r.nat} /></td>
+                    <td>
+                      <span className="bouts">
+                        {hs.map((h, b) => (
+                          <span key={b} className="targets" title={POS_FR[data.positions[b]] ?? ''} style={{ gap: 6 }}>
+                            {[...h].map((c, s) => (
+                              <button key={s} type="button"
+                                className={`target ${c === '1' ? 'target--hit' : 'target--miss'}`}
+                                aria-label={`${displayName(r.name)}, tir ${b + 1} ${POS_FR[data.positions[b]] ?? ''}, balle ${s + 1} : ${c === '1' ? 'touchée' : 'manquée'}`}
+                                onClick={() => toggle(x.id, b, s)} />
+                            ))}
+                          </span>
+                        ))}
+                      </span>
+                      {!model.base.get(x.id)!.exact && <span className="gap">ordre des balles inconnu</span>}
+                    </td>
+                    <td className="num mono">{raceTime(x.time)}</td>
+                    <td className="num mono muted">{x.time != null && x.rank !== 1 ? behind(Math.round((x.time - leader) * 10) / 10) : ''}</td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+        <div className="toolbar">
+          <p className="note" style={{ paddingTop: 0 }}>
+            Calcul exact pour le tir, tout le reste de la course restant identique.
+            {crowd && ' En poursuite et en mass start, changer de temps change aussi les groupes et l\'aspiration : ce n\'est pas pris en compte.'}
+          </p>
+          {!all && out.length > shown.length && <button type="button" className="textbtn" onClick={() => setAll(true)}>Voir les {out.length} athlètes</button>}
+        </div>
+      </section>
     </div>
   );
 }

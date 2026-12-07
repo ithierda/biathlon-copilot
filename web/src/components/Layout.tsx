@@ -1,61 +1,69 @@
-import { NavLink, Outlet } from 'react-router-dom';
+import { useEffect } from 'react';
+import { NavLink, Outlet, useLocation } from 'react-router-dom';
+import { Meta, useJson } from '../lib/data';
+import { clock, dayParis } from '../lib/format';
 
+// Five destinations, the same on every screen size.
 const LINKS = [
-  { to: '/', label: 'Accueil', icon: 'M3 11l9-7 9 7v9a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1z' },
-  { to: '/calendrier', label: 'Calendrier', icon: 'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4' },
-  { to: '/pronostics', label: 'Pronostics', icon: 'M4 19h16M7 15l3-4 3 2 4-6' },
-  { to: '/et-si', label: 'Et si… ?', icon: 'M12 3a9 9 0 100 18 9 9 0 000-18zm0 4v6m0 3v.5' },
-  { to: '/athletes', label: 'Athlètes', icon: 'M12 12a4 4 0 100-8 4 4 0 000 8zm-7 9a7 7 0 0114 0' },
-  { to: '/chat', label: 'Chat', icon: 'M4 5h16v11H9l-5 4z' },
+  { to: '/', label: 'Saison' },
+  { to: '/pronostics', label: 'Pronostics' },
+  { to: '/et-si', label: 'Et si' },
+  { to: '/athletes', label: 'Athlètes' },
+  { to: '/sous-le-capot', label: 'Sous le capot' },
 ];
-
-function Icon({ d }: { d: string }) {
-  return (
-    <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor"
-      strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path d={d} />
-    </svg>
-  );
-}
 
 export function Logo() {
   return (
     <span className="logo">
-      <svg viewBox="0 0 120 24" height="18" aria-hidden="true">
-        {[0, 1, 2, 3, 4].map(i => (
-          <circle key={i} cx={12 + i * 24} cy="12" r="9"
-            fill={i === 4 ? 'var(--accent)' : 'currentColor'} opacity={i === 4 ? 1 : 0.92} />
-        ))}
+      <svg viewBox="0 0 34 20" width="34" height="20" aria-hidden="true">
+        <path d="M2 17 C6 1, 12 1, 17 17 C22 1, 28 1, 32 17" className="logo__loops" />
+        <rect x="14" y="14" width="6" height="3" className="logo__stop" />
       </svg>
-      <span className="logo__text">Biathlon<b>Copilot</b></span>
+      Biathlon Copilot
     </span>
   );
 }
 
+/** Jump to #anchors after navigation (the season profile links to a stage of the calendar). */
+function useHashScroll() {
+  const { pathname, hash } = useLocation();
+  useEffect(() => {
+    if (!hash) { window.scrollTo(0, 0); return; }
+    const t = setTimeout(() => document.getElementById(hash.slice(1))?.scrollIntoView(), 80);
+    return () => clearTimeout(t);
+  }, [pathname, hash]);
+}
+
 export function Layout() {
+  const { data: meta } = useJson<Meta>('meta.json');
+  const { pathname } = useLocation();
+  useHashScroll();
+  const season = pathname === '/' || pathname.startsWith('/calendrier') || pathname.startsWith('/course');
   return (
     <div className="app">
       <header className="topbar">
-        <NavLink to="/" className="topbar__brand" aria-label="Accueil"><Logo /></NavLink>
-        <nav className="topnav" aria-label="Navigation principale">
-          {LINKS.map(l => (
-            <NavLink key={l.to} to={l.to} end={l.to === '/'} className="topnav__link">{l.label}</NavLink>
-          ))}
-          <NavLink to="/sous-le-capot" className="topnav__link topnav__link--muted">Sous le capot</NavLink>
-        </nav>
+        <div className="topbar__in">
+          <NavLink to="/" className="topbar__brand" aria-label="Biathlon Copilot, accueil"><Logo /></NavLink>
+          <nav className="topnav" aria-label="Navigation principale">
+            {LINKS.map(l => (
+              <NavLink key={l.to} to={l.to} end={l.to === '/'}
+                className={({ isActive }) => `topnav__link${isActive || (l.to === '/' && season) ? ' is-active' : ''}`}>
+                {l.label}
+              </NavLink>
+            ))}
+          </nav>
+          {meta && (
+            <p className="topbar__fresh">
+              Données du {dayParis(meta.generated_at, { weekday: undefined, month: 'short' })}, {clock(meta.generated_at)}
+            </p>
+          )}
+        </div>
       </header>
       <main className="main"><Outlet /></main>
       <footer className="footer">
         <p>Données : IBU (biathlonresults.com), conditions extraites des PDF officiels.
           Projet indépendant, sans lien avec l'IBU. <NavLink to="/sous-le-capot">Comment ça marche</NavLink></p>
       </footer>
-      <nav className="tabbar" aria-label="Navigation">
-        {LINKS.slice(0, 5).map(l => (
-          <NavLink key={l.to} to={l.to} end={l.to === '/'} className="tabbar__link">
-            <Icon d={l.icon} /><span>{l.label}</span>
-          </NavLink>
-        ))}
-      </nav>
     </div>
   );
 }

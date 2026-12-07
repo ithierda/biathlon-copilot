@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import { Evals, ForecastIndex, useJson } from '../lib/data';
-import { dayParis, displayName, flag, hourParis, pct, season } from '../lib/format';
+import { clock, displayName, pct, season, shortDay } from '../lib/format';
+import { Bar, Go, Head, PageHead, Who } from '../components/ui';
 
 export function PronosticsPage() {
   const idx = useJson<ForecastIndex>('predictions/index.json');
@@ -12,55 +13,68 @@ export function PronosticsPage() {
   const past = races.filter(r => new Date(r.start).getTime() <= now).reverse();
 
   return (
-    <div>
-      <h1 className="page__title">Pronostics</h1>
-      <p className="page__lede">
+    <div className="stack">
+      <PageHead title="Pronostics" />
+      <p className="lede">
         Chaque course est simulée 10 000 fois à partir de la vitesse à ski, du temps au pas de tir
         et de la réussite au tir, couché et debout, de chaque athlète. Les pronostics sont
         recalculés jusqu'au départ, puis figés.
       </p>
 
-      <section className="section">
-        <h2 className="section__title">À venir</h2>
+      <section>
+        <Head title="À venir" aside="chances de victoire des trois favoris" />
         {upcoming.length === 0 && (
           <p className="empty">Aucune course dans les 10 prochains jours avec une liste de départ connue.</p>
         )}
-        <div className="cards">
-          {upcoming.map(r => (
-            <Link key={r.race_id} to={`/pronostics/${r.race_id}`} className="card">
-              <p className="card__meta">{dayParis(r.start, { weekday: 'short', month: 'short' })} · {hourParis(r.start)}</p>
-              <h3 className="card__title">{r.label}</h3>
-              <ol className="odds">
-                {r.favourites.map(f => (
-                  <li key={f.name} className="odds__row">
-                    <span className="odds__flag">{flag(f.nat)}</span>
-                    <span className="odds__name">{displayName(f.name)}</span>
-                    <span className="odds__bar"><span style={{ width: `${f.p_win * 100}%` }} /></span>
-                    <span className="odds__p">{pct(f.p_win)}</span>
-                  </li>
+        {upcoming.length > 0 && (
+          <div className="table-wrap">
+            <table className="t t--roomy">
+              <tbody>
+                {upcoming.map(r => (
+                  <tr key={r.race_id}>
+                    <td className="day" style={{ width: 90 }}>{shortDay(r.start)}</td>
+                    <td className="mono" style={{ width: 70 }}>{clock(r.start)}</td>
+                    <td>
+                      <Link to={`/pronostics/${r.race_id}`} className="race">{r.label}</Link>
+                      {r.field_source === 'provisional' && <p className="fav__line">liste de départ provisoire</p>}
+                    </td>
+                    {r.favourites.slice(0, 3).map((f, i) => (
+                      <td key={f.name}>
+                        <Who name={displayName(f.name)} nat={f.nat} />
+                        <span className="prob" style={{ marginTop: 4 }}><Bar p={f.p_win} scale={r.favourites[0].p_win} first={i === 0} /><b>{pct(f.p_win)}</b></span>
+                      </td>
+                    ))}
+                    <td className="num"><Go to={`/pronostics/${r.race_id}`}>Ouvrir</Go></td>
+                  </tr>
                 ))}
-              </ol>
-              {r.field_source === 'provisional' && <span className="chip">Liste de départ provisoire</span>}
-            </Link>
-          ))}
-        </div>
+              </tbody>
+            </table>
+          </div>
+        )}
       </section>
 
       <Scorecard />
       <NarratorBench />
 
       {past.length > 0 && (
-        <section className="section">
-          <h2 className="section__title">Pronostic contre résultat</h2>
-          <ul className="schedule">
-            {past.map(r => (
-              <li key={r.race_id} className="schedule__row">
-                <Link to={`/pronostics/${r.race_id}`} className="schedule__label">{r.label}</Link>
-                <span className="schedule__where">{dayParis(r.start, { weekday: 'short', month: 'short' })}</span>
-                <span className="schedule__where">favori·te : {displayName(r.favourites[0]?.name ?? '')} ({pct(r.favourites[0]?.p_win ?? 0)})</span>
-              </li>
-            ))}
-          </ul>
+        <section>
+          <Head title="Pronostic contre résultat" aside="pronostics figés au départ" />
+          <div className="table-wrap">
+            <table className="t">
+              <thead><tr><th>Jour</th><th>Épreuve</th><th>Favori du modèle</th><th className="num">Victoire annoncée</th><th /></tr></thead>
+              <tbody>
+                {past.map(r => (
+                  <tr key={r.race_id}>
+                    <td className="day muted">{shortDay(r.start)}</td>
+                    <td><Link to={`/pronostics/${r.race_id}`} className="race">{r.label}</Link></td>
+                    <td>{r.favourites[0] && <Who name={displayName(r.favourites[0].name)} nat={r.favourites[0].nat} />}</td>
+                    <td className="num mono">{pct(r.favourites[0]?.p_win ?? 0)}</td>
+                    <td className="num"><Go to={`/pronostics/${r.race_id}`}>Comparer</Go></td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         </section>
       )}
     </div>
@@ -74,34 +88,42 @@ export function Scorecard() {
   if (!data) return null;
   const t = data.test;
   return (
-    <section className="section">
-      <h2 className="section__title">Le modèle est-il bon ?</h2>
-      <p className="page__lede">
-        Rejoué course par course sur {t.n_races} courses des saisons {data.test_seasons.map(season).join(' et ')},
+    <section>
+      <Head title="Le modèle est-il bon ?" aside={`${t.n_races} courses rejouées, ${t.n_rows.toLocaleString('fr-FR')} pronostics individuels`} />
+      <p className="lede" style={{ padding: '16px 0 6px' }}>
+        Rejoué course par course sur les saisons {data.test_seasons.map(season).join(' et ')},
         sans jamais voir le futur, et comparé au plus simple des pronostics : le classement
         de la Coupe du monde des 12 derniers mois. Les réglages ont été choisis
         sur {data.tuning_seasons.map(season).join(', ')} uniquement.
       </p>
-      <div className="score-grid">
-        {(Object.keys(TARGET_FR) as (keyof typeof TARGET_FR)[]).map(k => {
-          const g = t.targets[k].all;
-          return (
-            <div key={k} className="score">
-              <p className="score__label">{TARGET_FR[k]}</p>
-              <p className="score__gain">{g.brier_skill > 0 ? '−' : '+'}{Math.abs(Math.round(g.brier_skill * 100))} %</p>
-              <p className="score__text">d'erreur (score de Brier) par rapport au classement CM
-                · {g.model.brier.toFixed(4)} contre {g.baseline.brier.toFixed(4)}</p>
-            </div>
-          );
-        })}
+      <div className="table-wrap">
+        <table className="t t--narrow" style={{ maxWidth: 760 }}>
+          <thead>
+            <tr><th>Question posée</th><th className="num">Erreur du modèle</th><th className="num">Erreur du classement CM</th><th className="num">Écart</th></tr>
+          </thead>
+          <tbody>
+            {(Object.keys(TARGET_FR) as (keyof typeof TARGET_FR)[]).map(k => {
+              const g = t.targets[k].all;
+              return (
+                <tr key={k}>
+                  <td><b>{TARGET_FR[k]}</b></td>
+                  <td className="num mono">{g.model.brier.toFixed(4).replace('.', ',')}</td>
+                  <td className="num mono muted">{g.baseline.brier.toFixed(4).replace('.', ',')}</td>
+                  <td className="num gain">{g.brier_skill > 0 ? '−' : '+'}{Math.abs(Math.round(g.brier_skill * 100))} %</td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
       </div>
+      <p className="note">Erreur : score de Brier, de 0 (parfait) à 1. Plus bas, c'est mieux.</p>
       <Calibration bins={t.targets.podium.calibration.model} />
     </section>
   );
 }
 
 function Calibration({ bins }: { bins: { predicted: number; observed: number; n: number }[] }) {
-  const W = 260, P = 28;
+  const W = 280, P = 34;
   const x = (v: number) => P + v * (W - 2 * P), y = (v: number) => W - P - v * (W - 2 * P);
   return (
     <figure className="calib">
@@ -112,12 +134,12 @@ function Calibration({ bins }: { bins: { predicted: number; observed: number; n:
         {[0, 0.5, 1].map(v => (
           <g key={v}>
             <text x={x(v)} y={W - 8} className="calib__tick" textAnchor="middle">{v * 100}</text>
-            <text x={10} y={y(v) + 4} className="calib__tick" textAnchor="middle">{v * 100}</text>
+            <text x={26} y={y(v) + 4} className="calib__tick" textAnchor="end">{v * 100}</text>
           </g>
         ))}
         <polyline points={bins.map(b => `${x(b.predicted)},${y(b.observed)}`).join(' ')} className="calib__line" />
         {bins.map((b, i) => (
-          <circle key={i} cx={x(b.predicted)} cy={y(b.observed)} r={3 + Math.min(6, Math.sqrt(b.n) / 6)} className="calib__dot">
+          <circle key={i} cx={x(b.predicted)} cy={y(b.observed)} r={3 + Math.min(5, Math.sqrt(b.n) / 8)} className="calib__dot">
             <title>{`annoncé ${pct(b.predicted)}, observé ${pct(b.observed)} (${b.n} cas)`}</title>
           </circle>
         ))}
@@ -149,39 +171,39 @@ export function NarratorBench() {
   const rows = [...data.engines].sort((a, b) =>
     b.llm_text_published - a.llm_text_published || b.verified_first_try - a.verified_first_try);
   return (
-    <section className="section">
-      <h2 className="section__title">Qui écrit les textes ?</h2>
-      <p className="page__lede">
+    <section>
+      <Head title="Qui écrit les textes ?" aside={`${data.cases} courses passées, mêmes cas pour tous`} />
+      <p className="lede" style={{ padding: '16px 0 6px' }}>
         Un petit modèle de langue open source, qui tourne sans carte graphique dans GitHub Actions.
         Il ne calcule rien : il raconte une fiche de chiffres préparée par le modèle statistique,
-        et un agent vérificateur rejette tout texte qui contient un nombre absent de la fiche ou
-        un athlète absent de la course. Les candidats ont été comparés sur les mêmes {data.cases} courses passées.
+        et un vérificateur rejette tout texte qui contient un nombre absent de la fiche ou
+        un athlète absent de la course.
       </p>
       <div className="table-wrap">
-        <table className="results">
+        <table className="t">
           <thead>
             <tr>
               <th>Modèle</th>
               <th className="num">Textes publiés</th>
-              <th className="num hide-sm">Validés du 1er coup</th>
-              <th className="num hide-sm">Chiffres inventés</th>
+              <th className="num">Validés du 1er coup</th>
+              <th className="num">Chiffres inventés</th>
               <th className="num">Temps par texte</th>
             </tr>
           </thead>
           <tbody>
             {rows.map((e, i) => (
-              <tr key={e.engine} className={i === 0 ? 'top top--1' : ''}>
-                <td><b>{ENGINE_FR[e.engine] ?? e.engine}</b>{i === 0 && <span className="chip chip--accent" style={{ marginLeft: 8 }}>en service</span>}</td>
+              <tr key={e.engine} className={i === 0 ? 'is-lead' : ''}>
+                <td><span className="who">{ENGINE_FR[e.engine] ?? e.engine}</span>{i === 0 && <span className="tag">en service</span>}</td>
                 <td className="num mono">{rate(e.llm_text_published)}</td>
-                <td className="num mono hide-sm">{rate(e.verified_first_try)}</td>
-                <td className="num mono hide-sm">{rate(e.invented_number)}</td>
+                <td className="num mono">{rate(e.verified_first_try)}</td>
+                <td className="num mono">{rate(e.invented_number)}</td>
                 <td className="num mono muted">{e.latency_ms_p50 ? `${Math.round(e.latency_ms_p50 / 1000)} s` : '—'}</td>
               </tr>
             ))}
           </tbody>
         </table>
       </div>
-      <p className="empty small">« Chiffres inventés » : part des réponses où le vérificateur a trouvé un nombre absent de la fiche. Ces textes ne sont jamais publiés : le modèle a une seconde chance, puis un texte de secours sans LLM prend le relais.</p>
+      <p className="note">« Chiffres inventés » : part des réponses où le vérificateur a trouvé un nombre absent de la fiche. Ces textes ne sont jamais publiés : le modèle a une seconde chance, puis un texte de secours sans LLM prend le relais.</p>
     </section>
   );
 }

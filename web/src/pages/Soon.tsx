@@ -1,3 +1,5 @@
+import { PageHead } from '../components/ui';
+
 // Placeholder pages: each says what the agent behind it will do.
 const PAGES: Record<string, { title: string; text: string; step: string }> = {
   pronostics: {
@@ -30,10 +32,9 @@ const PAGES: Record<string, { title: string; text: string; step: string }> = {
 export function Soon({ page }: { page: string }) {
   const p = PAGES[page];
   return (
-    <div className="soon">
-      <span className="chip">Arrive en {p.step}</span>
-      <h1 className="page__title">{p.title}</h1>
-      <p className="page__lede">{p.text}</p>
+    <div className="stack">
+      <PageHead title={p.title} note={`prévu pour la ${p.step}`} />
+      <p className="lede">{p.text}</p>
     </div>
   );
 }

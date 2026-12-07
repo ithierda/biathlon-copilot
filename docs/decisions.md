@@ -4,6 +4,18 @@ Chaque choix structurant : le contexte, les options envisagées, la décision et
 
 ---
 
+## D16 · Identité visuelle « Relevé » (2026-12-07)
+- **Constat** : l'ancienne interface (fond nuit, accent orange, capitales italiques, pastilles, cartes, drapeaux emoji) ressemblait à un gabarit généré. Rien n'y venait du biathlon. Usage visé : l'ordinateur d'abord, le téléphone ensuite.
+- **Principe** : tout part du plan de piste, et chaque dessin porte une donnée.
+  - **La saison en profil** (`SeasonProfile`) : les étapes à leur altitude réelle, trait plein pour ce qui est couru, pointillé pour la suite, losange rouge sur l'étape en cours.
+  - **Le déroulé** (`Trace`) : une arche par boucle de ski, une barre couchée pour un tir couché, une barre debout pour un tir debout. C'est un schéma, annoncé comme tel : le dépôt n'a pas le relief réel des pistes.
+- **Formes** : pas de carte, pas de pastille, pas de dégradé, aucun angle arrondi hors des cibles. Des filets, des tableaux, des liens soulignés avec une flèche, un seul bouton plein par écran.
+- **Jetons** (`web/src/styles.css`) : neige, encre sapin, mousse (texte secondaire), contour et filet (traits), rouge réservé aux tirs et au « maintenant ». Thème sombre automatique selon le système, sans bascule dans l'app. Les couples de texte visent un contraste d'au moins 4,5:1.
+- **Typographie** : une seule famille, Overpass (issue de la signalétique routière), et Overpass Mono pour les heures, les temps et les pourcentages.
+- **Accessibilité** : rien n'est porté par la couleur seule (cible touchée = disque plein, manquée = anneau ; tir couché ou debout = orientation de la barre), codes pays en texte à la place des emoji, navigation identique sur toutes les tailles d'écran (5 destinations), tableaux défilables sur mobile au lieu de colonnes masquées.
+- **Navigation** : Saison (accueil, calendrier, résultats), Pronostics, Et si, Athlètes, Sous le capot. Le chat (V3) n'a plus d'entrée tant qu'il n'existe pas.
+- **Inspiration** : la grille de revue de `dickwu/apple-design-skill` (accessibilité, conventions, soin visuel, interaction, écriture). Maquettes : `docs/design/`.
+
 ## D15 · « Et si » sur une course passée : un calcul exact, pas une simulation (2026-12-04, précise D3)
 - **Constat** : sur une course terminée, tout est connu sauf ce qu'on change. Changer une balle ne change que le nombre de pénalités, donc le recalcul est **exact** et n'a besoin d'aucun hasard.
 - **Calcul** : nouveau temps = temps réel ± fautes × coût d'une faute **pour cet athlète, ce jour-là**. En sprint, poursuite et mass start, ce coût est mesuré dans le chronométrage en direct : temps dans la zone de pénalité, moins les ~5,7 s que tout le monde y passe même sans faute, divisé par le nombre de boucles. On obtient de 22 à 26 s selon l'athlète ; la médiane de la course sert pour qui n'a pas tourné. En individuel, c'est la règle : 60 s, ou 45 s en individuel court.
