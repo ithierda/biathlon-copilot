@@ -67,6 +67,10 @@ jobs:
           uv sync --frozen --extra llm
           uv run copilot narrate --engine "$NARRATOR_ENGINE"
 
+      # Coach agent: debriefs of finished races, 2 races per run at most (about 40 s per text).
+      - name: Debrief finished races (same LLM + verifier)
+        run: uv run copilot debrief --engine "$NARRATOR_ENGINE" --max-races 2
+
       - name: Export site data
         run: uv run copilot export
 

@@ -120,7 +120,13 @@ def export_athletes(season: str, out: Path, tables: Tables) -> int:
     for old in folder.glob("BT*.json"):
         if old.stem not in sheets:
             old.unlink()
+    # A race of the sheet gets `debrief: true` when the coach agent wrote about this athlete.
+    done = {(p.stem, x["ibu_id"]) for p in (out / "debriefs").glob("BT*.json")
+            for x in json.loads(p.read_text())["items"]}
     for ibu_id, sheet in sheets.items():
+        for r in sheet["recent"]:
+            if (r["race_id"], ibu_id) in done:
+                r["debrief"] = True
         _write(folder / f"{ibu_id}.json", sheet)
     _write(folder / "index.json", {"season": season, "athletes": index})
     return len(sheets)

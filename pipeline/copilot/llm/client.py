@@ -142,7 +142,11 @@ def grammar_schema(model: type[BaseModel]) -> dict:
 
     def strip(x):
         if isinstance(x, dict):
-            return {k: strip(v) for k, v in x.items() if k not in _LENGTH_KEYS}
+            # Under "properties" (and "$defs") the keys are field names, not schema keywords:
+            # a field called "title" must survive.
+            return {k: ({n: strip(v) for n, v in val.items()} if k in ("properties", "$defs")
+                        else strip(val))
+                    for k, val in x.items() if k not in _LENGTH_KEYS}
         if isinstance(x, list):
             return [strip(v) for v in x]
         return x

@@ -34,10 +34,18 @@ def main() -> None:
     na.add_argument("--engine", default="qwen3-4b",
                     help="qwen3-4b | gemma3-4b | qwen2.5-3b | qwen2.5-0.5b | repo:file | template")
     na.add_argument("--force", action="store_true", help="re-narrate even if facts are unchanged")
+    db = sub.add_parser("debrief", help="LLM debriefs of finished races, athlete by athlete (+ verifier)")
+    db.add_argument("--engine", default="qwen3-4b", help="same choices as narrate")
+    db.add_argument("--max-races", type=int, default=3, help="races debriefed in one run")
+    db.add_argument("--force", action="store_true")
     ev = sub.add_parser("eval-narrator", help="compare LLM engines on fixed narrator cases")
     ev.add_argument("--build", action="store_true", help="rebuild the case file")
     ev.add_argument("--engine", help="engine to score")
     ev.add_argument("--summary", action="store_true", help="merge results for the site")
+    ed = sub.add_parser("eval-debrief", help="compare LLM engines on fixed debrief cases")
+    ed.add_argument("--build", action="store_true", help="rebuild the case file")
+    ed.add_argument("--engine", help="engine to score")
+    ed.add_argument("--summary", action="store_true", help="merge results for the site")
     sub.add_parser("backtest", help="score the prediction model on past seasons (make eval)")
     args = ap.parse_args()
 
@@ -63,8 +71,15 @@ def main() -> None:
         from .agents.narrator import narrate_cli
 
         print("Narrate:", narrate_cli(args.engine, args.force))
-    elif args.cmd == "eval-narrator":
-        from .agents import eval_narrator as ev_
+    elif args.cmd == "debrief":
+        from .agents.debrief import debrief_cli
+
+        print("Debrief:", debrief_cli(args.engine, args.max_races, args.force))
+    elif args.cmd in ("eval-narrator", "eval-debrief"):
+        if args.cmd == "eval-narrator":
+            from .agents import eval_narrator as ev_
+        else:
+            from .agents import eval_debrief as ev_
 
         if args.build:
             print("Cases:", ev_.build_cases())

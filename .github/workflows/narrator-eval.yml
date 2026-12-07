@@ -1,4 +1,4 @@
-name: Éval du narrateur (comparaison des LLM)
+name: Éval des agents rédacteurs (comparaison des LLM)
 
 # Runs the same 24 frozen forecasts through each candidate model (D5), on the free
 # GitHub runner (CPU only), then commits the comparison shown on the site.
@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['pipeline/copilot/prompts/**', 'pipeline/copilot/agents/**',
+    paths: ['pipeline/copilot/prompts/**', 'pipeline/copilot/agents/**', 'pipeline/copilot/playbooks/**',
              'pipeline/copilot/llm/**', '.github/workflows/narrator-eval.yml']
 
 concurrency:
@@ -37,10 +37,15 @@ jobs:
           path: ~/.cache/huggingface/hub
           key: gguf-${{ matrix.engine }}
       - run: uv run copilot eval-narrator --engine ${{ matrix.engine }}
+      - run: uv run copilot eval-debrief --engine ${{ matrix.engine }}
       - uses: actions/upload-artifact@v4
         with:
           name: narrator-${{ matrix.engine }}
           path: data/evals/narrator/${{ matrix.engine }}.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: debrief-${{ matrix.engine }}
+          path: data/evals/debrief/${{ matrix.engine }}.json
 
   summary:
     needs: engine
@@ -60,12 +65,18 @@ jobs:
           pattern: narrator-*
           path: data/evals/narrator
           merge-multiple: true
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: debrief-*
+          path: data/evals/debrief
+          merge-multiple: true
       - run: uv run copilot eval-narrator --summary
+      - run: uv run copilot eval-debrief --summary
       - name: Commit
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/evals/narrator web/public/data/evals/narrator.json
+          git add data/evals/narrator data/evals/debrief web/public/data/evals/narrator.json web/public/data/evals/debrief.json
           git diff --cached --quiet && exit 0
-          git commit -m "eval: narrator engines comparison"
+          git commit -m "eval: narrator and coach engines comparison"
           for i in 1 2 3; do git pull --rebase && git push && break; sleep 5; done
