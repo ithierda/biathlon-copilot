@@ -2,70 +2,70 @@
  "engine": "qwen2.5-3b",
  "model": "Qwen2.5-3B-Instruct-GGUF/qwen2.5-3b-instruct-q4_k_m.gguf",
  "cases": 24,
- "calls": 34,
+ "calls": 30,
  "json_valid": 1.0,
- "verified_first_try": 0.5833,
- "llm_text_published": 0.75,
- "invented_number": 0.0294,
+ "verified_first_try": 0.75,
+ "llm_text_published": 0.7917,
+ "invented_number": 0.0,
  "athlete_not_in_race": 0.0,
- "shape_issue": 0.4412,
- "latency_ms_p50": 29290,
- "latency_ms_p95": 37073,
- "tokens_per_s": 6.8,
+ "shape_issue": 0.3667,
+ "latency_ms_p50": 26320,
+ "latency_ms_p95": 31753,
+ "tokens_per_s": 8.2,
  "examples": [
   {
    "race": "Individuel 15 km femmes",
-   "summary": "Lou Jeanmonnot part favorite avec 17 % de chances de victoire, devant Franziska Preuss (13 %).",
+   "summary": "Lou Jeanmonnot, avec son excellent tir et sa rapidité au pas de tir, est la favorite pour cette course. Franziska Preuss, avec sa précision au tir, reste une menace.",
    "favourites": [
     {
      "ibu_id": "BTFRA22810199801",
-     "text": "Lou Jeanmonnot : podium 35 %, point fort : le ski (4e du plateau), tir couché 93 % et debout 88 %."
+     "text": "Lou Jeanmonnot, avec sa rapidité au pas de tir et sa précision au tir couché, peut gagner avec ses résultats récents."
     },
     {
      "ibu_id": "BTGER21103199401",
-     "text": "Franziska Preuss : podium 30 %, point fort : le ski (6e du plateau), tir couché 94 % et debout 87 %."
+     "text": "Franziska Preuss, avec son tir parfait et ses derniers résultats impressionnants, a une chance de gagner."
     },
     {
      "ibu_id": "BTITA20402199501",
-     "text": "Lisa Vittozzi : podium 19 %, point fort : le ski (13e du plateau), tir couché 90 % et debout 90 %."
-    }
-   ],
-   "fallback": true
-  },
-  {
-   "race": "Individuel 15 km femmes",
-   "summary": "Lou Jeanmonnot est la favorite de cette course, avec une forte probabilité de podium et de top 10 grâce à son ski rapide et à sa précision au tir.",
-   "favourites": [
-    {
-     "ibu_id": "BTFRA22810199801",
-     "text": "Lou Jeanmonnot, avec son ski rapide et sa précision au tir, peut gagner cette course."
-    },
-    {
-     "ibu_id": "BTGER21103199401",
-     "text": "Franziska Preuss, avec sa précision au tir, peut grimper sur le podium."
-    },
-    {
-     "ibu_id": "BTITA20402199501",
-     "text": "Lisa Vittozzi, avec son ski rapide, peut atteindre le top 10."
+     "text": "Lisa Vittozzi, avec sa précision au tir et son excellent ski, peut également gagner."
     }
    ],
    "fallback": false
   },
   {
    "race": "Individuel 15 km femmes",
-   "summary": "Lou Jeanmonnot est la favorite de cette course, avec une forte probabilité de podium et top 10 grâce à son ski rapide et à son excellent tir.",
+   "summary": "Lou Jeanmonnot devrait être la favorite de cette course, avec une performance remarquable en tir et une rapidité au pas de tir qui lui permettrait de se placer dans les premiers du plateau.",
    "favourites": [
     {
      "ibu_id": "BTFRA22810199801",
-     "text": "Lou Jeanmonnot, avec son ski 3e du plateau et sa rapidité au pas de tir 33e, peut gagner avec son excellent tir couché 94 % et debout 88 %."
+     "text": "Lou Jeanmonnot est la favorite avec une rapidité au pas de tir qui lui permet de se placer dans les premiers du plateau, ce qui pourrait lui permettre de gagner la course."
+    },
+    {
+     "ibu_id": "BTGER21103199401",
+     "text": "Franziska Preuss a une rapidité au pas de tir qui la positionne 8e du plateau, mais sa précision au tir pourrait lui permettre de gagner."
     },
     {
      "ibu_id": "BTITA20402199501",
-     "text": "Lisa Vittozzi, avec son tir couché 89 % et debout 90 %, peut gagner avec son ski 15e du plateau."
+     "text": "Lisa Vittozzi a une rapidité au pas de tir qui la positionne 4e du plateau, mais sa précision au tir pourrait lui permettre de gagner."
+    }
+   ],
+   "fallback": false
+  },
+  {
+   "race": "Individuel 15 km femmes",
+   "summary": "Lou Jeanmonnot, avec sa rapidité au pas de tir et sa précision au tir, est la favorite de cette course.",
+   "favourites": [
+    {
+     "ibu_id": "BTFRA22810199801",
+     "text": "Lou Jeanmonnot, avec sa rapidité au pas de tir et sa précision au tir, est la favorite de cette course."
+    },
+    {
+     "ibu_id": "BTITA20402199501",
+     "text": "Lisa Vittozzi, avec sa rapidité au pas de tir et sa précision au tir, est une athlète à suivre."
     },
     {
      "ibu_id": "BTSWE22602199901",
-     "text": "Elvira Oeberg, avec son tir couché 86 % et debout 85 %, peut gagner avec son ski 4e du plateau."
+     "text": "Elvira Oeberg, avec sa rapidité au pas de tir et sa précision au tir, est une athlète à surveiller."
     }
    ],
    "fallback": false
@@ -73,35 +73,28 @@
  ],
  "issues": [
   {
-   "race_id": "BT2526SWRLCP01SWIN",
+   "race_id": "BT2526SWRLCP01SMIN",
    "attempt": 1,
-   "issues": [
-    "favoris manquants ou dans le désordre"
-   ]
-  },
-  {
-   "race_id": "BT2526SWRLCP01SWIN",
-   "attempt": 2,
    "issues": [
     "favoris manquants ou dans le désordre"
    ]
   },
   {
    "race_id": "BT2526SWRLCP01SMIN",
-   "attempt": 1,
+   "attempt": 2,
    "issues": [
-    "nombre absent des faits : 80"
+    "favoris manquants ou dans le désordre"
    ]
   },
   {
-   "race_id": "BT2526SWRLCP07SMIN",
+   "race_id": "BT2526SWRLOG__SMIN",
    "attempt": 1,
    "issues": [
     "favoris manquants ou dans le désordre"
    ]
   },
   {
-   "race_id": "BT2526SWRLCP07SMIN",
+   "race_id": "BT2526SWRLOG__SMIN",
    "attempt": 2,
    "issues": [
     "favoris manquants ou dans le désordre"
@@ -115,28 +108,7 @@
    ]
   },
   {
-   "race_id": "BT2526SWRLCP02SWSP",
-   "attempt": 1,
-   "issues": [
-    "favoris manquants ou dans le désordre"
-   ]
-  },
-  {
-   "race_id": "BT2526SWRLCP02SWSP",
-   "attempt": 2,
-   "issues": [
-    "favoris manquants ou dans le désordre"
-   ]
-  },
-  {
-   "race_id": "BT2526SWRLCP03SWSP",
-   "attempt": 1,
-   "issues": [
-    "favoris manquants ou dans le désordre"
-   ]
-  },
-  {
-   "race_id": "BT2526SWRLCP03SWSP",
+   "race_id": "BT2627SWRLCP01SMIN",
    "attempt": 2,
    "issues": [
     "favoris manquants ou dans le désordre"
@@ -157,33 +129,26 @@
    ]
   },
   {
-   "race_id": "BT2526SWRLCP04SWPU",
+   "race_id": "BT2526SWRLCP02SWPU",
    "attempt": 1,
    "issues": [
     "favoris manquants ou dans le désordre"
    ]
   },
   {
-   "race_id": "BT2526SWRLCP02SMPU",
+   "race_id": "BT2526SWRLCP01SMPU",
    "attempt": 1,
    "issues": [
     "favoris manquants ou dans le désordre"
    ]
   },
   {
-   "race_id": "BT2526SWRLCP03SMPU",
-   "attempt": 1,
-   "issues": [
-    "favoris manquants ou dans le désordre"
-   ]
-  },
-  {
-   "race_id": "BT2526SWRLCP03SMPU",
+   "race_id": "BT2526SWRLCP01SMPU",
    "attempt": 2,
    "issues": [
     "favoris manquants ou dans le désordre"
    ]
   }
  ],
- "generated_at": "2026-12-04T17:40:12+00:00"
+ "generated_at": "2026-12-07T22:42:56+00:00"
 }

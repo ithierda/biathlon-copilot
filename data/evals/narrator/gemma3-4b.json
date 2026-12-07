@@ -9,9 +9,9 @@
  "invented_number": 0.0385,
  "athlete_not_in_race": 0.0,
  "shape_issue": 0.0385,
- "latency_ms_p50": 60667,
- "latency_ms_p95": 78712,
- "tokens_per_s": 4.6,
+ "latency_ms_p50": 60884,
+ "latency_ms_p95": 70921,
+ "tokens_per_s": 4.5,
  "examples": [
   {
    "race": "Individuel 15 km femmes",
@@ -90,5 +90,5 @@
    ]
   }
  ],
- "generated_at": "2026-12-04T17:51:54+00:00"
+ "generated_at": "2026-12-07T22:58:52+00:00"
 }

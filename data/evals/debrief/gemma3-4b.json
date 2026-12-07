@@ -1,0 +1,159 @@
+{
+ "engine": "gemma3-4b",
+ "model": "gemma-3-4b-it-GGUF/gemma-3-4b-it-Q4_K_M.gguf",
+ "cases": 24,
+ "calls": 31,
+ "json_valid": 1.0,
+ "verified_first_try": 0.7083,
+ "llm_text_published": 0.7917,
+ "invented_number": 0.2581,
+ "athlete_not_in_race": 0.0968,
+ "latency_ms_p50": 21691,
+ "latency_ms_p95": 28451,
+ "tokens_per_s": 4.3,
+ "examples": [
+  {
+   "name": "WIERER Dorothea",
+   "rank": 1,
+   "angle": "tir_gagnant",
+   "title": "Dorothea Wierer remporte la course",
+   "text": "Dorothea Wierer a remporté la course en étant la première avec un temps de 0,3 secondes d'avance. Son temps de ski était de 13e place, et elle a commis deux fautes au tir, ce qui lui a coûté environ 120 secondes. Cette stratégie de course axée sur le tir lui a permis de remporter la victoire malgré son 13e temps de ski.",
+   "fallback": false
+  },
+  {
+   "name": "JEANMONNOT Lou",
+   "rank": 4,
+   "angle": "tir_couteux",
+   "title": "Lou Jeanmonnot : un tir décevant",
+   "text": "Lou Jeanmonnot s'est classée quatrième de la course. Son temps de ski, sixième, a été compensé par deux fautes au tir, lui faisant coûter environ 120 secondes. Sans ces erreurs, elle aurait pu terminer première.",
+   "fallback": false
+  },
+  {
+   "name": "CLOETENS Maya",
+   "rank": 6,
+   "angle": "tir_couteux",
+   "title": "Maya Cloetens, une faute coûteuse",
+   "text": "Maya Cloetens s'est classée sixième de la course en individuel 15 km. Son temps de ski, 38e, a été influencé par un total de 1 faute au tir, ce qui a entraîné un coût de 60 secondes et un classement final inférieur à ce qui aurait été possible sans ces erreurs.",
+   "fallback": false
+  },
+  {
+   "name": "BOTN Johan-Olav Smoerdal",
+   "rank": 1,
+   "angle": "equilibre",
+   "title": "Une course équilibrée",
+   "text": "Johan-Olav Smoerdal Botn gagne avec 57,7 s d'avance. Au programme : 1er temps de ski et un sans-faute, pour une moyenne du plateau de 3,0 fautes.",
+   "fallback": true
+  }
+ ],
+ "issues": [
+  {
+   "race_id": "BT2526SWRLCP01SMIN",
+   "ibu_id": "BTNOR11806199901",
+   "attempt": 1,
+   "issues": [
+    "nombre absent des faits : 57",
+    "nombre absent des faits : 7"
+   ]
+  },
+  {
+   "race_id": "BT2526SWRLCP01SMIN",
+   "ibu_id": "BTNOR11806199901",
+   "attempt": 2,
+   "issues": [
+    "nombre absent des faits : 57"
+   ]
+  },
+  {
+   "race_id": "BT2526SWRLCP01SWSP",
+   "ibu_id": "BTFIN20812199401",
+   "attempt": 1,
+   "issues": [
+    "nombre absent des faits : 13",
+    "nombre absent des faits : 23",
+    "nombre absent des faits : 38",
+    "nombre absent des faits : 40"
+   ]
+  },
+  {
+   "race_id": "BT2526SWRLCP01SWSP",
+   "ibu_id": "BTFIN20812199401",
+   "attempt": 2,
+   "issues": [
+    "nombre absent des faits : 12",
+    "nombre absent des faits : 23",
+    "nombre absent des faits : 68"
+   ]
+  },
+  {
+   "race_id": "BT2526SWRLCP01SWPU",
+   "ibu_id": "BTFRA20609200001",
+   "attempt": 1,
+   "issues": [
+    "chiffre dans le titre"
+   ]
+  },
+  {
+   "race_id": "BT2526SWRLCP01SMPU",
+   "ibu_id": "BTFRA11608199201",
+   "attempt": 1,
+   "issues": [
+    "nombre absent des faits : 34",
+    "nombre absent des faits : 36",
+    "nombre absent des faits : 7"
+   ]
+  },
+  {
+   "race_id": "BT2526SWRLCP01SMPU",
+   "ibu_id": "BTFRA11608199201",
+   "attempt": 2,
+   "issues": [
+    "nombre absent des faits : 12",
+    "nombre absent des faits : 28",
+    "nombre absent des faits : 7"
+   ]
+  },
+  {
+   "race_id": "BT2526SWRLCP01SMPU",
+   "ibu_id": "BTITA10504200001",
+   "attempt": 1,
+   "issues": [
+    "athlète absent de la course : FILLON MAILLET"
+   ]
+  },
+  {
+   "race_id": "BT2526SWRLCP01SMPU",
+   "ibu_id": "BTNZL12505200201",
+   "attempt": 1,
+   "issues": [
+    "athlète absent de la course : FILLON MAILLET"
+   ]
+  },
+  {
+   "race_id": "BT2526SWRLCP01SMPU",
+   "ibu_id": "BTNZL12505200201",
+   "attempt": 2,
+   "issues": [
+    "athlète absent de la course : FILLON MAILLET"
+   ]
+  },
+  {
+   "race_id": "BT2526SWRLCP03SMMS",
+   "ibu_id": "BTITA10504200001",
+   "attempt": 1,
+   "issues": [
+    "nombre absent des faits : 10",
+    "nombre absent des faits : 18"
+   ]
+  },
+  {
+   "race_id": "BT2526SWRLCP03SMMS",
+   "ibu_id": "BTITA10504200001",
+   "attempt": 2,
+   "issues": [
+    "nombre absent des faits : 10",
+    "nombre absent des faits : 18"
+   ]
+  }
+ ],
+ "generated_at": "2026-12-07T23:10:22+00:00"
+}
