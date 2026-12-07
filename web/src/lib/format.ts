@@ -101,3 +101,10 @@ export function pct(p: number): string {
 }
 
 export const season = (s: string) => `20${s.slice(0, 2)}-${s.slice(2)}`;
+
+/** 1 -> "1re" / "1er", 12 -> "12e" */
+export const ord = (n: number, female: boolean) => (n === 1 ? (female ? '1re' : '1er') : `${n}e`);
+
+/** -2.95 -> "−3,0", 1.2 -> "+1,2" (typographic minus) */
+export const signed = (x: number, digits = 1) =>
+  `${x < 0 ? '−' : x > 0 ? '+' : ''}${Math.abs(x).toFixed(digits).replace('.', ',')}`;

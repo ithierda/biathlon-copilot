@@ -4,6 +4,14 @@ Chaque choix structurant : le contexte, les options envisagées, la décision et
 
 ---
 
+## D17 · Fiches d'athlètes : des faits calculés, pas de LLM (2026-12-07)
+- **Périmètre** : une fiche par athlète ayant pris le départ d'une course individuelle de la saison (229 au 7 décembre). Les rangs comparent l'athlète à ce plateau, même genre.
+- **Une seule source de niveaux** : la vitesse à ski, le temps au pas de tir et la réussite couché / debout sont les notes du moteur de pronostic (D13), recalculées à la date de l'export. La fiche et le pronostic ne peuvent donc pas se contredire. Ski et pas de tir sont donnés en écart au milieu du plateau.
+- **Estimé contre observé** : la réussite « estimée » est ramenée vers le niveau d'un débutant quand il y a peu de tirs. Le décompte brut de la saison (« 29 sur 30 ») est affiché à côté, sans mélange.
+- **Balle par balle** : sur les deux dernières années de courses individuelles, réussite de chaque balle (1 à 5), durée médiane d'un tir, délai avant la première balle, cadence entre deux balles. Un rang de tempo n'est donné qu'à partir de 4 tirs.
+- **Aucun LLM** : `pipeline/copilot/export/athletes.py` calcule tout et l'export l'écrit dans `web/public/data/athletes/`. Le futur agent de débrief ne fera que raconter ces fiches, sous le même vérificateur que le narrateur (D14).
+- **Limites** : relais exclus ; les fiches suivent la saison en cours seulement ; les courses des saisons passées sont listées mais sans lien, leurs pages de résultats n'étant pas exportées.
+
 ## D16 · Identité visuelle « Relevé » (2026-12-07)
 - **Constat** : l'ancienne interface (fond nuit, accent orange, capitales italiques, pastilles, cartes, drapeaux emoji) ressemblait à un gabarit généré. Rien n'y venait du biathlon. Usage visé : l'ordinateur d'abord, le téléphone ensuite.
 - **Principe** : tout part du plan de piste, et chaque dessin porte une donnée.

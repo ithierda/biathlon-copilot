@@ -67,7 +67,7 @@ export function RacePage() {
               {data.results.map(r => (
                 <tr key={r.id + r.bib} className={r.rank === 1 ? 'is-lead' : ''}>
                   <td className="rank">{r.rank ?? <span className="irm">{r.irm}</span>}</td>
-                  <td><Who name={r.team ? teamName(r.name, r.nat) : displayName(r.name)} nat={r.team ? undefined : r.nat} /></td>
+                  <td><Who name={r.team ? teamName(r.name, r.nat) : displayName(r.name)} nat={r.team ? undefined : r.nat} to={r.team ? undefined : `/athletes/${r.id}`} /></td>
                   {!team && (
                     <td><span className="bouts">{(r.hits ?? []).map((h, i) => <Targets key={i} hits={h} position={pos[i]} />)}</span></td>
                   )}

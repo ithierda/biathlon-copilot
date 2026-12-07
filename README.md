@@ -15,7 +15,7 @@ Calendrier, résultats balle par balle, pronostics chiffrés et simulateur « Et
 | | |
 |---|---|
 | **Pronostics** | 10 000 simulations de Monte-Carlo par course, à partir de trois modèles : ski, pas de tir, tir couché et debout |
-| **Qualité mesurée** | Sur les saisons de test (56 courses jamais vues pendant le réglage), l'erreur baisse de **−16 %** pour la victoire, **−13 %** pour le podium et **−23 %** pour le top 10 par rapport au classement Coupe du monde (score de Brier) |
+| **Qualité mesurée** | Sur les saisons de test (58 courses jamais vues pendant le réglage, au 7 décembre 2026), l'erreur baisse de **−18 %** pour la victoire, **−12 %** pour le podium et **−19 %** pour le top 10 par rapport au classement Coupe du monde (score de Brier) |
 | **LLM** | Qwen3-4B (GGUF, CPU) dans GitHub Actions. Retenu face à Gemma-3-4B et Qwen2.5-3B sur un banc d'essai de 24 courses : **100 %** de textes validés par le vérificateur, **0** chiffre inventé |
 | **Données** | 5 saisons, 347 courses, 23 926 résultats, **307 722 balles** tirées une par une, 284 PDF officiels extraits |
 | **Coût** | 0 € : Vercel (plan gratuit) et GitHub Actions (dépôt public), sans serveur ni API payante |
@@ -24,9 +24,10 @@ Calendrier, résultats balle par balle, pronostics chiffrés et simulateur « Et
 
 ## Ce que fait le site
 
-- **Accueil et calendrier** : la prochaine course avec un compte à rebours, le programme de la semaine et toute la saison à l'heure de Paris.
-- **Résultats** : le classement complet de chaque course, avec les **5 cibles de chaque passage** au tir (noires si manquées, blanches si touchées, comme sur le pas de tir).
+- **Accueil et calendrier** : la saison dessinée comme un profil d'altitude des étapes, la prochaine course avec son déroulé (boucles et tirs), le programme de la semaine et toute la saison à l'heure de Paris.
+- **Résultats** : le classement complet de chaque course, avec les **5 cibles de chaque passage** au tir (disque plein si touchée, anneau si manquée).
 - **Pronostics** : probabilités de victoire, de podium et de top 10, place probable, fautes attendues. Chaque pronostic s'accompagne d'un court texte écrit par un LLM, et après la course il reste affiché à côté du résultat.
+- **Athlètes** : une fiche par athlète de la saison. Vitesse à ski, temps au pas de tir et réussite au tir, chacun situé dans le plateau ; réussite balle par balle, cadence de tir, dernières courses. Tout est calculé en Python, sans LLM.
 - **Et si… ?** : sur une course terminée, on clique sur une cible pour la changer, et le classement est recalculé avec le **vrai temps de boucle de pénalité** de chaque athlète ce jour-là.
 - **Le modèle est-il bon ?** : les scores du backtest, la courbe de calibration et le comparatif des LLM sont publiés sur le site, mis à jour automatiquement.
 
@@ -86,9 +87,11 @@ Les performances récentes comptent davantage (demi-vie de 180 jours pour le ski
 
 | Score de Brier (plus bas = mieux) | Modèle | Classement CM 12 mois | Gain |
 |---|---|---|---|
-| Victoire | 0,0114 | 0,0135 | −16 % |
-| Podium | 0,0291 | 0,0335 | −13 % |
-| Top 10 | 0,0717 | 0,0928 | −23 % |
+| Victoire | 0,0114 | 0,0139 | −18 % |
+| Podium | 0,0292 | 0,0334 | −12 % |
+| Top 10 | 0,0713 | 0,0877 | −19 % |
+
+Chiffres au 7 décembre 2026 (58 courses). Ils bougent à chaque course : la page Pronostics du site affiche les valeurs du jour.
 
 Le modèle bat ce classement dans **chaque discipline**, et surtout en poursuite (−27 % pour la victoire), parce que le classement CM ignore les écarts au départ.
 
@@ -151,7 +154,7 @@ docs/          décisions (D1–D15) et exploration des données
 ## Feuille de route
 
 - **V1 ✅** collecte, calendrier, tir balle par balle, modèles et simulation, pronostics expliqués par un LLM vérifié, « Et si » simple, rafraîchissement automatique, évaluations publiées.
-- **V2** relais, météo dans le modèle, extraction des PDF avec repli LLM mesuré, fiches et débriefs d'athlètes.
+- **V2** (en cours) refonte visuelle « Relevé » ✅, fiches d'athlètes ✅, débriefs d'athlètes, relais, météo dans le modèle, extraction des PDF avec repli LLM mesuré.
 - **V3** chat dans le navigateur (WebLLM) avec un routeur évalué, « Et si » en langage naturel, page « Sous le capot ».
 
 ## Sources

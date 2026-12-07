@@ -85,7 +85,7 @@ export function ForecastPage() {
                 return (
                   <tr key={a.ibu_id} className={i === 0 ? 'is-lead' : ''}>
                     <td className="rank">{i + 1}</td>
-                    <td><Who name={displayName(a.name)} nat={a.nat} /></td>
+                    <td><Who name={displayName(a.name)} nat={a.nat} to={`/athletes/${a.ibu_id}`} /></td>
                     {pursuit && <td className="num mono muted">{a.start_gap_s ? `+${a.start_gap_s.toFixed(0)} s` : '0 s'}</td>}
                     <td className="num mono">{a.ski_rank_field}<span className="muted">e</span></td>
                     <td className="num mono">{Math.round(a.hit_prone * 100)} %</td>

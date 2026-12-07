@@ -9,6 +9,8 @@ import { Soon } from './pages/Soon';
 import { PronosticsPage } from './pages/PronosticsPage';
 import { ForecastPage } from './pages/ForecastPage';
 import { EtSiPage, EtSiRace } from './pages/EtSiPage';
+import { AthletesPage } from './pages/AthletesPage';
+import { AthletePage } from './pages/AthletePage';
 import './styles.css';
 
 if ('serviceWorker' in navigator && import.meta.env.PROD) {
@@ -27,7 +29,9 @@ ReactDOM.createRoot(document.getElementById('root')!).render(
           <Route path="pronostics/:id" element={<ForecastPage />} />
           <Route path="et-si" element={<EtSiPage />} />
           <Route path="et-si/:id" element={<EtSiRace />} />
-          {['athletes', 'chat', 'sous-le-capot'].map(p => (
+          <Route path="athletes" element={<AthletesPage />} />
+          <Route path="athletes/:id" element={<AthletePage />} />
+          {['chat', 'sous-le-capot'].map(p => (
             <Route key={p} path={p} element={<Soon page={p} />} />
           ))}
           <Route path="*" element={<Soon page="sous-le-capot" />} />

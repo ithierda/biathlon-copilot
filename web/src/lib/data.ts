@@ -119,3 +119,35 @@ export interface Evals {
   model_version: string; tuning_seasons: string[]; test_seasons: string[]; baseline: string;
   tuning: BacktestReport; test: BacktestReport; generated_at: string;
 }
+
+// ---- Athlete sheets (`copilot export`, pipeline/copilot/export/athletes.py) ----
+export interface AthleteLine {
+  id: string; name: string; nat: string; gender: 'W' | 'M';
+  wc_rank: number; points: number; races: number; best: number | null;
+  wins: number; podiums: number; top10: number;
+  ski_rank: number | null; hit_prone: number; hit_standing: number;
+}
+export interface AthleteIndex { season: string; athletes: AthleteLine[] }
+
+/** One quantity, and where the athlete stands in the season's field (same gender). */
+export interface Measure { value: number; rank: number; of: number; median: number; best: number; worst: number }
+
+export interface ShootingSide {
+  estimate: Measure | null;
+  season: { hits: number; shots: number } | null;
+  by_shot: { shot: number; hits: number; n: number }[];
+  bout_s: Measure | null; first_shot_s: Measure | null; cadence_s: Measure | null;
+}
+
+export interface AthleteRace {
+  race_id: string; start: string; season: string; venue: string; label: string; positions: string;
+  rank: number | null; irm: string | null; behind: number | null; shootings: string | null;
+  ski_rank: number | null; hits: (string | null)[] | null;
+}
+
+export interface AthleteSheet extends Omit<AthleteLine, 'ski_rank' | 'hit_prone' | 'hit_standing'> {
+  season: string; field: number; known_races: number;
+  ski: Measure | null; range: Measure | null;
+  shooting: { prone: ShootingSide; standing: ShootingSide };
+  recent: AthleteRace[];
+}

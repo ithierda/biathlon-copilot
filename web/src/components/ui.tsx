@@ -19,8 +19,11 @@ export function Go({ to, children, strong = false }: { to: string; children: Rea
     : <Link to={to} className="go">{children}<span aria-hidden="true">→</span></Link>;
 }
 
-export function Who({ name, nat, strong = false }: { name: string; nat?: string; strong?: boolean }) {
-  return <span className={`who${strong ? ' who--strong' : ''}`}>{name}{nat && <span className="who__nat">{nat}</span>}</span>;
+export function Who({ name, nat, strong = false, to }: { name: string; nat?: string; strong?: boolean; to?: string }) {
+  const body = <>{name}{nat && <span className="who__nat">{nat}</span>}</>;
+  return to
+    ? <Link to={to} className={`who who--link${strong ? ' who--strong' : ''}`}>{body}</Link>
+    : <span className={`who${strong ? ' who--strong' : ''}`}>{body}</span>;
 }
 
 /** Share of `scale`, drawn as a ruled bar. The number is always printed next to it. */

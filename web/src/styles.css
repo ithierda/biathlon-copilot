@@ -252,3 +252,27 @@ tr.is-edited td { background: var(--area); }
 @media (prefers-reduced-motion: no-preference) {
   .go, .topnav__link, .t .race { transition: color .12s, border-color .12s, background-color .12s; }
 }
+
+/* ---------- athletes ---------- */
+.who--link:hover { color: var(--red); }
+.sort { all: unset; cursor: pointer; font: inherit; color: inherit; border-bottom: 1px solid transparent; }
+.sort:hover { color: var(--ink); }
+.sort[aria-pressed='true'] { color: var(--ink); font-weight: 800; border-bottom-color: var(--ink); }
+.sort:focus-visible { outline: 2px solid var(--red); outline-offset: 3px; }
+.search { display: flex; align-items: center; gap: 10px; font: 500 13px var(--sans); color: var(--moss); }
+.search input { font: 500 15px var(--sans); color: var(--ink); background: var(--sheet); border: 1px solid var(--contour); border-radius: 0; padding: 8px 10px; width: 260px; min-height: 40px; }
+.search input:focus-visible { outline: 2px solid var(--red); outline-offset: 1px; }
+.facts--wide { justify-content: flex-start; gap: 64px; }
+.strip { display: block; width: 100%; max-width: 360px; height: 16px; }
+.strip__median { stroke: var(--ink); stroke-width: 1.5; }
+.strip-head { display: flex; justify-content: space-between; max-width: 360px; }
+.shots { display: flex; gap: 8px; padding: 14px 0 10px; border-bottom: 1px solid var(--rule); }
+.shots li { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; font: 500 12px var(--sans); color: var(--moss); }
+.shots b { font: 600 14px var(--mono); color: var(--ink); }
+.shots__bar { display: flex; align-items: flex-end; width: 100%; max-width: 64px; height: 72px; border-bottom: 1px solid var(--ink); }
+.shots__bar span { display: block; width: 100%; background: var(--ink); }
+@media (max-width: 960px) {
+  .facts--wide { gap: 24px; flex-wrap: wrap; }
+  .search input { width: 100%; }
+  .search { flex: 1; }
+}
