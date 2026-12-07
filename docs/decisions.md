@@ -14,6 +14,15 @@ Chaque choix structurant : le contexte, les options envisagées, la décision et
 - **Bogue trouvé au passage** : `grammar_schema` retirait aussi un champ *nommé* `title` de la grammaire, en le confondant avec le mot-clé de schéma. Corrigé et testé.
 - **Limites** : en poursuite, le rang du temps de ski ne se compare pas directement au classement (écarts au départ) ; l'angle « ski en retrait » n'est donc retenu que si le résultat est en dessous du pronostic. Relais non couverts.
 
+**Relecture des 12 premiers textes de Qwen3-4B (2026-12-07).** 12 publiés sur 12, mais la lecture
+à la main a trouvé ce que le vérificateur laissait passer : une phrase inventée (« elle n'a pas tiré
+au premier passage »), la lecture du coach recopiée telle quelle, des textes de cinq phrases.
+Le prompt passe en version 2 et le vérificateur refuse désormais : sept mots consécutifs repris de
+la lecture du coach, les sujets absents des faits (météo, chute, blessure, « n'a pas tiré »…), plus
+de quatre phrases, plus de 480 caractères. Rejoués sur ces 12 textes, les nouveaux contrôles en
+refusent 3. Limite connue : les tournures maladroites (« aurait valu une place 1er ») passent
+encore ; aucune règle ne les attrape, c'est le modèle qu'il faut juger là-dessus.
+
 ## D17 · Fiches d'athlètes : des faits calculés, pas de LLM (2026-12-07)
 - **Périmètre** : une fiche par athlète ayant pris le départ d'une course individuelle de la saison (229 au 7 décembre). Les rangs comparent l'athlète à ce plateau, même genre.
 - **Une seule source de niveaux** : la vitesse à ski, le temps au pas de tir et la réussite couché / debout sont les notes du moteur de pronostic (D13), recalculées à la date de l'export. La fiche et le pronostic ne peuvent donc pas se contredire. Ski et pas de tir sont donnés en écart au milieu du plateau.

@@ -8,7 +8,7 @@ ne le décide pas. Modifier une lecture ici change le ton des débriefs sans tou
 Course construite au tir : peu ou pas de fautes, nettement moins que le plateau, et un classement final bien meilleur que le rang à ski.
 
 ## tir_couteux
-Le tir coûte cher : sans ses fautes, toutes choses égales par ailleurs, le classement aurait été nettement meilleur.
+Le tir coûte cher : les fautes pèsent plus lourd que le ski dans le résultat du jour, qui aurait été nettement meilleur sans elles.
 
 ## remontee
 Remontée en poursuite : partie plus loin au départ, elle ou il a gagné des places jusqu'à l'arrivée.

@@ -82,3 +82,17 @@ def test_grammar_keeps_a_field_named_title():
     g = grammar_schema(Debrief)
     assert set(g["properties"]) == {"title", "text"} and "minLength" not in g["properties"]["text"]
     assert "title" not in g  # the schema's own title keyword is still dropped
+
+
+def test_verifier_rejects_copied_reading_outside_info_and_long_texts():
+    s = next(x for x in _race(ROWS) if x.ibu_id == "D")
+    fx = facts(s)
+    base = "Dora Delta termine 4e, à 30,0 s d'Anna Alpha."
+    copied = Debrief(title="Le tir", text=base + " Le tir coûte cher : les fautes pèsent plus lourd que le ski dans le résultat du jour, qui aurait été nettement meilleur sans elles.")
+    assert any("recopiée" in i for i in check(copied, s, fx, []))
+    made_up = Debrief(title="Le tir", text=base + " Elle n'a pas tiré au premier passage, gênée par le vent.")
+    assert any("absente des faits" in i for i in check(made_up, s, fx, []))
+    long = Debrief(title="Le tir", text=base + " Le tir pèse. Le ski tient. Le reste suit. Rien d'autre.")
+    assert any("trop long" in i for i in check(long, s, fx, []))
+    for x in _race(ROWS):   # the fallback text still passes
+        assert check(template(x), x, facts(x), []) == []

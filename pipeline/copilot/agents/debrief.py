@@ -30,7 +30,7 @@ POSITION = {"P": "couché", "S": "debout"}
 
 class Debrief(BaseModel):
     title: str = Field(min_length=6, max_length=90)
-    text: str = Field(min_length=60, max_length=620)
+    text: str = Field(min_length=60, max_length=480)
 
 
 @dataclass
@@ -207,6 +207,20 @@ def template(s: Subject) -> Debrief:
     return Debrief(title=title, text=f"{first} {second}{third}")
 
 
+# Things the facts never contain: a text that mentions them is making something up.
+OUTSIDE = re.compile(
+    r"\b(chute|chuté|blessure|blessée?|malade|vent|rafales?|neige|météo|fartage|skis? mal|"
+    r"n'a pas tiré|abandon|public|pression)\b", re.IGNORECASE)
+MAX_SENTENCES = 4
+
+
+def _copied(text: str, reading: str, n: int = 7) -> bool:
+    """True when the text repeats `n` consecutive words of the coach's reading."""
+    words = verifier._fold(reading).replace(",", " ").replace(":", " ").split()
+    folded = " ".join(verifier._fold(text).replace(",", " ").replace(":", " ").split())
+    return any(" ".join(words[i:i + n]) in folded for i in range(len(words) - n + 1))
+
+
 def check(d: Debrief, s: Subject, fx: str, other_names: list[str]) -> list[str]:
     named = [family(s.name)] + ([p.upper() for p in s.winner.split()[1:]] if s.winner else [])
     issues = verifier.check([d.title, d.text], fx, named, other_names)
@@ -217,6 +231,14 @@ def check(d: Debrief, s: Subject, fx: str, other_names: list[str]) -> list[str]:
         issues.append("consignes recopiées au lieu d'un texte")
     if verifier.numbers_in(d.title):
         issues.append("chiffre dans le titre")
+    reading = fx.rsplit("Lecture du coach : ", 1)[-1]
+    if _copied(d.text, reading):
+        issues.append("lecture du coach recopiée mot pour mot au lieu d'être reformulée")
+    m = OUTSIDE.search(d.title + " " + d.text)
+    if m:
+        issues.append(f"information absente des faits : « {m.group(0)} »")
+    if len(re.findall(r"[.!?](?:\s|$)", d.text)) > MAX_SENTENCES:
+        issues.append("texte trop long : trois phrases au plus")
     return issues
 
 
