@@ -1,6 +1,7 @@
 import { Link, useParams } from 'react-router-dom';
 import { AthleteSheet, Measure, ShootingSide, useJson } from '../lib/data';
 import { behind, dayParis, displayName, fr1, NAT_FR, ord, season, signed, venue } from '../lib/format';
+import { AthleteDebrief } from '../components/Debriefs';
 import { TargetLegend, Targets } from '../components/Targets';
 import { Head, PageHead } from '../components/ui';
 
@@ -12,6 +13,7 @@ export function AthletePage() {
   const f = a.gender === 'W';
   const o = (n: number) => ord(n, f);
   const p = a.shooting.prone, s = a.shooting.standing;
+  const last = a.recent.find(r => r.debrief);
 
   return (
     <div className="stack">
@@ -29,6 +31,9 @@ export function AthletePage() {
         <div><dt>Top 10</dt><dd>{a.top10}</dd></div>
         <div><dt>Meilleur rang</dt><dd>{a.best ?? '—'}</dd></div>
       </dl>
+
+      {last && <AthleteDebrief raceId={last.race_id} athleteId={a.id}
+        label={`${last.label}, ${venue(last.venue)}, ${dayParis(last.start, { weekday: undefined, month: 'short' })}`} />}
 
       <section>
         <Head title="Le profil" aside={`comparé aux ${a.field} ${f ? 'femmes' : 'hommes'} de la saison`} />

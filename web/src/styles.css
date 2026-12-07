@@ -276,3 +276,10 @@ tr.is-edited td { background: var(--area); }
   .search input { width: 100%; }
   .search { flex: 1; }
 }
+
+/* ---------- debriefs ---------- */
+.debrief { display: flex; gap: 32px; padding: 14px 0; border-bottom: 1px solid var(--rule); }
+.debrief__who { width: 300px; flex: none; display: flex; gap: 14px; align-items: baseline; }
+.debrief__title { font: 700 16px var(--sans); }
+.debrief__text { margin-top: 4px; max-width: 760px; }
+@media (max-width: 960px) { .debrief { flex-direction: column; gap: 6px; } .debrief__who { width: auto; } }

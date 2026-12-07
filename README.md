@@ -28,6 +28,7 @@ Calendrier, résultats balle par balle, pronostics chiffrés et simulateur « Et
 - **Résultats** : le classement complet de chaque course, avec les **5 cibles de chaque passage** au tir (disque plein si touchée, anneau si manquée).
 - **Pronostics** : probabilités de victoire, de podium et de top 10, place probable, fautes attendues. Chaque pronostic s'accompagne d'un court texte écrit par un LLM, et après la course il reste affiché à côté du résultat.
 - **Athlètes** : une fiche par athlète de la saison. Vitesse à ski, temps au pas de tir et réussite au tir, chacun situé dans le plateau ; réussite balle par balle, cadence de tir, dernières courses. Tout est calculé en Python, sans LLM.
+- **Débriefs** : après chaque course individuelle, un court texte par athlète (les six premiers et le meilleur Français) dit ce qui a fait le résultat : le ski, le tir, ce que les fautes ont coûté, l'écart avec le pronostic.
 - **Et si… ?** : sur une course terminée, on clique sur une cible pour la changer, et le classement est recalculé avec le **vrai temps de boucle de pénalité** de chaque athlète ce jour-là.
 - **Le modèle est-il bon ?** : les scores du backtest, la courbe de calibration et le comparatif des LLM sont publiés sur le site, mis à jour automatiquement.
 
@@ -66,7 +67,7 @@ Le site est **100 % statique**. Tout le calcul lourd tourne en batch dans GitHub
 | **Narrateur (Pronostic)** | explique un pronostic en français | **raconte** une fiche de faits, en JSON contraint | Pydantic `Narration`, prompt versionné | banc d'essai de 24 cas, 3 modèles | ✅ |
 | **Vérificateur** | rejette tout nombre absent de la fiche, tout athlète absent de la course, tout texte mal formé | rien (déterministe, exprès) | liste des problèmes relevés | tests unitaires et taux de rejet par modèle | ✅ |
 | **Et si…** | recalcule une course avec des cibles changées | rien en V1 ; en V3, comprendra la question en langage naturel | Python (référence) = TypeScript, mêmes cas de test | pytest + vitest | ✅ simple |
-| **Coach / débrief** | fiches et débriefs d'athlètes à partir de `playbooks/*.md` | rédaction sous contrôle | — | — | V2 |
+| **Coach / débrief** | après chaque course, explique le résultat des six premiers et du meilleur Français | rédige un titre et 2-3 phrases ; l'angle est choisi par des règles (`playbooks/debrief.md`), les chiffres par Python (dont le « Et si » exact) | Pydantic `Debrief` | mêmes 24 cas pour chaque modèle, même vérificateur | ✅ |
 | **Chat orchestrateur** | comprend une question et l'oriente vers le bon agent, dans le navigateur (WebLLM) | routage en JSON strict | — | exactitude du routage | V3 |
 
 Tous les appels LLM passent par **une seule interface** (`pipeline/copilot/llm/client.py`) aux moteurs interchangeables : llama.cpp pour les GGUF, ou un gabarit sans modèle. Chaque appel est consigné dans `data/llm_logs/` : prompt et version, modèle, latence, jetons, validité du JSON, problèmes relevés.
@@ -154,7 +155,7 @@ docs/          décisions (D1–D15) et exploration des données
 ## Feuille de route
 
 - **V1 ✅** collecte, calendrier, tir balle par balle, modèles et simulation, pronostics expliqués par un LLM vérifié, « Et si » simple, rafraîchissement automatique, évaluations publiées.
-- **V2** (en cours) refonte visuelle « Relevé » ✅, fiches d'athlètes ✅, débriefs d'athlètes, relais, météo dans le modèle, extraction des PDF avec repli LLM mesuré.
+- **V2** (en cours) refonte visuelle « Relevé » ✅, fiches d'athlètes ✅, débriefs d'athlètes ✅, relais, météo dans le modèle, extraction des PDF avec repli LLM mesuré.
 - **V3** chat dans le navigateur (WebLLM) avec un routeur évalué, « Et si » en langage naturel, page « Sous le capot ».
 
 ## Sources

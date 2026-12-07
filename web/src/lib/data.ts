@@ -142,7 +142,7 @@ export interface ShootingSide {
 export interface AthleteRace {
   race_id: string; start: string; season: string; venue: string; label: string; positions: string;
   rank: number | null; irm: string | null; behind: number | null; shootings: string | null;
-  ski_rank: number | null; hits: (string | null)[] | null;
+  ski_rank: number | null; hits: (string | null)[] | null; debrief?: boolean;
 }
 
 export interface AthleteSheet extends Omit<AthleteLine, 'ski_rank' | 'hit_prone' | 'hit_standing'> {
@@ -151,3 +151,10 @@ export interface AthleteSheet extends Omit<AthleteLine, 'ski_rank' | 'hit_prone'
   shooting: { prone: ShootingSide; standing: ShootingSide };
   recent: AthleteRace[];
 }
+
+// ---- Coach agent (`copilot debrief`): one short text per athlete of a finished race ----
+export interface DebriefItem {
+  ibu_id: string; name: string; nat: string; rank: number; angle: string;
+  title: string; text: string; verified: boolean; model: string; fallback: boolean; attempts: number;
+}
+export interface RaceDebriefs { race_id: string; label: string; venue: string; start: string; items: DebriefItem[] }

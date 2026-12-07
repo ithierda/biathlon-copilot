@@ -4,6 +4,16 @@ Chaque choix structurant : le contexte, les options envisagées, la décision et
 
 ---
 
+## D18 · Débriefs : l'agent coach raconte, des règles choisissent l'angle (2026-12-07)
+- **Périmètre** : après chaque course individuelle terminée, un texte pour les six premiers et pour le meilleur Français s'il n'en fait pas partie (7 textes au plus). Le site est écrit pour des fans français : ce choix est assumé et affiché.
+- **Faits calculés en Python** (`agents/debrief.py`) : rang et écart, rang du temps de ski et du temps au pas de tir, fautes par tir, moyenne du plateau, place au départ en poursuite, pronostic d'avant-course quand il existe. Deux faits viennent du « Et si » exact (D15) : ce que les fautes ont coûté en secondes, et le classement sans faute.
+- **L'angle n'est pas choisi par le LLM** : des règles ordonnées (`pick_angle`) retiennent une lecture parmi six (tir coûteux, tir gagnant, remontée, ski porteur, ski en retrait, équilibre). Le texte de chaque lecture est dans `playbooks/debrief.md` et se modifie sans toucher au code. Le modèle reformule, il ne juge pas.
+- **Même garde-fou que le narrateur** (D14) : JSON contraint `{title, text}`, vérificateur déterministe (aucun nombre hors des faits, aucun athlète non nommé dans les faits, l'athlète est nommé, pas de chiffre dans le titre, pas de consigne recopiée), un second essai, puis texte de secours sans LLM. La page dit toujours qui a écrit.
+- **Coût maîtrisé** : un texte n'est réécrit que si ses faits changent (`facts_hash`), et un passage du workflow traite au plus 2 courses (environ 40 s par texte sur le runner gratuit) ; les autres suivent aux passages suivants.
+- **Éval** : 24 cas figés de la saison 2025-26 (`data/evals/debrief_cases.jsonl`), mêmes mesures que le narrateur, mêmes modèles candidats, résultats publiés sur la page Pronostics.
+- **Bogue trouvé au passage** : `grammar_schema` retirait aussi un champ *nommé* `title` de la grammaire, en le confondant avec le mot-clé de schéma. Corrigé et testé.
+- **Limites** : en poursuite, le rang du temps de ski ne se compare pas directement au classement (écarts au départ) ; l'angle « ski en retrait » n'est donc retenu que si le résultat est en dessous du pronostic. Relais non couverts.
+
 ## D17 · Fiches d'athlètes : des faits calculés, pas de LLM (2026-12-07)
 - **Périmètre** : une fiche par athlète ayant pris le départ d'une course individuelle de la saison (229 au 7 décembre). Les rangs comparent l'athlète à ce plateau, même genre.
 - **Une seule source de niveaux** : la vitesse à ski, le temps au pas de tir et la réussite couché / debout sont les notes du moteur de pronostic (D13), recalculées à la date de l'export. La fiche et le pronostic ne peuvent donc pas se contredire. Ski et pas de tir sont donnés en écart au milieu du plateau.

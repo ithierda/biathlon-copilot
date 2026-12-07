@@ -55,6 +55,7 @@ export function PronosticsPage() {
 
       <Scorecard />
       <NarratorBench />
+      <NarratorBench file="evals/debrief.json" title="Qui écrit les débriefs ?" what="débriefs d'athlètes" />
 
       {past.length > 0 && (
         <section>
@@ -165,14 +166,14 @@ const ENGINE_FR: Record<string, string> = {
 
 const rate = (x: number) => `${Math.round(x * 100)} %`;
 
-export function NarratorBench() {
-  const { data } = useJson<{ cases: number; engines: Engine[] }>('evals/narrator.json');
-  if (!data) return null;
+export function NarratorBench({ file = 'evals/narrator.json', title = 'Qui écrit les textes ?', what = 'courses passées' }: { file?: string; title?: string; what?: string }) {
+  const { data } = useJson<{ cases: number; engines: Engine[] }>(file);
+  if (!data || data.engines.length === 0) return null;
   const rows = [...data.engines].sort((a, b) =>
     b.llm_text_published - a.llm_text_published || b.verified_first_try - a.verified_first_try);
   return (
     <section>
-      <Head title="Qui écrit les textes ?" aside={`${data.cases} courses passées, mêmes cas pour tous`} />
+      <Head title={title} aside={`${data.cases} ${what}, mêmes cas pour tous`} />
       <p className="lede" style={{ padding: '16px 0 6px' }}>
         Un petit modèle de langue open source, qui tourne sans carte graphique dans GitHub Actions.
         Il ne calcule rien : il raconte une fiche de chiffres préparée par le modèle statistique,
