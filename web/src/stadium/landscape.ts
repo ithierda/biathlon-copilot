@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { Field, PAD, Site, XZ, finishRun, lap, rng } from './site';
 
-const SNOW = new THREE.Color(0.9, 0.93, 0.97);
+const SNOW = new THREE.Color(0.93, 0.95, 0.99);
 const ROCK = new THREE.Color(0.42, 0.43, 0.46);
 const WOOD_FLOOR = new THREE.Color(0.55, 0.62, 0.62);
 const FAR_FOREST = new THREE.Color(0.2, 0.27, 0.25);
@@ -246,8 +246,8 @@ function firGeometry(): THREE.BufferGeometry {
   };
   // three stacked cones, dark at the skirt and snow-dusted at the tip; unit height
   for (const [y, r, h] of [[0.12, 0.3, 0.45], [0.38, 0.23, 0.38], [0.62, 0.15, 0.38]]) {
-    const cone = new THREE.ConeGeometry(r, h, 6, 1, true).translate(0, y + h / 2, 0);
-    parts.push(paint(cone, [0.07, 0.17, 0.12], [0.62, 0.72, 0.72], y, y + h));
+    const cone = new THREE.ConeGeometry(r, h, 7, 1, true).translate(0, y + h / 2, 0);
+    parts.push(paint(cone, [0.04, 0.19, 0.11], [0.78, 0.87, 0.9], y, y + h));
   }
   parts.push(paint(new THREE.CylinderGeometry(0.035, 0.05, 0.14, 5, 1, true).translate(0, 0.07, 0), [0.22, 0.15, 0.1], [0.22, 0.15, 0.1], 0, 1));
   return mergeGeometries(parts)!;
@@ -285,4 +285,47 @@ export function forest(site: Site, course: THREE.CatmullRomCurve3): THREE.Object
     group.add(mesh);
   }
   return group;
+}
+
+/** Lamp posts along the loop. In the evening each one glows and lays a pool of warm light on the snow. */
+export function courseLights(site: Site, course: THREE.CatmullRomCurve3): { group: THREE.Group; setNight: (on: boolean) => void } {
+  const group = new THREE.Group(), every = 26, count = Math.floor(course.getLength() / every);
+  const p = new THREE.Vector3(), t = new THREE.Vector3(), n = new THREE.Vector3(), up = new THREE.Vector3(0, 1, 0);
+  const posts = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.07, 0.09, 6.4, 5).translate(0, 3.2, 0),
+    new THREE.MeshStandardMaterial({ color: 0x4a545e, roughness: 0.7 }), count);
+  const radial = (stops: [number, string][]) => {
+    const c = document.createElement('canvas');
+    c.width = c.height = 128;
+    const g = c.getContext('2d')!, grad = g.createRadialGradient(64, 64, 0, 64, 64, 64);
+    stops.forEach(([at, colour]) => grad.addColorStop(at, colour));
+    g.fillStyle = grad; g.fillRect(0, 0, 128, 128);
+    const tex = new THREE.CanvasTexture(c);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    return tex;
+  };
+  const pools = new THREE.InstancedMesh(new THREE.CircleGeometry(15, 20).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({
+    map: radial([[0, 'rgba(255,214,150,0.85)'], [0.45, 'rgba(255,196,120,0.3)'], [1, 'rgba(255,190,110,0)']]), transparent: true,
+    blending: THREE.AdditiveBlending, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -6, polygonOffsetUnits: -6 }), count);
+  const heads = new Float32Array(count * 3), m = new THREE.Matrix4(), q = new THREE.Quaternion(), one = new THREE.Vector3(1, 1, 1);
+  for (let i = 0; i < count; i++) {
+    const u = i / count;
+    course.getPointAt(u, p); course.getTangentAt(u, t);
+    const side = i % 2 ? 1 : -1, x = p.x - t.z * side * 5.2, z = p.z + t.x * side * 5.2, y = site.height(x, z);
+    posts.setMatrixAt(i, m.makeTranslation(x, y - 0.2, z));
+    heads.set([x, y + 6.3, z], i * 3);
+    // the pool lies on the slope under the lamp, on the track's side of the post
+    const cx = p.x - t.z * side * 2, cz = p.z + t.x * side * 2;
+    n.set(site.height(cx - 3, cz) - site.height(cx + 3, cz), 6, site.height(cx, cz - 3) - site.height(cx, cz + 3)).normalize();
+    pools.setMatrixAt(i, m.compose(p.set(cx, site.height(cx, cz) + 0.55, cz), q.setFromUnitVectors(up, n), one));
+  }
+  pools.renderOrder = 6; pools.frustumCulled = posts.frustumCulled = false;
+  const headGeo = new THREE.BufferGeometry();
+  headGeo.setAttribute('position', new THREE.BufferAttribute(heads, 3));
+  const glow = new THREE.Points(headGeo, new THREE.PointsMaterial({ map: radial([[0, 'rgba(255,244,220,1)'], [0.3, 'rgba(255,220,160,0.5)'], [1, 'rgba(255,210,140,0)']]),
+    size: 5, color: new THREE.Color(2.2, 1.9, 1.4), transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, fog: false }));
+  glow.frustumCulled = false;
+  group.add(posts, pools, glow);
+  const setNight = (on: boolean) => { pools.visible = glow.visible = on; };
+  setNight(false);
+  return { group, setNight };
 }

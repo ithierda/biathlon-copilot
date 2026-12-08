@@ -305,17 +305,20 @@ export function buildStadium(site: Site): Stadium {
     const grad = g.createRadialGradient(64, 64, 0, 64, 64, 64);
     grad.addColorStop(0, 'rgba(255,246,225,1)'); grad.addColorStop(0.25, 'rgba(255,236,190,0.55)'); grad.addColorStop(1, 'rgba(255,230,170,0)');
     g.fillStyle = grad; g.fillRect(0, 0, 128, 128);
-  }), blending: THREE.AdditiveBlending, depthWrite: false, fog: false, toneMapped: false });
+  }), color: new THREE.Color(2.4, 2.2, 1.8), blending: THREE.AdditiveBlending, depthWrite: false, fog: false });
   for (const [x, z, ax, az] of masts) {
     k.box(x, 0, z, 0.5, 23, 0.5, 0x59636d);
     lamps.box(x, 22.4, z, 3.4, 1.6, 0.5, 0xffffff, Math.atan2(ax - x, az - z));
-    const spot = new THREE.SpotLight(0xfff1d8, 4200, 260, 0.62, 0.7, 1.6);
+    const halo = new THREE.Sprite(glow);
+    halo.position.set(x, 23.2, z); halo.scale.setScalar(13);
+    night.push(halo);
+    group.add(halo);
+    if (z > -90) continue;   // only the four masts behind the grandstands carry a real light: each one costs frames
+    const spot = new THREE.SpotLight(0xfff1d8, 1500, 280, 0.7, 0.7, 1.6);
     spot.position.set(x, 23, z);
     spot.target.position.set(ax, 0, az);
-    const halo = new THREE.Sprite(glow);
-    halo.position.set(x, 23.2, z); halo.scale.setScalar(16);
-    night.push(spot, halo);
-    group.add(spot, spot.target, halo);
+    night.push(spot);
+    group.add(spot, spot.target);
   }
   group.add(lamps.mesh(lampMat, false));
   group.add(k.mesh(matte));

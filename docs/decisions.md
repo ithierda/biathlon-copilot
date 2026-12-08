@@ -46,7 +46,13 @@ la main dans `scripts/courses/le-grand-bornand.json` et recalé à l'œil sur Op
 quelques mètres d'erreur, et une boucle de 3,1 km dans la scène contre 3,355 km officiels.
 L'ordre de passage est déduit du plan et du profil, pas confirmé. Mode « Suivre la piste » :
 la caméra parcourt la boucle à hauteur de skieur, avec pause pour regarder autour de soi.
-Restent à faire : biathlètes modélisés et animés, travail de l'image, données IGN.
+
+**Image (2026-12-08).** Passe de finition sur chaque image (halos autour des lumières, couleurs
+plus saturées, vignette). « Nuit » devient un crépuscule : ciel bleu profond et orangé, piste
+éclairée par des lampadaires (les flaques de lumière sont peintes, pas calculées), fenêtres du
+village allumées, neige qui tombe. Seuls les quatre mâts derrière les tribunes portent une
+vraie lumière. 60 images/s de jour dans l'aperçu ; la cadence de nuit n'a pas pu être mesurée
+de façon fiable. Restent à faire : biathlètes modélisés et animés, données IGN.
 
 ## D24 · Carte de la saison et survol en relief des sites (proposition, 2026-12-08)
 

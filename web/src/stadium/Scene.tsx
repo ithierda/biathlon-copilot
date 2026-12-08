@@ -4,10 +4,10 @@ import { MutableRefObject, useCallback, useEffect, useMemo, useRef, useState } f
 import { Canvas, ThreeEvent, useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
-import { Sky } from 'three/examples/jsm/objects/Sky.js';
-import { courseCurve, forest, paths, terrain, village } from './landscape';
+import { Finish, Light, Snowfall } from './atmosphere';
+import { courseCurve, courseLights, forest, paths, terrain, village } from './landscape';
 import { ROWS, ROW_D, ROW_H, STAND_BASE, Stadium, buildStadium, skiers } from './stadium';
-import { FIRE_Z, LANES, LANE_W, PENALTY, STAND_Z, Site, TARGET_Z, laneX, rng } from './site';
+import { FIRE_Z, LANES, LANE_W, PENALTY, STAND_Z, Site, TARGET_Z, laneX } from './site';
 
 export type View = 'overview' | 'range' | 'lane' | 'penalty' | 'stand' | 'follow';
 export type Ride = { playing: boolean; speed: number };
@@ -30,9 +30,9 @@ const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2
 function World({ site, course, night, stadiumRef }: { site: Site; course: THREE.CatmullRomCurve3; night: boolean; stadiumRef: MutableRefObject<Stadium | null> }) {
   const world = useMemo(() => {
     const root = new THREE.Group();
-    const stadium = buildStadium(site), homes = village(site), runners = skiers(site, course);
-    root.add(terrain(site), paths(site, course), forest(site, course), homes.walls, homes.windows, stadium.group, runners.mesh);
-    return { root, stadium, homes, runners };
+    const stadium = buildStadium(site), homes = village(site), runners = skiers(site, course), lamps = courseLights(site, course);
+    root.add(terrain(site), paths(site, course), forest(site, course), homes.walls, homes.windows, stadium.group, runners.mesh, lamps.group);
+    return { root, stadium, homes, runners, lamps };
   }, [site, course]);
   useEffect(() => {
     stadiumRef.current = world.stadium;
@@ -47,56 +47,12 @@ function World({ site, course, night, stadiumRef }: { site: Site; course: THREE.
   }, [world, stadiumRef]);
   useEffect(() => {
     world.stadium.setNight(night);
+    world.lamps.setNight(night);
     const glass = world.homes.windows.material as THREE.MeshBasicMaterial;
-    glass.vertexColors = night; glass.color.set(night ? 0xffffff : 0x1d2530); glass.toneMapped = !night; glass.needsUpdate = true;
+    glass.vertexColors = night; glass.color.set(night ? 0xffffff : 0x1d2530).multiplyScalar(night ? 2.6 : 1); glass.toneMapped = !night; glass.needsUpdate = true;
   }, [world, night]);
   useFrame(({ clock }) => world.runners.tick(clock.elapsedTime));
   return <primitive object={world.root} />;
-}
-
-/** Sun or moon, sky and fog. One shadow-casting light, its shadow map kept on the stadium. */
-function Light({ site, night }: { site: Site; night: boolean }) {
-  const { scene, gl } = useThree();
-  const rig = useMemo(() => {
-    const sun = new THREE.DirectionalLight();
-    sun.castShadow = true;
-    sun.shadow.mapSize.set(2048, 2048);
-    Object.assign(sun.shadow.camera, { left: -190, right: 190, top: 150, bottom: -150, near: 10, far: 1200 });
-    sun.shadow.bias = -0.0005; sun.shadow.normalBias = 0.6;
-    sun.target.position.set(site.frame.ox, site.frame.y, site.frame.oz);
-    const sky = new Sky();
-    sky.scale.setScalar(26000);
-    Object.assign(sky.material.uniforms.turbidity, { value: 2.2 });
-    Object.assign(sky.material.uniforms.rayleigh, { value: 1.1 });
-    Object.assign(sky.material.uniforms.mieCoefficient, { value: 0.004 });
-    Object.assign(sky.material.uniforms.mieDirectionalG, { value: 0.82 });
-    const rand = rng(5), pts = new Float32Array(1800 * 3);
-    for (let i = 0; i < 1800; i++) {
-      const a = rand() * Math.PI * 2, e = Math.asin(0.04 + rand() * 0.96);
-      pts.set([Math.cos(a) * Math.cos(e) * 12000, Math.sin(e) * 12000, Math.sin(a) * Math.cos(e) * 12000], i * 3);
-    }
-    const starGeo = new THREE.BufferGeometry();
-    starGeo.setAttribute('position', new THREE.BufferAttribute(pts, 3));
-    const stars = new THREE.Points(starGeo, new THREE.PointsMaterial({ color: 0xdfe8ff, size: 1.6, sizeAttenuation: false, fog: false }));
-    return { sun, sky, stars, hemi: new THREE.HemisphereLight() };
-  }, [site]);
-  useEffect(() => {
-    const { sun, sky, stars, hemi } = rig;
-    // low winter sun from the west-south-west; at night a faint moon from the east
-    const dir = night ? new THREE.Vector3(0.55, 0.62, -0.3).normalize() : new THREE.Vector3(-0.72, 0.5, 0.48).normalize();
-    sun.position.copy(sun.target.position).addScaledVector(dir, 600);
-    sun.color.set(night ? 0x8fa8dc : 0xfff0d8); sun.intensity = night ? 0.28 : 3.4;
-    hemi.color.set(night ? 0x2c3f66 : 0xd6e4ff); hemi.groundColor.set(night ? 0x141a26 : 0xeef2f8); hemi.intensity = night ? 0.5 : 1.1;
-    sky.material.uniforms.sunPosition.value.copy(dir);
-    sky.visible = !night; stars.visible = night;
-    scene.background = night ? new THREE.Color(0x070d1a) : null;
-    scene.fog = night ? new THREE.Fog(0x070d1a, 500, 9000) : new THREE.Fog(0xc6d8ea, 900, 17000);
-    gl.toneMappingExposure = night ? 0.9 : 0.78;
-    gl.shadowMap.needsUpdate = true;
-  }, [rig, night, scene, gl]);
-  useEffect(() => () => { scene.fog = null; scene.background = null; }, [scene]);
-  return <><primitive object={rig.sun} /><primitive object={rig.sun.target} /><primitive object={rig.hemi} />
-    <primitive object={rig.sky} /><primitive object={rig.stars} /></>;
 }
 
 /** Glides to the chosen viewpoint, then hands the camera to the visitor (drag, wheel, right-drag). */
@@ -241,6 +197,8 @@ export function StadiumScene({ site, night, view, lane, ride, onPick, onFps, sta
       <Light site={site} night={night} />
       <World site={site} course={course} night={night} stadiumRef={stadiumRef} />
       <Lanes site={site} lane={lane} active={view === 'lane'} onPick={onPick} />
+      <Snowfall night={night} />
+      <Finish night={night} />
       <Rig site={site} course={course} view={view} lane={lane} ride={ride} onFps={onFps} onSlow={onSlow} />
     </Canvas>
   );
