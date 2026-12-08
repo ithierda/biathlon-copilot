@@ -2,64 +2,80 @@
  "engine": "qwen3-4b",
  "model": "Qwen3-4B-Instruct-2507-GGUF/Qwen3-4B-Instruct-2507-Q4_K_M.gguf",
  "cases": 24,
- "calls": 27,
+ "calls": 30,
  "json_valid": 1.0,
- "verified_first_try": 0.875,
+ "verified_first_try": 0.75,
  "llm_text_published": 0.9583,
  "invented_number": 0.0,
- "athlete_not_in_race": 0.0741,
- "latency_ms_p50": 22284,
- "latency_ms_p95": 25630,
- "tokens_per_s": 4.4,
+ "athlete_not_in_race": 0.0667,
+ "latency_ms_p50": 23487,
+ "latency_ms_p95": 28455,
+ "tokens_per_s": 4.6,
  "examples": [
   {
    "name": "WIERER Dorothea",
    "rank": 1,
    "angle": "tir_gagnant",
-   "title": "Dorothea Wierer, maîtrise au tir",
-   "text": "Dorothea Wierer termine première avec 0,3 s d'avance. Son temps de ski est classé 13e, mais son résultat final est meilleur que ce que le classement de ski suggère. Elle n'a commis que deux fautes au tir, en dessous de la moyenne du plateau de 4,6 fautes, et a réussi à passer le pas de tir en premier temps. Le coût des fautes, d'environ 120 s, n'a pas affecté son classement final.",
+   "title": "La précision d'abord",
+   "text": "Dorothea Wierer (ITA) a remporté la course avec une avance de 0,3 seconde. Son temps de ski a été classé 13e, mais son résultat final est meilleur que ce classement en raison d'un nombre réduit de fautes au tir. Elle a commis deux fautes au total (1 en position couchée, 1 en position debout), ce qui a coûté environ 120 secondes, mais son tir a été nettement plus précis que la moyenne du plateau de 4,6 fautes.",
    "fallback": false
   },
   {
    "name": "JEANMONNOT Lou",
    "rank": 4,
    "angle": "tir_couteux",
-   "title": "Le tir détermine le classement",
-   "text": "Lou Jeanmonnot termine 4e, à 31,3 s de Dorothea Wierer. Son temps de ski est au 6e rang, mais les deux fautes au tir coûtent environ 120 secondes. Sans faute, elle aurait terminé 1re. Le coach estime que le tir a eu un impact plus important que le ski sur le résultat final.",
+   "title": "Des fautes qui pèsent",
+   "text": "Lou Jeanmonnot termine 4e, à 31,3 s de Dorothea Wierer. Son temps de ski est au 6e rang, mais le tir, avec 2 fautes, coûte environ 120 s, ce qui pèse sur son classement. Sans faute, elle aurait terminé 1re, ce qui montre que le tir a un impact plus important que le ski sur le résultat du jour.",
    "fallback": false
   },
   {
    "name": "CLOETENS Maya",
    "rank": 6,
    "angle": "tir_couteux",
-   "title": "Le tir décide",
-   "text": "Maya Cloetens termine 6e, à 37,7 s de Dorothea Wierer. Son temps de ski est au 38e, mais les fautes au tir, notamment une au tir debout, coûtent 60 secondes. Sans faute, elle aurait terminé 1re.",
+   "title": "Le tir coûte cher",
+   "text": "Maya Cloetens (BEL) termine 6e, à 37,7 s de Dorothea Wierer. Son temps de ski est au 38e du jour, et il n'y a pas de faute au tir, sauf une faute debout, ce qui coûte environ 60 secondes. Le tir, avec une moyenne de 4,6 fautes, pèse plus lourd que le ski, ce qui explique que le résultat aurait été meilleur sans les fautes.",
    "fallback": false
   },
   {
    "name": "BOTN Johan-Olav Smoerdal",
    "rank": 1,
    "angle": "equilibre",
-   "title": "Ski et tir en phase d'équilibre",
-   "text": "Johan-Olav Smoerdal Botn termine 1er avec une avance de 57,7 s. Son premier temps de ski est le plus rapide, ce qui contribue à son classement. Il n'a pas de faute au tir, avec un temps de passage au pas de tir à la 84e position, sans dépasser le seuil de performance attendu.",
+   "title": "Ski et tir au même niveau",
+   "text": "Johan-Olav Smørdal Botn termine 1er avec 57,7 s d'avance. Il réalise le 1er temps de ski et est classé 84e sur le pas de tir. Il termine sans faute au tir, avec une moyenne de 3,0 fautes sur le plateau, sans dépasser le pronostic, ce qui confirme que le résultat suit les deux composantes du ski et du tir.",
    "fallback": false
   }
  ],
  "issues": [
   {
-   "race_id": "BT2526SWRLCP01SWPU",
-   "ibu_id": "BTFRA20609200001",
+   "race_id": "BT2526SWRLCP01SMIN",
+   "ibu_id": "BTFRA12906200101",
    "attempt": 1,
    "issues": [
-    "chiffre dans le titre"
+    "consignes recopiées au lieu d'un texte"
    ]
   },
   {
-   "race_id": "BT2526SWRLCP01SWPU",
-   "ibu_id": "BTFRA20609200001",
+   "race_id": "BT2526SWRLCP01SMIN",
+   "ibu_id": "BTFRA12906200101",
    "attempt": 2,
    "issues": [
-    "chiffre dans le titre"
+    "consignes recopiées au lieu d'un texte"
+   ]
+  },
+  {
+   "race_id": "BT2526SWRLCP01SWSP",
+   "ibu_id": "BTPOL20203199901",
+   "attempt": 1,
+   "issues": [
+    "consignes recopiées au lieu d'un texte"
+   ]
+  },
+  {
+   "race_id": "BT2526SWRLCP01SMSP",
+   "ibu_id": "BTNOR11205199201",
+   "attempt": 1,
+   "issues": [
+    "consignes recopiées au lieu d'un texte"
    ]
   },
   {
@@ -75,10 +91,17 @@
    "ibu_id": "BTNZL12505200201",
    "attempt": 1,
    "issues": [
-    "athlète absent de la course : FILLON MAILLET",
+    "athlète absent de la course : FILLON MAILLET"
+   ]
+  },
+  {
+   "race_id": "BT2526SWRLCP03SWMS",
+   "ibu_id": "BTGER21103199401",
+   "attempt": 1,
+   "issues": [
     "lecture du coach recopiée mot pour mot au lieu d'être reformulée"
    ]
   }
  ],
- "generated_at": "2026-12-07T23:09:19+00:00"
+ "generated_at": "2026-12-08T09:36:05+00:00"
 }

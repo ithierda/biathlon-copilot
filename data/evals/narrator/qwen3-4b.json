@@ -9,68 +9,68 @@
  "invented_number": 0.0,
  "athlete_not_in_race": 0.0,
  "shape_issue": 0.0,
- "latency_ms_p50": 65802,
- "latency_ms_p95": 76790,
+ "latency_ms_p50": 66229,
+ "latency_ms_p95": 77279,
  "tokens_per_s": 4.9,
  "examples": [
   {
    "race": "Individuel 15 km femmes",
-   "summary": "Lou Jeanmonnot (FRA) est la favorite pour cette course individuelle 15 km, avec une forte probabilité de podium et une excellente forme récente, notamment en termes de performance au tir et de rapidité au pas de tir. Franziska Preuss (GER) est un autre favori, avec une solide performance au ski et une réussite au tir très élevée.",
+   "summary": "Lou Jeanmonnot (FRA) est la favorite pour cette course individuelle 15 km, avec une forte probabilité de podium et une excellente forme récente, notamment en ski et en tir.",
    "favourites": [
     {
      "ibu_id": "BTFRA22810199801",
-     "text": "Lou Jeanmonnot (FRA) peut gagner grâce à sa bonne forme récente, notamment avec trois podiums récents, une réussite au tir couché de 93 % et une rapidité au pas de tir de 37e du plateau."
+     "text": "Lou Jeanmonnot (FRA) peut gagner grâce à sa position de 4e du plateau en ski, une réussite au tir couché de 93 % et une forme récente remarquable avec trois podiums récents, notamment un 1er et un 2e."
     },
     {
      "ibu_id": "BTGER21103199401",
-     "text": "Franziska Preuss (GER) peut gagner grâce à sa position de 6e sur le plateau de ski, une rapidité au pas de tir de 9e du plateau et une réussite au tir couché de 94 %."
+     "text": "Franziska Preuss (GER) peut gagner grâce à sa 6e position du plateau en ski, une réussite au tir couché de 94 % et une forme récente solide avec deux victoires récentes."
     },
     {
      "ibu_id": "BTITA20402199501",
-     "text": "Lisa Vittozzi (ITA) peut gagner grâce à une réussite au tir couché de 90 % et au tir debout de 90 %, malgré une position moins favorable sur le plateau de ski."
+     "text": "Lisa Vittozzi (ITA) peut gagner grâce à une réussite au tir couché de 90 % et une réussite au tir debout de 90 %, malgré une position moins favorable en ski et en rapidité au pas de tir."
     }
    ],
    "fallback": false
   },
   {
    "race": "Individuel 15 km femmes",
-   "summary": "Lou Jeanmonnot (FRA) est la favorite pour cette course individuelle 15 km femmes, avec une forte probabilité de podium et une bonne performance en ski et en tir.",
+   "summary": "Lou Jeanmonnot est la favorite de cette course individuelle 15 km femmes, avec une forte probabilité de podium et une excellente forme récente, notamment en termes de performance au tir et de ski.",
    "favourites": [
     {
      "ibu_id": "BTFRA22810199801",
-     "text": "Lou Jeanmonnot (FRA) peut gagner grâce à sa bonne forme récente, notamment avec des résultats de 4e, 2e et 1er, une rapidité au pas de tir de 31e du plateau, et une réussite au tir couché de 94 %"
+     "text": "Lou Jeanmonnot peut gagner grâce à sa forte réussite au tir couché et debout, son excellent ski sur le plateau, et une forme récente remarquable avec des résultats de 4e, 2e et 1er."
     },
     {
      "ibu_id": "BTGER21103199401",
-     "text": "Franziska Preuss (GER) peut gagner grâce à une bonne rapidité au pas de tir de 11e du plateau, une réussite au tir couché de 93 %, et des résultats récents de 13e, 3e et 7e"
+     "text": "Franziska Preuss peut gagner grâce à sa bonne rapidité au pas de tir et à une performance solide sur le plateau de ski, bien que ses derniers résultats montrent une forme variable."
     },
     {
      "ibu_id": "BTITA20402199501",
-     "text": "Lisa Vittozzi (ITA) peut gagner grâce à une rapidité au pas de tir de 4e du plateau, une réussite au tir debout de 91 %, et des résultats récents de 3e, 9e et 15e"
+     "text": "Lisa Vittozzi peut gagner grâce à sa bonne rapidité au pas de tir et à une réussite au tir debout élevée, bien que son ski sur le plateau soit moins performant."
     }
    ],
    "fallback": false
   },
   {
    "race": "Individuel 15 km femmes",
-   "summary": "Lou Jeanmonnot (FRA) est la favorite de cette course individuelle 15 km femmes, avec une forte probabilité de podium et une bonne forme récente, notamment en ski et en tir.",
+   "summary": "Lou Jeanmonnot (FRA) est la favorite de cette course individuelle 15 km femmes, avec une forte probabilité de podium et une excellente performance au tir, notamment en position de départ et en rapidité au pas de tir.",
    "favourites": [
     {
      "ibu_id": "BTFRA22810199801",
-     "text": "Lou Jeanmonnot (FRA) peut gagner grâce à sa 3e position sur le plateau de ski, sa 33e rapidité au pas de tir, et une réussite au tir couché de 94 %, soutenue par des résultats récents de 16e, 4e et 3e."
+     "text": "Lou Jeanmonnot (FRA) peut gagner grâce à son excellent rendement au tir, avec 94 % de réussite au tir couché et 88 % au tir debout, ainsi qu'à son 3e classement au plateau de ski et à ses derniers résultats incluant une 3e place."
     },
     {
      "ibu_id": "BTITA20402199501",
-     "text": "Lisa Vittozzi (ITA) peut gagner grâce à sa 3e position de rapidité au pas de tir, une réussite au tir debout de 90 %, et un résultat récent de 1er, malgré une position de ski plus faible au plateau."
+     "text": "Lisa Vittozzi (ITA) peut gagner grâce à sa 3e place au pas de tir, une réussite au tir debout de 90 % et à son 1er résultat récent, malgré une moindre performance au ski."
     },
     {
      "ibu_id": "BTSWE22602199901",
-     "text": "Elvira Oeberg (SWE) peut gagner grâce à sa 4e position sur le plateau de ski, bien que sa rapidité au pas de tir soit en 23e, et avec une réussite au tir couché de 86 %, soutenue par un 6e résultat récent."
+     "text": "Elvira Öberg (SWE) peut gagner grâce à son 4e classement au plateau de ski et à une bonne stabilité au tir, avec 86 % de réussite au tir couché et 85 % au tir debout, bien que ses derniers résultats soient moins stables."
     }
    ],
    "fallback": false
   }
  ],
  "issues": [],
- "generated_at": "2026-12-07T22:59:01+00:00"
+ "generated_at": "2026-12-08T09:24:19+00:00"
 }

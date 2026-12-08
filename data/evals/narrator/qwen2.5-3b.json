@@ -5,67 +5,67 @@
  "calls": 30,
  "json_valid": 1.0,
  "verified_first_try": 0.75,
- "llm_text_published": 0.7917,
+ "llm_text_published": 0.8333,
  "invented_number": 0.0,
  "athlete_not_in_race": 0.0,
- "shape_issue": 0.3667,
- "latency_ms_p50": 26320,
- "latency_ms_p95": 31753,
- "tokens_per_s": 8.2,
+ "shape_issue": 0.3333,
+ "latency_ms_p50": 25877,
+ "latency_ms_p95": 33525,
+ "tokens_per_s": 8.0,
  "examples": [
   {
    "race": "Individuel 15 km femmes",
-   "summary": "Lou Jeanmonnot, avec son excellent tir et sa rapidité au pas de tir, est la favorite pour cette course. Franziska Preuss, avec sa précision au tir, reste une menace.",
+   "summary": "Lou Jeanmonnot, avec son excellent tir et son ski, est la favorite de cette course individuelle 15 km femmes.",
    "favourites": [
     {
      "ibu_id": "BTFRA22810199801",
-     "text": "Lou Jeanmonnot, avec sa rapidité au pas de tir et sa précision au tir couché, peut gagner avec ses résultats récents."
+     "text": "Lou Jeanmonnot, avec son ski 4e du plateau et ses 93 % de réussite au tir couché, peut gagner cette course."
     },
     {
      "ibu_id": "BTGER21103199401",
-     "text": "Franziska Preuss, avec son tir parfait et ses derniers résultats impressionnants, a une chance de gagner."
+     "text": "Franziska Preuss, avec son tir 94 % et son podium 30 %, a toutes les chances de se hisser sur le podium."
     },
     {
      "ibu_id": "BTITA20402199501",
-     "text": "Lisa Vittozzi, avec sa précision au tir et son excellent ski, peut également gagner."
+     "text": "Lisa Vittozzi, avec ses 90 % de réussite au tir debout, peut faire une surprise en gagnant cette course."
     }
    ],
    "fallback": false
   },
   {
    "race": "Individuel 15 km femmes",
-   "summary": "Lou Jeanmonnot devrait être la favorite de cette course, avec une performance remarquable en tir et une rapidité au pas de tir qui lui permettrait de se placer dans les premiers du plateau.",
+   "summary": "Lou Jeanmonnot reste favorite avec sa rapidité au pas de tir et sa précision au tir, tandis que Franziska Preuss a un potentiel de podium avec sa rapidité au tir.",
    "favourites": [
     {
      "ibu_id": "BTFRA22810199801",
-     "text": "Lou Jeanmonnot est la favorite avec une rapidité au pas de tir qui lui permet de se placer dans les premiers du plateau, ce qui pourrait lui permettre de gagner la course."
+     "text": "Lou Jeanmonnot, avec son ski rapide et sa précision au tir, a un potentiel de victoire et de podium."
     },
     {
      "ibu_id": "BTGER21103199401",
-     "text": "Franziska Preuss a une rapidité au pas de tir qui la positionne 8e du plateau, mais sa précision au tir pourrait lui permettre de gagner."
+     "text": "Franziska Preuss, avec sa rapidité au pas de tir, a un potentiel de podium et de top 10."
     },
     {
      "ibu_id": "BTITA20402199501",
-     "text": "Lisa Vittozzi a une rapidité au pas de tir qui la positionne 4e du plateau, mais sa précision au tir pourrait lui permettre de gagner."
+     "text": "Lisa Vittozzi, avec sa précision au tir, a un potentiel de top 10."
     }
    ],
    "fallback": false
   },
   {
    "race": "Individuel 15 km femmes",
-   "summary": "Lou Jeanmonnot, avec sa rapidité au pas de tir et sa précision au tir, est la favorite de cette course.",
+   "summary": "Lou Jeanmonnot est la favorite de cette course, avec une forte probabilité de podium et top 10, grâce à son ski rapide et à sa précision au tir.",
    "favourites": [
     {
      "ibu_id": "BTFRA22810199801",
-     "text": "Lou Jeanmonnot, avec sa rapidité au pas de tir et sa précision au tir, est la favorite de cette course."
+     "text": "Lou Jeanmonnot, avec son ski rapide et sa précision au tir, peut gagner cette course."
     },
     {
      "ibu_id": "BTITA20402199501",
-     "text": "Lisa Vittozzi, avec sa rapidité au pas de tir et sa précision au tir, est une athlète à suivre."
+     "text": "Lisa Vittozzi, avec ses bons résultats récents, peut également gagner cette course."
     },
     {
      "ibu_id": "BTSWE22602199901",
-     "text": "Elvira Oeberg, avec sa rapidité au pas de tir et sa précision au tir, est une athlète à surveiller."
+     "text": "Elvira Öberg, avec sa précision au tir, peut avoir une bonne performance."
     }
    ],
    "fallback": false
@@ -73,42 +73,49 @@
  ],
  "issues": [
   {
-   "race_id": "BT2526SWRLCP01SMIN",
+   "race_id": "BT2526SWRLCP07SMIN",
    "attempt": 1,
    "issues": [
     "favoris manquants ou dans le désordre"
    ]
   },
   {
-   "race_id": "BT2526SWRLCP01SMIN",
+   "race_id": "BT2526SWRLCP02SWSP",
+   "attempt": 1,
+   "issues": [
+    "favoris manquants ou dans le désordre"
+   ]
+  },
+  {
+   "race_id": "BT2526SWRLCP02SWSP",
    "attempt": 2,
    "issues": [
     "favoris manquants ou dans le désordre"
    ]
   },
   {
-   "race_id": "BT2526SWRLOG__SMIN",
+   "race_id": "BT2526SWRLCP03SWSP",
    "attempt": 1,
    "issues": [
     "favoris manquants ou dans le désordre"
    ]
   },
   {
-   "race_id": "BT2526SWRLOG__SMIN",
+   "race_id": "BT2526SWRLCP03SWSP",
    "attempt": 2,
    "issues": [
     "favoris manquants ou dans le désordre"
    ]
   },
   {
-   "race_id": "BT2627SWRLCP01SMIN",
+   "race_id": "BT2526SWRLCP02SMSP",
    "attempt": 1,
    "issues": [
     "favoris manquants ou dans le désordre"
    ]
   },
   {
-   "race_id": "BT2627SWRLCP01SMIN",
+   "race_id": "BT2526SWRLCP02SMSP",
    "attempt": 2,
    "issues": [
     "favoris manquants ou dans le désordre"
@@ -129,26 +136,12 @@
    ]
   },
   {
-   "race_id": "BT2526SWRLCP02SWPU",
+   "race_id": "BT2526SWRLCP03SWPU",
    "attempt": 1,
-   "issues": [
-    "favoris manquants ou dans le désordre"
-   ]
-  },
-  {
-   "race_id": "BT2526SWRLCP01SMPU",
-   "attempt": 1,
-   "issues": [
-    "favoris manquants ou dans le désordre"
-   ]
-  },
-  {
-   "race_id": "BT2526SWRLCP01SMPU",
-   "attempt": 2,
    "issues": [
     "favoris manquants ou dans le désordre"
    ]
   }
  ],
- "generated_at": "2026-12-07T22:42:56+00:00"
+ "generated_at": "2026-12-08T09:09:15+00:00"
 }

@@ -2,72 +2,65 @@
  "engine": "qwen2.5-3b",
  "model": "Qwen2.5-3B-Instruct-GGUF/qwen2.5-3b-instruct-q4_k_m.gguf",
  "cases": 24,
- "calls": 32,
+ "calls": 34,
  "json_valid": 1.0,
- "verified_first_try": 0.6667,
- "llm_text_published": 0.75,
- "invented_number": 0.0625,
- "athlete_not_in_race": 0.0938,
- "latency_ms_p50": 11315,
- "latency_ms_p95": 13776,
+ "verified_first_try": 0.5833,
+ "llm_text_published": 0.7917,
+ "invented_number": 0.0,
+ "athlete_not_in_race": 0.1176,
+ "latency_ms_p50": 11241,
+ "latency_ms_p95": 14711,
  "tokens_per_s": 7.9,
  "examples": [
   {
    "name": "WIERER Dorothea",
    "rank": 1,
    "angle": "tir_gagnant",
-   "title": "Course construite au tir",
-   "text": "Dorothea Wierer a remporté la course avec 0,3 seconde d'avance. Elle a fait 13e temps de ski et 1er temps de tir. Sa moyenne de fautes sur le tir était de 4,6, bien moins que le plateau. Sa performance au tir a permis un classement final meilleur que son rang à ski.",
+   "title": "La précision d'abord",
+   "text": "Dorothea Wierer a remporté la course avec 0,3 seconde d'avance. Elle a bien géré le tir avec 1 faute en couché et 1 en debout, bien en dessous du coût des fautes du plateau. Sa course au ski a été 13e, nettement moins performante que son classement final.",
    "fallback": false
   },
   {
    "name": "JEANMONNOT Lou",
    "rank": 4,
    "angle": "tir_couteux",
-   "title": "Tir et Ski en Individuel",
-   "text": "Lou Jeanmonnot a terminé 4e, à 31,3 s de la 1re. Son ski a été 6e, mais son tir a été 82e, avec 2 fautes. Sans fautes, il aurait été 1re. Le tir pèse plus lourd que le ski, qui aurait été meilleur sans les fautes.",
+   "title": "Des fautes qui pèsent",
+   "text": "Lou Jeanmonnot termine 4e, à 31,3 secondes de Dorothea Wierer. Son ski est 6e, mais son tir, avec 2 fautes, coûte cher, ajoutant environ 120 secondes au coût des fautes. Sans fautes, il aurait gagné la course.",
    "fallback": false
   },
   {
    "name": "CLOETENS Maya",
    "rank": 6,
    "angle": "tir_couteux",
-   "title": "Tir et Ski",
-   "text": "Maya Cloetens termine 6e, à 37,7 s de Dorothea Wierer. Elle a effectué le ski 38e et le tir 44e. Sa moyenne du plateau est de 4,6 fautes, coûteuse au final. Sans fautes, elle aurait gagné.",
+   "title": "Le tir coûte cher",
+   "text": "Maya Cloetens a remporté la 6e place, à 37,7 s de Dorothea Wierer. Le tir a pesé lourd, avec 1 faute totale, réduisant son temps de ski de 60 s. Sans fautes, son classement aurait été 1re.",
    "fallback": false
   },
   {
    "name": "BOTN Johan-Olav Smoerdal",
    "rank": 1,
    "angle": "equilibre",
-   "title": "Une course équilibrée",
-   "text": "Johan-Olav Smoerdal Botn gagne avec 57,7 s d'avance. Au programme : 1er temps de ski et un sans-faute, pour une moyenne du plateau de 3,0 fautes.",
-   "fallback": true
+   "title": "Ski et tir au même niveau",
+   "text": "Johan-Olav Smørdal Botn a remporté la course avec 57,7 secondes d'avance. Son ski a été impeccable, il a été le premier temps de ski. Le tir a été sans faute, il a été le 84e temps passé sur le pas de tir. Sa course équilibrée a permis de gagner malgré une moyenne du plateau de 3,0 fautes.",
+   "fallback": false
   }
  ],
  "issues": [
   {
-   "race_id": "BT2526SWRLCP01SMIN",
-   "ibu_id": "BTNOR11806199901",
-   "attempt": 1,
-   "issues": [
-    "information absente des faits : « n'a pas tiré »"
-   ]
-  },
-  {
-   "race_id": "BT2526SWRLCP01SMIN",
-   "ibu_id": "BTNOR11806199901",
-   "attempt": 2,
-   "issues": [
-    "lecture du coach recopiée mot pour mot au lieu d'être reformulée"
-   ]
-  },
-  {
-   "race_id": "BT2526SWRLCP01SMIN",
-   "ibu_id": "BTNOR11807199801",
+   "race_id": "BT2526SWRLCP01SWIN",
+   "ibu_id": "BTFRA20801200201",
    "attempt": 1,
    "issues": [
     "texte trop long : trois phrases au plus"
+   ]
+  },
+  {
+   "race_id": "BT2526SWRLCP01SMIN",
+   "ibu_id": "BTNOR11806199901",
+   "attempt": 1,
+   "issues": [
+    "consignes recopiées au lieu d'un texte",
+    "lecture du coach recopiée mot pour mot au lieu d'être reformulée"
    ]
   },
   {
@@ -75,56 +68,41 @@
    "ibu_id": "BTAUT21612199301",
    "attempt": 1,
    "issues": [
-    "nombre absent des faits : 20"
+    "lecture du coach recopiée mot pour mot au lieu d'être reformulée"
    ]
   },
   {
    "race_id": "BT2526SWRLCP01SWSP",
-   "ibu_id": "BTAUT21612199301",
-   "attempt": 2,
-   "issues": [
-    "texte trop long : trois phrases au plus"
-   ]
-  },
-  {
-   "race_id": "BT2526SWRLCP01SMSP",
-   "ibu_id": "BTNOR12002199701",
-   "attempt": 1,
-   "issues": [
-    "chiffre dans le titre",
-    "texte trop long : trois phrases au plus"
-   ]
-  },
-  {
-   "race_id": "BT2526SWRLCP01SMSP",
-   "ibu_id": "BTNOR12002199701",
-   "attempt": 2,
-   "issues": [
-    "texte trop long : trois phrases au plus"
-   ]
-  },
-  {
-   "race_id": "BT2526SWRLCP01SWPU",
-   "ibu_id": "BTAUT21612199301",
+   "ibu_id": "BTPOL20203199901",
    "attempt": 1,
    "issues": [
     "information absente des faits : « n'a pas tiré »"
    ]
   },
   {
-   "race_id": "BT2526SWRLCP01SWPU",
-   "ibu_id": "BTCZE20102199301",
-   "attempt": 1,
+   "race_id": "BT2526SWRLCP01SWSP",
+   "ibu_id": "BTPOL20203199901",
+   "attempt": 2,
    "issues": [
-    "chiffre dans le titre"
+    "lecture du coach recopiée mot pour mot au lieu d'être reformulée",
+    "information absente des faits : « n'a pas tiré »"
    ]
   },
   {
-   "race_id": "BT2526SWRLCP01SWPU",
-   "ibu_id": "BTCZE20102199301",
-   "attempt": 2,
+   "race_id": "BT2526SWRLCP01SMSP",
+   "ibu_id": "BTNOR11806199901",
+   "attempt": 1,
    "issues": [
     "lecture du coach recopiée mot pour mot au lieu d'être reformulée"
+   ]
+  },
+  {
+   "race_id": "BT2526SWRLCP01SMSP",
+   "ibu_id": "BTNOR11806199901",
+   "attempt": 2,
+   "issues": [
+    "lecture du coach recopiée mot pour mot au lieu d'être reformulée",
+    "texte trop long : trois phrases au plus"
    ]
   },
   {
@@ -148,7 +126,7 @@
    "ibu_id": "BTNZL12505200201",
    "attempt": 1,
    "issues": [
-    "nombre absent des faits : 10"
+    "athlète absent de la course : FILLON MAILLET"
    ]
   },
   {
@@ -157,10 +135,42 @@
    "attempt": 2,
    "issues": [
     "athlète absent de la course : FILLON MAILLET",
-    "chiffre dans le titre",
+    "lecture du coach recopiée mot pour mot au lieu d'être reformulée",
     "texte trop long : trois phrases au plus"
+   ]
+  },
+  {
+   "race_id": "BT2526SWRLCP03SWMS",
+   "ibu_id": "BTNOR20103200301",
+   "attempt": 1,
+   "issues": [
+    "lecture du coach recopiée mot pour mot au lieu d'être reformulée"
+   ]
+  },
+  {
+   "race_id": "BT2526SWRLCP03SWMS",
+   "ibu_id": "BTNOR20103200301",
+   "attempt": 2,
+   "issues": [
+    "lecture du coach recopiée mot pour mot au lieu d'être reformulée"
+   ]
+  },
+  {
+   "race_id": "BT2526SWRLCP03SWMS",
+   "ibu_id": "BTFRA20609200001",
+   "attempt": 1,
+   "issues": [
+    "texte trop long : trois phrases au plus"
+   ]
+  },
+  {
+   "race_id": "BT2526SWRLCP03SMMS",
+   "ibu_id": "BTITA10504200001",
+   "attempt": 1,
+   "issues": [
+    "lecture du coach recopiée mot pour mot au lieu d'être reformulée"
    ]
   }
  ],
- "generated_at": "2026-12-07T22:48:56+00:00"
+ "generated_at": "2026-12-08T09:15:37+00:00"
 }

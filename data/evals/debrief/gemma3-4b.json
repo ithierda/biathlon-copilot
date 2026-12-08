@@ -6,42 +6,42 @@
  "json_valid": 1.0,
  "verified_first_try": 0.7083,
  "llm_text_published": 0.7917,
- "invented_number": 0.2581,
- "athlete_not_in_race": 0.0968,
- "latency_ms_p50": 21691,
- "latency_ms_p95": 28451,
- "tokens_per_s": 4.3,
+ "invented_number": 0.3871,
+ "athlete_not_in_race": 0.0,
+ "latency_ms_p50": 20462,
+ "latency_ms_p95": 27010,
+ "tokens_per_s": 3.7,
  "examples": [
   {
    "name": "WIERER Dorothea",
    "rank": 1,
    "angle": "tir_gagnant",
-   "title": "Dorothea Wierer remporte la course",
-   "text": "Dorothea Wierer a remporté la course en étant la première avec un temps de 0,3 secondes d'avance. Son temps de ski était de 13e place, et elle a commis deux fautes au tir, ce qui lui a coûté environ 120 secondes. Cette stratégie de course axée sur le tir lui a permis de remporter la victoire malgré son 13e temps de ski.",
+   "title": "La précision d'abord",
+   "text": "Dorothea Wierer a remporté la première place de la course en individuel 15 km. Elle a réalisé un temps de ski de 13e position. Ses deux fautes au tir lui ont coûté environ 120 secondes, ce qui a permis de construire une victoire finale de 0,3 secondes.",
    "fallback": false
   },
   {
    "name": "JEANMONNOT Lou",
    "rank": 4,
    "angle": "tir_couteux",
-   "title": "Lou Jeanmonnot : un tir décevant",
-   "text": "Lou Jeanmonnot s'est classée quatrième de la course. Son temps de ski, sixième, a été compensé par deux fautes au tir, lui faisant coûter environ 120 secondes. Sans ces erreurs, elle aurait pu terminer première.",
+   "title": "Des fautes qui pèsent",
+   "text": "Lou Jeanmonnot s'est classée quatrième de la course en individuel 15 km femmes. Son temps de ski était le sixième du jour, mais les deux fautes au tir ont eu un impact significatif sur son résultat, entraînant un coût de 120 secondes et une possible première place sans ces erreurs.",
    "fallback": false
   },
   {
    "name": "CLOETENS Maya",
    "rank": 6,
    "angle": "tir_couteux",
-   "title": "Maya Cloetens, une faute coûteuse",
-   "text": "Maya Cloetens s'est classée sixième de la course en individuel 15 km. Son temps de ski, 38e, a été influencé par un total de 1 faute au tir, ce qui a entraîné un coût de 60 secondes et un classement final inférieur à ce qui aurait été possible sans ces erreurs.",
+   "title": "Le tir coûte cher",
+   "text": "Maya Cloetens s'est classée sixième de la course. Son temps de ski était de 38e place, et elle a commis une faute au tir, ce qui lui a coûté environ 60 secondes. Sans cette faute, son temps au total aurait été nettement plus rapide, et elle aurait pu terminer en tête.",
    "fallback": false
   },
   {
    "name": "BOTN Johan-Olav Smoerdal",
    "rank": 1,
    "angle": "equilibre",
-   "title": "Une course équilibrée",
-   "text": "Johan-Olav Smoerdal Botn gagne avec 57,7 s d'avance. Au programme : 1er temps de ski et un sans-faute, pour une moyenne du plateau de 3,0 fautes.",
+   "title": "Ski et tir au même niveau",
+   "text": "Johan-Olav Smørdal Botn gagne avec 57,7 s d'avance. Au programme : 1er temps de ski et un sans-faute, pour une moyenne du plateau de 3,0 fautes.",
    "fallback": true
   }
  ],
@@ -51,8 +51,9 @@
    "ibu_id": "BTNOR11806199901",
    "attempt": 1,
    "issues": [
+    "nombre absent des faits : 13",
     "nombre absent des faits : 57",
-    "nombre absent des faits : 7"
+    "nombre absent des faits : 78"
    ]
   },
   {
@@ -60,7 +61,8 @@
    "ibu_id": "BTNOR11806199901",
    "attempt": 2,
    "issues": [
-    "nombre absent des faits : 57"
+    "nombre absent des faits : 57",
+    "nombre absent des faits : 70"
    ]
   },
   {
@@ -68,10 +70,8 @@
    "ibu_id": "BTFIN20812199401",
    "attempt": 1,
    "issues": [
-    "nombre absent des faits : 13",
-    "nombre absent des faits : 23",
-    "nombre absent des faits : 38",
-    "nombre absent des faits : 40"
+    "nombre absent des faits : 19",
+    "nombre absent des faits : 47.53"
    ]
   },
   {
@@ -79,17 +79,49 @@
    "ibu_id": "BTFIN20812199401",
    "attempt": 2,
    "issues": [
-    "nombre absent des faits : 12",
+    "nombre absent des faits : 18",
+    "nombre absent des faits : 53",
+    "nombre absent des faits : 760"
+   ]
+  },
+  {
+   "race_id": "BT2526SWRLCP01SMSP",
+   "ibu_id": "BTNOR11806199901",
+   "attempt": 1,
+   "issues": [
+    "nombre absent des faits : 21",
+    "nombre absent des faits : 32",
+    "nombre absent des faits : 83"
+   ]
+  },
+  {
+   "race_id": "BT2526SWRLCP01SMSP",
+   "ibu_id": "BTNOR11806199901",
+   "attempt": 2,
+   "issues": [
     "nombre absent des faits : 23",
-    "nombre absent des faits : 68"
+    "nombre absent des faits : 47",
+    "nombre absent des faits : 88"
    ]
   },
   {
    "race_id": "BT2526SWRLCP01SWPU",
-   "ibu_id": "BTFRA20609200001",
+   "ibu_id": "BTAUT21612199301",
    "attempt": 1,
    "issues": [
-    "chiffre dans le titre"
+    "nombre absent des faits : 17",
+    "nombre absent des faits : 2",
+    "nombre absent des faits : 25",
+    "nombre absent des faits : 50"
+   ]
+  },
+  {
+   "race_id": "BT2526SWRLCP01SWPU",
+   "ibu_id": "BTAUT21612199301",
+   "attempt": 2,
+   "issues": [
+    "nombre absent des faits : 2",
+    "nombre absent des faits : 50"
    ]
   },
   {
@@ -98,8 +130,7 @@
    "attempt": 1,
    "issues": [
     "nombre absent des faits : 34",
-    "nombre absent des faits : 36",
-    "nombre absent des faits : 7"
+    "nombre absent des faits : 53"
    ]
   },
   {
@@ -107,17 +138,7 @@
    "ibu_id": "BTFRA11608199201",
    "attempt": 2,
    "issues": [
-    "nombre absent des faits : 12",
-    "nombre absent des faits : 28",
-    "nombre absent des faits : 7"
-   ]
-  },
-  {
-   "race_id": "BT2526SWRLCP01SMPU",
-   "ibu_id": "BTITA10504200001",
-   "attempt": 1,
-   "issues": [
-    "athlète absent de la course : FILLON MAILLET"
+    "nombre absent des faits : 6"
    ]
   },
   {
@@ -125,35 +146,21 @@
    "ibu_id": "BTNZL12505200201",
    "attempt": 1,
    "issues": [
-    "athlète absent de la course : FILLON MAILLET"
+    "nombre absent des faits : 33",
+    "nombre absent des faits : 43"
    ]
   },
   {
-   "race_id": "BT2526SWRLCP01SMPU",
-   "ibu_id": "BTNZL12505200201",
-   "attempt": 2,
-   "issues": [
-    "athlète absent de la course : FILLON MAILLET"
-   ]
-  },
-  {
-   "race_id": "BT2526SWRLCP03SMMS",
-   "ibu_id": "BTITA10504200001",
+   "race_id": "BT2526SWRLCP03SWMS",
+   "ibu_id": "BTNOR20103200301",
    "attempt": 1,
    "issues": [
-    "nombre absent des faits : 10",
-    "nombre absent des faits : 18"
-   ]
-  },
-  {
-   "race_id": "BT2526SWRLCP03SMMS",
-   "ibu_id": "BTITA10504200001",
-   "attempt": 2,
-   "issues": [
-    "nombre absent des faits : 10",
-    "nombre absent des faits : 18"
+    "nombre absent des faits : 13",
+    "nombre absent des faits : 33",
+    "nombre absent des faits : 46",
+    "nombre absent des faits : 6"
    ]
   }
  ],
- "generated_at": "2026-12-07T23:10:22+00:00"
+ "generated_at": "2026-12-08T09:38:25+00:00"
 }

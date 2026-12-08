@@ -2,70 +2,70 @@
  "engine": "gemma3-4b",
  "model": "gemma-3-4b-it-GGUF/gemma-3-4b-it-Q4_K_M.gguf",
  "cases": 24,
- "calls": 26,
+ "calls": 25,
  "json_valid": 1.0,
- "verified_first_try": 0.9167,
+ "verified_first_try": 0.9583,
  "llm_text_published": 1.0,
- "invented_number": 0.0385,
+ "invented_number": 0.0,
  "athlete_not_in_race": 0.0,
- "shape_issue": 0.0385,
- "latency_ms_p50": 60884,
- "latency_ms_p95": 70921,
- "tokens_per_s": 4.5,
+ "shape_issue": 0.04,
+ "latency_ms_p50": 70120,
+ "latency_ms_p95": 88046,
+ "tokens_per_s": 3.9,
  "examples": [
   {
    "race": "Individuel 15 km femmes",
-   "summary": "Lou Jeanmonnot est la favorite de cette course en individuel 15 km. Elle devra faire attention à Franziska Preuss, qui affiche des performances solides sur le plan du ski et du tir.",
+   "summary": "Lou Jeanmonnot est la favorite de cette course en individuel 15 km. Franziska Preuss présente également de solides chances de podium.",
    "favourites": [
     {
      "ibu_id": "BTFRA22810199801",
-     "text": "Lou Jeanmonnot est la favorite grâce à sa bonne forme récente, notamment avec des places d'honneur, et à sa capacité à combiner un ski correct avec une réussite au tir, notamment au tir couché."
+     "text": "Lou Jeanmonnot est la favorite grâce à sa quatrième position au ski sur le plateau, une rapidité au pas de tir à la 37e place et une excellente réussite au tir couché (93 %) et debout (88 %). Ses derniers résultats sont prometteurs, avec des places troisième, première et deuxième."
     },
     {
      "ibu_id": "BTGER21103199401",
-     "text": "Franziska Preuss est un sérieux concurrent, grâce à son ski de bon niveau, qui la place au 6e rang du plateau, et à sa précision au tir, avec une réussite de 94 % au tir couché."
+     "text": "Franziska Preuss est un sérieux concurrent, avec une sixième position au ski sur le plateau, une neuvième place à la rapidité au pas de tir et une réussite au tir couché de 94 % et debout de 87 %. Ses derniers résultats incluent une première et une cinquième place, ainsi qu'une première."
     },
     {
      "ibu_id": "BTITA20402199501",
-     "text": "Lisa Vittozzi a montré des signes de forme dans ses dernières courses, et son ski, bien que placé à la 13e position, pourrait lui permettre de rester dans les positions de tête, tout comme sa réussite au tir, avec une performance de 90 % au tir debout."
+     "text": "Lisa Vittozzi est dans le top, avec une treizième position au ski sur le plateau, une 16e place à la rapidité au pas de tir et une réussite au tir couché de 90 % et debout de 90 %. Ses derniers résultats sont marqués par des places 21e, première et première."
     }
    ],
    "fallback": false
   },
   {
    "race": "Individuel 15 km femmes",
-   "summary": "Lou Jeanmonnot est la favorite de cette course en individuel 15 km. Elle affiche des performances solides tant au ski qu'au tir, ce qui pourrait lui permettre de décrocher la victoire.",
+   "summary": "Lou Jeanmonnot est la favorite de cette course en individuel 15 km. Elle affiche des résultats prometteurs, notamment une réussite au tir couché très solide.",
    "favourites": [
     {
      "ibu_id": "BTFRA22810199801",
-     "text": "Lou Jeanmonnot est la favorite de cette course grâce à sa bonne forme récente, notamment ses victoires récentes, et à sa capacité à combiner un ski rapide avec une réussite au tir, avec des pourcentages de réussite au tir couché de 94% et debout de 88%."
+     "text": "Lou Jeanmonnot est la favorite de cette course, grâce à sa forme récente, marquée par des résultats comme la 4e place, la 2e place et la 1re place. Son ski est solide, 4e du plateau, et elle possède une excellente réussite au tir couché (94%)."
     },
     {
      "ibu_id": "BTGER21103199401",
-     "text": "Franziska Preuss est également une candidate à la victoire, avec un ski correct, classé 8e sur le plateau, et une réussite au tir couché de 93% et debout de 87%."
+     "text": "Franziska Preuss est un sérieux concurrent, avec un podium potentiel de 25 %. Son ski est 8e du plateau, et sa réussite au tir couché est de 93 %."
     },
     {
      "ibu_id": "BTITA20402199501",
-     "text": "Lisa Vittozzi pourrait surprendre, grâce à sa rapidité au pas de tir, classée 4e sur le plateau, et une bonne réussite au tir debout avec 91%."
+     "text": "Lisa Vittozzi est également dans les favorits, avec un podium potentiel de 24 %. Elle est rapide au pas de tir, 4e du plateau, et sa réussite au tir debout est de 91 %."
     }
    ],
    "fallback": false
   },
   {
    "race": "Individuel 15 km femmes",
-   "summary": "Lou Jeanmonnot est la favorite de cette course en individuel 15 km. Lisa Vittozzi pourrait bien lui poser des difficultés.",
+   "summary": "Lou Jeanmonnot est la favorite de cette course en individuel 15 km. Lisa Vittozzi pourrait lui surprendre.",
    "favourites": [
     {
      "ibu_id": "BTFRA22810199801",
-     "text": "Lou Jeanmonnot est la favorite, grâce à sa troisième place au ski du plateau et à sa rapidité au pas de tir, 33e du plateau. Ses chiffres de réussite au tir couché (94 %) et debout (88 %) sont également très encourageants."
+     "text": "Lou Jeanmonnot est la favorite grâce à sa troisième place sur le ski et à sa bonne réussite au tir, notamment au tir couché. Sa rapidité au pas de tir est un atout important."
     },
     {
      "ibu_id": "BTITA20402199501",
-     "text": "Lisa Vittozzi pourrait surprendre, elle est 15e au ski du plateau et 3e au pas de tir. Sa réussite au tir couché (89 %) et debout (90 %) sont à surveiller de près."
+     "text": "Lisa Vittozzi est un favori en raison de sa troisième place sur le ski et de sa bonne rapidité au pas de tir, ce qui pourrait lui donner un avantage significatif."
     },
     {
      "ibu_id": "BTSWE22602199901",
-     "text": "Elvira Oeberg est quatrième au ski du plateau et 23e au pas de tir. Ses chiffres de réussite au tir couché (86 %) et debout (85 %) sont à analyser."
+     "text": "Elvira Öberg est un concurrent sérieux grâce à sa quatrième place sur le ski et une réussite au tir debout relativement élevée."
     }
    ],
    "fallback": false
@@ -73,22 +73,13 @@
  ],
  "issues": [
   {
-   "race_id": "BT2526SWRLOG__SMIN",
-   "attempt": 1,
-   "issues": [
-    "nombre absent des faits : 40"
-   ]
-  },
-  {
-   "race_id": "BT2526SWRLCP01SWSP",
+   "race_id": "BT2627SWRLCP01SMIN",
    "attempt": 1,
    "issues": [
     "favoris manquants ou dans le désordre",
-    "le texte de JEANMONNOT ne le ou la nomme pas",
-    "le texte de OEBERG ne le ou la nomme pas",
-    "le texte de BRAISAZ-BOUCHET ne le ou la nomme pas"
+    "le texte de LAEGREID ne le ou la nomme pas"
    ]
   }
  ],
- "generated_at": "2026-12-07T22:58:52+00:00"
+ "generated_at": "2026-12-08T09:27:23+00:00"
 }
