@@ -2,30 +2,30 @@
  "engine": "qwen3-4b",
  "model": "Qwen3-4B-Instruct-2507-GGUF/Qwen3-4B-Instruct-2507-Q4_K_M.gguf",
  "cases": 24,
- "calls": 30,
- "json_valid": 1.0,
- "verified_first_try": 0.75,
- "llm_text_published": 0.9583,
+ "calls": 35,
+ "json_valid": 0.9714,
+ "verified_first_try": 0.5417,
+ "llm_text_published": 0.9167,
  "invented_number": 0.0,
- "athlete_not_in_race": 0.0667,
- "latency_ms_p50": 23487,
- "latency_ms_p95": 28455,
- "tokens_per_s": 4.6,
+ "athlete_not_in_race": 0.0588,
+ "latency_ms_p50": 20809,
+ "latency_ms_p95": 25729,
+ "tokens_per_s": 5.2,
  "examples": [
   {
    "name": "WIERER Dorothea",
    "rank": 1,
    "angle": "tir_gagnant",
    "title": "La précision d'abord",
-   "text": "Dorothea Wierer (ITA) a remporté la course avec une avance de 0,3 seconde. Son temps de ski a été classé 13e, mais son résultat final est meilleur que ce classement en raison d'un nombre réduit de fautes au tir. Elle a commis deux fautes au total (1 en position couchée, 1 en position debout), ce qui a coûté environ 120 secondes, mais son tir a été nettement plus précis que la moyenne du plateau de 4,6 fautes.",
-   "fallback": false
+   "text": "Dorothea Wierer gagne avec 0,3 s d'avance. Au programme : 13e temps de ski et 2 fautes au tir, pour une moyenne du plateau de 4,6 fautes.",
+   "fallback": true
   },
   {
    "name": "JEANMONNOT Lou",
    "rank": 4,
    "angle": "tir_couteux",
    "title": "Des fautes qui pèsent",
-   "text": "Lou Jeanmonnot termine 4e, à 31,3 s de Dorothea Wierer. Son temps de ski est au 6e rang, mais le tir, avec 2 fautes, coûte environ 120 s, ce qui pèse sur son classement. Sans faute, elle aurait terminé 1re, ce qui montre que le tir a un impact plus important que le ski sur le résultat du jour.",
+   "text": "Lou Jeanmonnot termine 4e, à 31,3 s de Dorothea Wierer. Son temps de ski est classé 6e, et il a passé le 82e temps sur le pas de tir. Il commet 2 fautes au total (1 au tir couché, 1 au tir debout), ce qui coûte environ 120 secondes ; sans ces fautes, il aurait terminé 1re.",
    "fallback": false
   },
   {
@@ -33,7 +33,7 @@
    "rank": 6,
    "angle": "tir_couteux",
    "title": "Le tir coûte cher",
-   "text": "Maya Cloetens (BEL) termine 6e, à 37,7 s de Dorothea Wierer. Son temps de ski est au 38e du jour, et il n'y a pas de faute au tir, sauf une faute debout, ce qui coûte environ 60 secondes. Le tir, avec une moyenne de 4,6 fautes, pèse plus lourd que le ski, ce qui explique que le résultat aurait été meilleur sans les fautes.",
+   "text": "Maya Cloetens (BEL) termine 6e, à 37,7 s de Dorothea Wierer. Son temps de ski est celui du 38e classé, et il n'y a pas de faute au tir, sauf une faute debout, ce qui coûte environ 60 s. Le tir, avec une moyenne de 4,6 fautes, pèse sur le résultat, et sans faute, elle aurait terminé 1re.",
    "fallback": false
   },
   {
@@ -41,23 +41,49 @@
    "rank": 1,
    "angle": "equilibre",
    "title": "Ski et tir au même niveau",
-   "text": "Johan-Olav Smørdal Botn termine 1er avec 57,7 s d'avance. Il réalise le 1er temps de ski et est classé 84e sur le pas de tir. Il termine sans faute au tir, avec une moyenne de 3,0 fautes sur le plateau, sans dépasser le pronostic, ce qui confirme que le résultat suit les deux composantes du ski et du tir.",
+   "text": "Johan-Olav Smørdal Botn termine 1er avec 57,7 s d'avance. Il réalise le 1er temps de ski et passe le pas de tir à la 84e position. Il termine sans faute au tir, avec une moyenne de 3,0 fautes sur le plateau, sans écarts par rapport au pronostic. Le résultat suit les deux composantes : ski et tir, sans une seule dominante.",
    "fallback": false
   }
  ],
  "issues": [
   {
-   "race_id": "BT2526SWRLCP01SMIN",
-   "ibu_id": "BTFRA12906200101",
+   "race_id": "BT2526SWRLCP01SWIN",
+   "ibu_id": "BTITA20304199001",
+   "attempt": 1,
+   "issues": [
+    "json: 1 validation error for DebriefText\ntext\n  String should have at most 480 characters [type=string_too_long, input_value=\"Dorothea Wierer (ITA) a ...eur à son rang de ski.\", input_type=str]\n    For furt"
+   ]
+  },
+  {
+   "race_id": "BT2526SWRLCP01SWIN",
+   "ibu_id": "BTITA20304199001",
+   "attempt": 2,
+   "issues": [
+    "consignes recopiées au lieu d'un texte",
+    "lecture du coach recopiée mot pour mot au lieu d'être reformulée",
+    "texte trop long : trois phrases au plus"
+   ]
+  },
+  {
+   "race_id": "BT2526SWRLCP01SWIN",
+   "ibu_id": "BTFRA22810199801",
+   "attempt": 1,
+   "issues": [
+    "lecture du coach recopiée mot pour mot au lieu d'être reformulée"
+   ]
+  },
+  {
+   "race_id": "BT2526SWRLCP01SWIN",
+   "ibu_id": "BTFRA20801200201",
    "attempt": 1,
    "issues": [
     "consignes recopiées au lieu d'un texte"
    ]
   },
   {
-   "race_id": "BT2526SWRLCP01SMIN",
-   "ibu_id": "BTFRA12906200101",
-   "attempt": 2,
+   "race_id": "BT2526SWRLCP01SWSP",
+   "ibu_id": "BTFIN20812199401",
+   "attempt": 1,
    "issues": [
     "consignes recopiées au lieu d'un texte"
    ]
@@ -72,10 +98,35 @@
   },
   {
    "race_id": "BT2526SWRLCP01SMSP",
-   "ibu_id": "BTNOR11205199201",
+   "ibu_id": "BTNOR11806199901",
+   "attempt": 1,
+   "issues": [
+    "lecture du coach recopiée mot pour mot au lieu d'être reformulée"
+   ]
+  },
+  {
+   "race_id": "BT2526SWRLCP01SWPU",
+   "ibu_id": "BTFRA20609200001",
+   "attempt": 1,
+   "issues": [
+    "consignes recopiées au lieu d'un texte",
+    "lecture du coach recopiée mot pour mot au lieu d'être reformulée"
+   ]
+  },
+  {
+   "race_id": "BT2526SWRLCP01SMPU",
+   "ibu_id": "BTFRA11608199201",
    "attempt": 1,
    "issues": [
     "consignes recopiées au lieu d'un texte"
+   ]
+  },
+  {
+   "race_id": "BT2526SWRLCP01SMPU",
+   "ibu_id": "BTFRA11608199201",
+   "attempt": 2,
+   "issues": [
+    "lecture du coach recopiée mot pour mot au lieu d'être reformulée"
    ]
   },
   {
@@ -95,13 +146,13 @@
    ]
   },
   {
-   "race_id": "BT2526SWRLCP03SWMS",
-   "ibu_id": "BTGER21103199401",
+   "race_id": "BT2526SWRLCP03SMMS",
+   "ibu_id": "BTITA10504200001",
    "attempt": 1,
    "issues": [
-    "lecture du coach recopiée mot pour mot au lieu d'être reformulée"
+    "consignes recopiées au lieu d'un texte"
    ]
   }
  ],
- "generated_at": "2026-12-08T09:36:05+00:00"
+ "generated_at": "2026-12-08T15:42:01+00:00"
 }

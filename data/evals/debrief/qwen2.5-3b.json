@@ -8,9 +8,9 @@
  "llm_text_published": 0.7917,
  "invented_number": 0.0,
  "athlete_not_in_race": 0.1176,
- "latency_ms_p50": 11241,
- "latency_ms_p95": 14711,
- "tokens_per_s": 7.9,
+ "latency_ms_p50": 18987,
+ "latency_ms_p95": 25881,
+ "tokens_per_s": 4.7,
  "examples": [
   {
    "name": "WIERER Dorothea",
@@ -172,5 +172,5 @@
    ]
   }
  ],
- "generated_at": "2026-12-08T09:15:37+00:00"
+ "generated_at": "2026-12-08T15:37:47+00:00"
 }
