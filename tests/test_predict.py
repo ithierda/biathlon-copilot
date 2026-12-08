@@ -2,7 +2,7 @@ import json
 
 import numpy as np
 
-from copilot.predict.backtest import _scores
+from copilot.predict.backtest import Row, _scores, report
 from copilot.predict.model import AthleteRating, Params, Ratings
 from copilot.predict.run import _write_if_changed
 from copilot.predict.simulate import RaceSpec, simulate
@@ -50,6 +50,18 @@ def test_scores():
     y = np.array([1.0, 0.0, 0.0])
     assert _scores(y, y)["brier"] == 0
     assert _scores(np.full(3, 0.5), y)["brier"] == 0.25
+
+
+def test_baseline_learns_from_reference_seasons():
+    # one scored season where rank 1 never wins; in the reference seasons it always does
+    scored = [Row("a", "2425", "SP", "x", 2, {"win": 0.5}, 1.0),
+              Row("a", "2425", "SP", "y", 1, {"win": 0.5}, 2.0)]
+    ref = [Row(f"r{k}", "2324", "SP", i, rk, {}, float(rk))
+           for k in range(20) for i, rk in (("x", 1), ("y", 2))]
+    alone = report(scored, {"win": 1})["targets"]["win"]["all"]["baseline"]["brier"]
+    helped = report(scored, {"win": 1}, ref)["targets"]["win"]["all"]["baseline"]["brier"]
+    assert alone < 0.2    # in-sample: the baseline has seen the answer
+    assert helped > 0.8   # learned elsewhere: it backs rank 1, which loses here
 
 
 def test_no_rewrite_when_only_timestamp_changes(tmp_path):

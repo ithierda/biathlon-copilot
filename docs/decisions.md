@@ -4,6 +4,23 @@ Chaque choix structurant : le contexte, les options envisagées, la décision et
 
 ---
 
+## D20 · Backtest : la référence naïve apprend sur toutes les autres saisons (2026-12-08)
+
+**Constat.** La référence (classement Coupe du monde converti en probabilités) n'apprenait que sur
+les *autres saisons notées*. Pour le test, 2025-26 n'avait donc que les quelques courses de
+2026-27 pour apprendre, et la saison de réglage, seule, apprenait sur elle-même. Une référence
+mal réglée rend le modèle meilleur qu'il n'est.
+
+**Décision.** La référence apprend sur toutes les saisons de l'historique qui ne sont pas notées
+(`reference_rows` dans `backtest.py`) : rang réel et rang Coupe du monde suffisent, sans relancer
+le modèle. Aucune fuite : la saison notée reste exclue de son propre apprentissage.
+
+**Effet** (test, 58 courses, score de Brier). Le modèle ne change pas, la référence s'améliore :
+le gain passe de −18 % à −10 % pour la victoire, de −12 % à −10 % pour le podium et de −19 % à
+−11 % pour le top 10. Le modèle reste devant dans chaque discipline, nettement en poursuite
+(−19 à −24 %), de peu en sprint et en individuel (−3 à −7 %). Les chiffres de D13 et ceux
+publiés avant cette date sont donc trop flatteurs.
+
 ## D19 · Relais : une page de résultats lue passage par passage, sans LLM (2026-12-08)
 
 **Constat.** L'entrepôt avait déjà tout par relayeur (temps cumulé au passage, tirs, temps de ski),

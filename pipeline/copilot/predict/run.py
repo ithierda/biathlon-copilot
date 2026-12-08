@@ -20,7 +20,7 @@ import polars as pl
 
 from ..collect.warehouse import current_season
 from ..export.site import OUT, ROOT, race_label  # noqa: F401 (ROOT re-exported)
-from .backtest import report, run
+from .backtest import reference_rows, report, run
 from .contracts import AthleteForecast, RaceForecast
 from .data import History, load_history
 from .model import Params, Ratings, fit
@@ -141,11 +141,18 @@ def predict_upcoming(now: datetime | None = None, out: Path = OUT) -> dict[str, 
 def backtest(out: Path = OUT, n: int = 4000) -> dict:
     """`make eval`: tuning season and test seasons, scored against the World Cup ranking."""
     h = load_history()
+    seasons = h.races["season"].unique().to_list()
+
+    def scored(which: list[str]) -> dict:
+        # the baseline learns on every season of the history that is not being scored
+        others = [s for s in seasons if s not in which]
+        return report(run(h, which, n=n), reference=reference_rows(h, others))
+
     res = {"model_version": MODEL_VERSION, "params": Params().__dict__,
            "tuning_seasons": TUNING, "test_seasons": TEST,
            "baseline": "classement Coupe du monde sur 365 jours, converti en probabilités "
-                       "sur les autres saisons",
-           "tuning": report(run(h, TUNING, n=n)), "test": report(run(h, TEST, n=n)),
+                       "sur toutes les autres saisons de l'historique",
+           "tuning": scored(TUNING), "test": scored(TEST),
            "generated_at": datetime.now(UTC).isoformat(timespec="seconds")}
     _write_if_changed(out / "evals" / "predictions.json", res)
     return res

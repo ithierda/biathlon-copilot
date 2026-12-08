@@ -2,7 +2,8 @@
 
 Compared with a naive baseline, the World Cup ranking: athletes are ranked by their World Cup
 points over the previous 365 days, and a rank is turned into a probability using how often
-that rank won, made the podium or the top 10 in the *other* seasons (no leakage).
+that rank won, made the podium or the top 10 in *all the other* seasons of the history, scored
+or not (no leakage, and enough races for the baseline to be a fair opponent).
 
 Scores (lower is better): Brier score and log-loss for three events (win, podium, top 10),
 plus a calibration table (announced probability vs. observed frequency).
@@ -80,12 +81,30 @@ def run(h: History, seasons: list[str], params: Params | None = None, n: int = 4
     return rows
 
 
-def _baseline(rows: list[Row]) -> list[dict[str, float]]:
+def reference_rows(h: History, seasons: list[str]) -> list[Row]:
+    """Rows the baseline can learn from: real rank and World Cup rank, no model run (cheap).
+
+    Scored seasons alone are too few: a single tuning season is in-sample, and a season that has
+    just started gives the other test season a baseline learned on a handful of races."""
+    rows: list[Row] = []
+    todo = h.races.filter(pl.col("final") & pl.col("season").is_in(seasons))
+    for race in todo.iter_rows(named=True):
+        spec, e = race_spec(h, race)
+        if len(spec.entries) < 10:
+            continue
+        ids = [i for i, _ in spec.entries]
+        rank_of = dict(zip(e["ibu_id"], e["rank"]))
+        rows += [Row(race["race_id"], race["season"], race["discipline"], i, rank_of.get(i), {},
+                     float(w)) for i, w in zip(ids, wc_ranking(h, race, ids))]
+    return rows
+
+
+def _baseline(rows: list[Row], targets: dict[str, int] = TARGETS) -> list[dict[str, float]]:
     """P(event | WC rank), learned on the other seasons (leave-one-season-out)."""
     df = pl.DataFrame({
         "season": [r.season for r in rows],
         "b": [min(round(r.wc_rank), 60) for r in rows],
-        **{t: [r.rank is not None and r.rank <= c for r in rows] for t, c in TARGETS.items()},
+        **{t: [r.rank is not None and r.rank <= c for r in rows] for t, c in targets.items()},
     })
     out: list[dict[str, float]] = [{} for _ in rows]
     for s in df["season"].unique():
@@ -93,12 +112,12 @@ def _baseline(rows: list[Row]) -> list[dict[str, float]]:
         if train.is_empty():  # a single season: in-sample, which flatters the baseline
             train = df
         tab = train.group_by("b").agg([((pl.col(t).sum() + 0.1) / (pl.len() + 1)).alias(t)
-                                       for t in TARGETS])
+                                       for t in targets])
         look = {b: row for b, *row in tab.iter_rows()}
-        prior = {t: float(train[t].mean()) for t in TARGETS}
+        prior = {t: float(train[t].mean()) for t in targets}
         for j in np.flatnonzero((df["season"] == s).to_numpy()):
             b = df["b"][int(j)]
-            out[j] = ({t: look[b][k] for k, t in enumerate(TARGETS)} if b in look else prior)
+            out[j] = ({t: look[b][k] for k, t in enumerate(targets)} if b in look else prior)
     return out
 
 
@@ -120,13 +139,16 @@ def _calibration(p: np.ndarray, y: np.ndarray, bins=(0, .02, .05, .1, .2, .35, .
     return out
 
 
-def report(rows: list[Row]) -> dict:
-    base = _baseline(rows)
+def report(rows: list[Row], targets: dict[str, int] = TARGETS,
+           reference: list[Row] | None = None) -> dict:
+    """`reference`: rows of other seasons (rank and baseline rank only) that the baseline may
+    learn from. Without them a short season is scored against a baseline learned on too little."""
+    base = _baseline(rows + (reference or []), targets)[:len(rows)]
     res: dict = {"n_races": len({r.race_id for r in rows}), "n_rows": len(rows), "targets": {}}
     groups = {"all": np.ones(len(rows), bool)}
     for d in sorted({r.discipline for r in rows}):
         groups[d] = np.array([r.discipline == d for r in rows])
-    for t, c in TARGETS.items():
+    for t, c in targets.items():
         y = np.array([r.rank is not None and r.rank <= c for r in rows], dtype=float)
         pm = np.array([r.model[t] for r in rows])
         pb = np.array([b[t] for b in base])

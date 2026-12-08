@@ -15,7 +15,7 @@ Calendrier, résultats balle par balle, pronostics chiffrés et simulateur « Et
 | | |
 |---|---|
 | **Pronostics** | 10 000 simulations de Monte-Carlo par course, à partir de trois modèles : ski, pas de tir, tir couché et debout |
-| **Qualité mesurée** | Sur les saisons de test (58 courses jamais vues pendant le réglage, au 7 décembre 2026), l'erreur baisse de **−18 %** pour la victoire, **−12 %** pour le podium et **−19 %** pour le top 10 par rapport au classement Coupe du monde (score de Brier) |
+| **Qualité mesurée** | Sur les saisons de test (58 courses jamais vues pendant le réglage, au 8 décembre 2026), l'erreur baisse de **−10 %** pour la victoire, **−10 %** pour le podium et **−11 %** pour le top 10 par rapport au classement Coupe du monde (score de Brier) |
 | **LLM** | Qwen3-4B (GGUF, CPU) dans GitHub Actions. Retenu face à Gemma-3-4B et Qwen2.5-3B sur un banc d'essai de 24 courses : **100 %** de textes validés par le vérificateur, **0** chiffre inventé |
 | **Données** | 5 saisons, 347 courses, 23 926 résultats, **307 722 balles** tirées une par une, 284 PDF officiels extraits |
 | **Coût** | 0 € : Vercel (plan gratuit) et GitHub Actions (dépôt public), sans serveur ni API payante |
@@ -88,13 +88,13 @@ Les performances récentes comptent davantage (demi-vie de 180 jours pour le ski
 
 | Score de Brier (plus bas = mieux) | Modèle | Classement CM 12 mois | Gain |
 |---|---|---|---|
-| Victoire | 0,0114 | 0,0139 | −18 % |
-| Podium | 0,0292 | 0,0334 | −12 % |
-| Top 10 | 0,0713 | 0,0877 | −19 % |
+| Victoire | 0,0114 | 0,0127 | −10 % |
+| Podium | 0,0292 | 0,0324 | −10 % |
+| Top 10 | 0,0713 | 0,0805 | −11 % |
 
-Chiffres au 7 décembre 2026 (58 courses). Ils bougent à chaque course : la page Pronostics du site affiche les valeurs du jour.
+Chiffres au 8 décembre 2026 (58 courses). Ils bougent à chaque course : la page Pronostics du site affiche les valeurs du jour.
 
-Le modèle bat ce classement dans **chaque discipline**, et surtout en poursuite (−27 % pour la victoire), parce que le classement CM ignore les écarts au départ.
+Le classement CM est converti en probabilités d'après toutes les autres saisons de l'historique, pour que l'adversaire soit aussi bien réglé que possible (D20). Le modèle le bat dans **chaque discipline**, et surtout en poursuite (−19 % pour la victoire), parce que le classement CM ignore les écarts au départ. En sprint et en individuel, l'avance est mince (−3 à −7 %).
 
 **Limites assumées** : les relais n'ont pas encore de pronostic, et le modèle ignore chutes, abandons, fartage et tactique du dernier tour.
 
