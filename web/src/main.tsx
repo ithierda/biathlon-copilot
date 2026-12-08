@@ -15,6 +15,8 @@ import './styles.css';
 
 // The map library is heavy: loaded only when the map page opens.
 const MapPage = lazy(() => import('./pages/MapPage').then(m => ({ default: m.MapPage })));
+// Same for the 3D stadium and its engine.
+const StadiumPage = lazy(() => import('./pages/StadiumPage').then(m => ({ default: m.StadiumPage })));
 
 if ('serviceWorker' in navigator && import.meta.env.PROD) {
   navigator.serviceWorker.register('/sw.js');
@@ -28,6 +30,7 @@ ReactDOM.createRoot(document.getElementById('root')!).render(
           <Route index element={<Home />} />
           <Route path="calendrier" element={<CalendarPage />} />
           <Route path="carte" element={<Suspense fallback={<div className="skeleton" />}><MapPage /></Suspense>} />
+          <Route path="stade" element={<Suspense fallback={<div className="skeleton" />}><StadiumPage /></Suspense>} />
           <Route path="course/:id" element={<RacePage />} />
           <Route path="pronostics" element={<PronosticsPage />} />
           <Route path="pronostics/:id" element={<ForecastPage />} />
