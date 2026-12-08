@@ -40,15 +40,15 @@ function duskDome(): THREE.Mesh {
   return dome;
 }
 
-/** Sun or evening light, sky and fog. One shadow-casting light, its shadow map kept on the stadium. */
+/** Sun or evening light, sky and fog. One shadow-casting light, whose shadow map follows what the visitor looks at. */
 export function Light({ site, night }: { site: Site; night: boolean }) {
   const { scene, gl } = useThree();
   const rig = useMemo(() => {
     const sun = new THREE.DirectionalLight();
     sun.castShadow = true;
     sun.shadow.mapSize.set(4096, 4096);
-    Object.assign(sun.shadow.camera, { left: -190, right: 190, top: 150, bottom: -150, near: 10, far: 1400 });
-    sun.shadow.bias = -0.0005; sun.shadow.normalBias = 0.6;
+    Object.assign(sun.shadow.camera, { near: 10, far: 1700 });
+    sun.shadow.bias = -0.0004;
     sun.target.position.set(site.frame.ox, site.frame.y, site.frame.oz);
     const sky = new Sky();
     sky.scale.setScalar(26000);
@@ -70,7 +70,6 @@ export function Light({ site, night }: { site: Site; night: boolean }) {
   }, [site]);
   useEffect(() => {
     const { sun, sky, stars, dome, hemi } = rig;
-    sun.position.copy(sun.target.position).addScaledVector(night ? DUSK : SUN, 700);
     // by day a warm sun and blue shadows; in the evening the last orange light rakes across the snow
     sun.color.set(night ? 0xff8a4a : 0xfff0d6); sun.intensity = night ? 0.55 : 3.6;
     hemi.color.set(night ? 0x3f4fa8 : 0xcfe0ff); hemi.groundColor.set(night ? 0x1a1c3a : 0xb9cdf5); hemi.intensity = night ? 0.62 : 0.95;
@@ -78,6 +77,27 @@ export function Light({ site, night }: { site: Site; night: boolean }) {
     scene.fog = night ? new THREE.Fog(0x1c1a44, 400, 9500) : new THREE.Fog(0xbfd6f2, 900, 17000);
     gl.toneMappingExposure = night ? 0.95 : 0.74;
   }, [rig, night, scene, gl]);
+  // The shadow map covers the ground ahead of the camera: tight and crisp at walking height, wide from the air.
+  // It moves by whole texels, so shadow edges do not crawl as the visitor moves.
+  const aim = useMemo(() => ({ fwd: new THREE.Vector3(), c: new THREE.Vector3(), right: new THREE.Vector3(), up: new THREE.Vector3(), half: 0 }), []);
+  useFrame(({ camera }) => {
+    const { sun } = rig, dir = night ? DUSK : SUN, p = camera.position;
+    const above = Math.max(p.y - site.height(p.x, p.z), 0);
+    const half = above < 30 ? 110 : above < 120 ? 220 : above < 420 ? 460 : 900, texel = (2 * half) / sun.shadow.mapSize.x;
+    camera.getWorldDirection(aim.fwd).setY(0).normalize();
+    aim.c.copy(p).addScaledVector(aim.fwd, Math.min(above * 1.4 + half * 0.55, 1200));
+    aim.c.y = site.height(aim.c.x, aim.c.z);
+    aim.right.set(0, 1, 0).cross(dir).normalize(); aim.up.copy(dir).cross(aim.right);
+    const a = Math.round(aim.c.dot(aim.right) / texel) * texel, b = Math.round(aim.c.dot(aim.up) / texel) * texel, c = aim.c.dot(dir);
+    sun.target.position.set(0, 0, 0).addScaledVector(aim.right, a).addScaledVector(aim.up, b).addScaledVector(dir, c);
+    sun.position.copy(sun.target.position).addScaledVector(dir, 800);
+    if (half !== aim.half) {
+      aim.half = half;
+      Object.assign(sun.shadow.camera, { left: -half, right: half, top: half, bottom: -half });
+      sun.shadow.camera.updateProjectionMatrix();
+      sun.shadow.normalBias = Math.max(texel * 5, 0.12);
+    }
+  });
   useEffect(() => () => { scene.fog = null; }, [scene]);
   return <><primitive object={rig.sun} /><primitive object={rig.sun.target} /><primitive object={rig.hemi} />
     <primitive object={rig.sky} /><primitive object={rig.dome} /><primitive object={rig.stars} /></>;

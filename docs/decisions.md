@@ -96,6 +96,16 @@ feuillus, intérieurs absents, détails de menuiserie seulement à moins de 1,1 
 retenue pour l'instant : textures photographiques libres (Poly Haven), qui demandent un téléchargement.
 Captures 15 et 16.
 
+**Lumière (8 décembre 2026).** La carte d'ombres ne reste plus fixée sur le stade : elle suit ce que regarde
+le visiteur (220 m de côté à hauteur d'homme, soit 5 cm par point d'ombre, jusqu'à 1,8 km vu du ciel) et se
+déplace par points entiers pour que les bords d'ombre ne tremblent pas. Tous les sapins proches de la boucle
+portent une ombre. Ombres de contact : assombrissement bleuté du sol au pied de chaque arbre et de chaque
+mur, calculé une fois au chargement sur le relief fin (pas de passe d'occlusion à l'écran, trop coûteuse en
+pleine résolution). Neige : cristaux qui scintillent au soleil près du visiteur. Piste : texture de damage
+refaite, stries dans le sens de la piste (elles étaient en travers), traces de skating, deux rails de
+classique. Limites : les sapins lointains ne portent pas d'ombre ; les ombres de contact n'existent que sur
+la zone du relief fin. Captures 17 et 18.
+
 ## D24 · Carte de la saison et survol en relief des sites (proposition, 2026-12-08)
 
 **Statut.** Prototype sur `/carte`, pas encore dans le menu : à valider avant d'aller plus loin.

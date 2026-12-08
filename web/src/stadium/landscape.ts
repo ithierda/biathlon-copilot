@@ -8,6 +8,59 @@ const SNOW = new THREE.Color(0.93, 0.95, 0.99);
 const ROCK = new THREE.Color(0.42, 0.43, 0.46);
 const WOOD_FLOOR = new THREE.Color(0.55, 0.62, 0.62);
 const FAR_FOREST = new THREE.Color(0.2, 0.27, 0.25);
+const CONTACT = new THREE.Color(0.47, 0.54, 0.7);   // snow in the lee of a trunk or a wall: sky light only
+
+/** How much each node of the fine relief is hemmed in by a tree or a wall (0..1): the soft dark ring at their foot. */
+function contact(site: Site): Field | null {
+  const core = site.core;
+  if (!core) return null;
+  const v = new Float32Array(core.n * core.nz), step = core.step;
+  const around = (x: number, z: number, r: number, mark: (px: number, pz: number) => number) => {
+    const i0 = Math.max(Math.floor((x - r - core.x0) / step), 0), i1 = Math.min(Math.ceil((x + r - core.x0) / step), core.n - 1);
+    const j0 = Math.max(Math.floor((z - r - core.z0) / step), 0), j1 = Math.min(Math.ceil((z + r - core.z0) / step), core.nz - 1);
+    for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) {
+      const k = j * core.n + i;
+      v[k] = Math.max(v[k], mark(core.x0 + i * step, core.z0 + j * step));
+    }
+  };
+  for (let t = 0; t < site.trees.length; t += 3) {
+    const x = site.trees[t], z = site.trees[t + 1], r = Math.min(Math.max(site.trees[t + 2], 5), 22) * 0.26;
+    if (core.inside(x, z) > 0) around(x, z, r, (px, pz) => 0.7 * Math.max(1 - Math.hypot(px - x, pz - z) / r, 0));
+  }
+  for (const b of site.meta.buildings) {
+    const xs = b.ring.map(p => p[0]), zs = b.ring.map(p => p[1]);
+    const x = (Math.min(...xs) + Math.max(...xs)) / 2, z = (Math.min(...zs) + Math.max(...zs)) / 2;
+    if (core.inside(x, z) < 0) continue;
+    around(x, z, Math.max(Math.max(...xs) - Math.min(...xs), Math.max(...zs) - Math.min(...zs)) / 2 + 4, (px, pz) => {
+      let d = Infinity, odd = false;
+      for (let i = 1; i < b.ring.length; i++) {
+        const [ax, az] = b.ring[i - 1], [bx, bz] = b.ring[i], dx = bx - ax, dz = bz - az;
+        const along = Math.min(Math.max(((px - ax) * dx + (pz - az) * dz) / (dx * dx + dz * dz || 1), 0), 1);
+        d = Math.min(d, Math.hypot(px - ax - along * dx, pz - az - along * dz));
+        if ((az > pz) !== (bz > pz) && px < ax + (dx * (pz - az)) / (bz - az)) odd = !odd;
+      }
+      return odd ? 0.75 : 0.75 * Math.max(1 - d / 3.5, 0);
+    });
+  }
+  return new Field(core.size, core.n, v, core.x0, core.z0, core.nz);
+}
+
+/** Snow crystals catching the sun: tiny glints that come and go as the visitor moves, close by and in sunlight only. */
+function glitter(mat: THREE.MeshStandardMaterial) {
+  mat.onBeforeCompile = shader => {
+    shader.vertexShader = shader.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vGround;')
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvGround = (modelMatrix * vec4(transformed, 1.0)).xyz;');
+    shader.fragmentShader = shader.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vGround;')
+      .replace('#include <opaque_fragment>', `
+        vec3 crystal = floor(vGround * 24.0);
+        float pick = fract(sin(dot(crystal, vec3(12.9898, 78.233, 37.719))) * 43758.5453);
+        vec3 eye = cameraPosition - vGround;
+        float facing = fract(pick * 57.0 + dot(normalize(eye), vec3(3.1, 5.3, 7.7)) * 9.0);
+        float sunlit = smoothstep(0.25, 0.7, dot(reflectedLight.directDiffuse, vec3(0.333)));
+        outgoingLight += vec3(7.0) * step(0.99, pick) * smoothstep(0.8, 1.0, facing) * sunlit * (1.0 - smoothstep(18.0, 60.0, length(eye)));
+        #include <opaque_fragment>`);
+  };
+}
 
 /** Cheap value noise in [0, 1], enough to break up flat colours. */
 function noise(x: number, z: number): number {
@@ -48,11 +101,14 @@ function grid(field: Field, drop: number, colour: (x: number, z: number, y: numb
 
 export function terrain(site: Site): THREE.Object3D {
   const mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.92, metalness: 0, normalMap: snowGrain(), normalScale: new THREE.Vector2(0.45, 0.45) });
+  const shade = contact(site);
   const ground = (x: number, z: number, _y: number, up: number, out: THREE.Color) => {
     out.copy(SNOW).lerp(WOOD_FLOOR, site.forest.at(x, z) * 0.8);
     out.lerp(ROCK, Math.min(Math.max((0.72 - up) * 4, 0), 0.8));
     out.multiplyScalar(0.96 + 0.06 * noise(x / 40, z / 40));
+    if (shade && shade.inside(x, z) >= 0) out.lerp(CONTACT, shade.at(x, z));
   };
+  glitter(mat);
   // the fine relief replaces the near one where it exists: its rim runs along lines of the near grid
   const core = site.core;
   const near = new THREE.Mesh(grid(site.near, 0, ground, core ? (x, z) => core.inside(x, z) > -0.01 : undefined), mat);
@@ -107,20 +163,37 @@ export function ribbon(lines: XZ[][], width: number, height: (x: number, z: numb
   return geo;
 }
 
-/** Groomed snow: fine corduroy across the strip and two classic tracks on one side. */
+/** Groomed snow, 7 m across and 6 m along: corduroy left by the groomer along the track, the herringbone
+ *  of skating skis in the middle, two classic tracks on one side. */
 export function groomedTexture(): THREE.CanvasTexture {
-  const c = document.createElement('canvas');
-  c.width = 128; c.height = 64;
+  const c = document.createElement('canvas'), rand = rng(31);
+  c.width = 512; c.height = 512;
   const g = c.getContext('2d')!;
-  g.fillStyle = '#e9eff6'; g.fillRect(0, 0, 128, 64);
-  for (let y = 0; y < 64; y += 4) { g.fillStyle = 'rgba(150,170,195,0.35)'; g.fillRect(0, y, 128, 1.5); }
-  g.fillStyle = 'rgba(120,140,170,0.55)';
-  g.fillRect(14, 0, 3, 64); g.fillRect(24, 0, 3, 64);
-  g.fillStyle = 'rgba(255,255,255,0.9)'; g.fillRect(0, 0, 3, 64); g.fillRect(125, 0, 3, 64);
+  g.fillStyle = '#eaf0f7'; g.fillRect(0, 0, 512, 512);
+  for (let x = 0; x < 512; x += 6) {      // corduroy: a ridge every 8 cm, lit on one side
+    g.fillStyle = `rgba(140,162,192,${0.28 + rand() * 0.12})`; g.fillRect(x, 0, 2, 512);
+    g.fillStyle = 'rgba(255,255,255,0.55)'; g.fillRect(x + 3, 0, 1.5, 512);
+  }
+  g.lineCap = 'round';
+  for (let i = 0; i < 26; i++) {          // skating: shallow cuts leaving the centre line at an angle
+    const y = rand() * 512, side = i % 2 ? 1 : -1, x = 270 + side * (20 + rand() * 60), len = 70 + rand() * 50;
+    for (const dy of [-512, 0, 512]) {
+      g.strokeStyle = `rgba(120,142,176,${0.16 + rand() * 0.14})`; g.lineWidth = 3;
+      g.beginPath(); g.moveTo(x, y + dy); g.lineTo(x + side * len * 0.45, y + dy - len); g.stroke();
+    }
+  }
+  for (const x of [52, 74]) {             // classic tracks: two grooves with a bright shoulder
+    g.fillStyle = 'rgba(96,120,158,0.6)'; g.fillRect(x, 0, 9, 512);
+    g.fillStyle = 'rgba(255,255,255,0.8)'; g.fillRect(x + 9, 0, 2, 512);
+  }
+  const edge = g.createLinearGradient(0, 0, 512, 0);   // loose snow pushed to both sides
+  edge.addColorStop(0, 'rgba(255,255,255,0.95)'); edge.addColorStop(0.035, 'rgba(255,255,255,0)');
+  edge.addColorStop(0.965, 'rgba(255,255,255,0)'); edge.addColorStop(1, 'rgba(255,255,255,0.95)');
+  g.fillStyle = edge; g.fillRect(0, 0, 512, 512);
   const t = new THREE.CanvasTexture(c);
   t.wrapS = t.wrapT = THREE.RepeatWrapping;
   t.colorSpace = THREE.SRGBColorSpace;
-  t.anisotropy = 8;
+  t.anisotropy = 16;
   return t;
 }
 
@@ -377,11 +450,11 @@ export function forest(site: Site, course: THREE.CatmullRomCurve3): THREE.Object
     plant(8, 0, 420, close, 1);
     plant(15, 420, half, away, 1.35);
   }
-  // detailed firs where the visitor walks, lighter ones for the slopes; only those by the stadium cast shadows
+  // detailed firs where the visitor walks, and they cast shadows; lighter ones for the slopes
   const fine = firGeometry(8, 12), light = firGeometry(4, 8), tint = new THREE.Color();
   const mat = new THREE.MeshStandardMaterial({ map: firTexture(), alphaTest: 0.5, vertexColors: true, roughness: 0.9, side: THREE.DoubleSide });
   const group = new THREE.Group();
-  for (const [list, geo, shadow] of [[close, fine, true], [near, fine, false], [away, light, false]] as const) {
+  for (const [list, geo, shadow] of [[close, fine, true], [near, fine, true], [away, light, false]] as const) {
     const mesh = new THREE.InstancedMesh(geo, mat, list.length);
     list.forEach((m, i) => {
       mesh.setMatrixAt(i, m);
