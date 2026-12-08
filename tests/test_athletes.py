@@ -102,3 +102,28 @@ def test_recent_races_newest_first_with_hits():
     assert [x["race_id"] for x in r] == ["R2", "R1"]
     assert r[0]["hits"] == ["11111", "01110"] and r[0]["ski_rank"] == 5 and r[0]["behind"] == 12.5
     assert r[0]["venue"] == "Testville"
+
+
+def test_relay_shooting_counts_every_round_fired():
+    from copilot.export.athletes import relay_blocks
+    from copilot.predict.relay import RelayHistory
+
+    day = datetime(2026, 12, 6, 12, tzinfo=UTC)
+    races = pl.DataFrame({"race_id": ["RL1", "RL0"], "season": ["2627", "2324"], "discipline": ["RL"] * 2,
+                          "category": ["SW"] * 2, "km": ["4x6"] * 2,
+                          "start": [day, datetime(2023, 12, 1, 12, tzinfo=UTC)], "final": [True, True]})
+    teams = pl.DataFrame({"race_id": ["RL1"], "bib": ["1"], "nat": ["FRA"], "name": ["FRANCE"], "rank": [2],
+                          "wc_points": [75]})
+    legs = pl.DataFrame({"race_id": ["RL1", "RL0"], "bib": ["1", "1"], "nat": ["FRA", "FRA"], "leg": [3, 1],
+                         "ibu_id": [A, A]})
+    bouts = pl.DataFrame({"race_id": ["RL1", "RL1", "RL0"], "ibu_id": [A] * 3, "leg": [3, 3, 1],
+                          "position": ["P", "S", "P"], "loops": [0, 1, 2], "spares": [0, 3, 3]})
+    block = relay_blocks(RelayHistory(races, teams, legs, bouts), "2627", NOW, {"RL1": "Testville"})[A]
+    assert (block["legs"], block["season_legs"]) == (1, 1)            # RL0 is older than two years
+    assert block["prone"] == {"bouts": 1, "hits": 5, "shots": 5, "clean": 1, "spares": 0,
+                              "with_loop": 0, "loops": 0}
+    assert block["standing"]["hits"] == 4 and block["standing"]["shots"] == 8   # 5 rounds + 3 spares
+    last = block["recent"][0]
+    assert (last["race_id"], last["leg"], last["team_rank"], last["venue"]) == ("RL1", 3, 2, "Testville")
+    assert last["bouts"] == [{"position": "P", "loops": 0, "spares": 0},
+                             {"position": "S", "loops": 1, "spares": 3}]

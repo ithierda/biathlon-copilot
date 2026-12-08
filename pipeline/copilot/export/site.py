@@ -18,8 +18,9 @@ import polars as pl
 from ..collect.warehouse import WAREHOUSE, current_season
 from ..predict.data import load_history
 from ..predict.model import fit
+from ..predict.relay import load_relays
 from ..whatif import TIME_PENALTY, loop_costs
-from .athletes import Tables, build
+from .athletes import Tables, build, relay_blocks
 from .relay import team_legs
 
 ROOT = Path(__file__).resolve().parents[3]
@@ -109,6 +110,12 @@ def export(season: str | None = None, out: Path = OUT) -> dict[str, int]:
             "athletes": n_athletes}
 
 
+def _venues(events: pl.DataFrame) -> dict[str, str]:
+    races = pl.read_parquet(WAREHOUSE / "races.parquet").select("race_id", "event_id")
+    j = races.join(events.select("event_id", "name"), on="event_id", how="left")
+    return {r: (n or "") for r, n in zip(j["race_id"], j["name"])}
+
+
 def export_athletes(season: str, out: Path, tables: Tables) -> int:
     """One sheet per athlete of the season, from the same ratings as the forecasts."""
     now = datetime.now(UTC)
@@ -125,7 +132,9 @@ def export_athletes(season: str, out: Path, tables: Tables) -> int:
     # A race of the sheet gets `debrief: true` when the coach agent wrote about this athlete.
     done = {(p.stem, x["ibu_id"]) for p in (out / "debriefs").glob("BT*.json")
             for x in json.loads(p.read_text())["items"]}
+    relays = relay_blocks(load_relays(), season, now, _venues(tables.events), label=race_label)
     for ibu_id, sheet in sheets.items():
+        sheet["relay"] = relays.get(ibu_id)   # None: no relay in the last two years
         for r in sheet["recent"]:
             if (r["race_id"], ibu_id) in done:
                 r["debrief"] = True

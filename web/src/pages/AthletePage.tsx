@@ -1,5 +1,5 @@
 import { Link, useParams } from 'react-router-dom';
-import { AthleteSheet, Measure, ShootingSide, useJson } from '../lib/data';
+import { AthleteRelay, AthleteSheet, Measure, RelaySide, ShootingSide, useJson } from '../lib/data';
 import { behind, dayParis, displayName, fr1, NAT_FR, ord, season, signed, venue } from '../lib/format';
 import { AthleteDebrief } from '../components/Debriefs';
 import { TargetLegend, Targets } from '../components/Targets';
@@ -64,6 +64,11 @@ export function AthletePage() {
         <Side title="Tir couché" side={p} o={o} />
         <Side title="Tir debout" side={s} o={o} />
       </div>
+
+      {a.relay && a.relay.legs > 0 && (
+        <RelayBlock relay={a.relay} season={a.season} female={f}
+          individual={{ prone: p.estimate?.value ?? null, standing: s.estimate?.value ?? null }} />
+      )}
 
       <section>
         <Head title="Dernières courses" aside={<TargetLegend />} />
@@ -151,6 +156,71 @@ function Side({ title, side, o }: { title: string; side: ShootingSide; o: (n: nu
         {kv('Avant la première balle', side.first_shot_s)}
         {kv('Entre deux balles', side.cadence_s, 2)}
       </dl>
+    </section>
+  );
+}
+
+const rate = (side: RelaySide) => (100 * side.hits) / side.shots;
+
+function RelayBlock({ relay, season: current, female, individual }: {
+  relay: AthleteRelay; season: string; female: boolean; individual: { prone: number | null; standing: number | null };
+}) {
+  const sides: [string, RelaySide, number | null][] = [];
+  if (relay.prone) sides.push(['Couché', relay.prone, individual.prone]);
+  if (relay.standing) sides.push(['Debout', relay.standing, individual.standing]);
+  return (
+    <section>
+      <Head title="En relais"
+        aside={`${relay.legs} relais courus en deux ans, dont ${relay.season_legs} cette saison`} />
+      <div className="table-wrap">
+        <table className="t t--narrow" style={{ maxWidth: 860 }}>
+          <thead>
+            <tr>
+              <th>Tir</th><th className="num">Réussite en relais</th><th className="num">En individuel</th>
+              <th className="num">Sans pioche</th><th className="num">Pioches par tir</th><th className="num">Anneaux</th>
+            </tr>
+          </thead>
+          <tbody>
+            {sides.map(([title, side, ind]) => (
+              <tr key={title}>
+                <td><b>{title}</b></td>
+                <td className="num mono">{fr1(rate(side))} % <span className="muted">({side.hits} sur {side.shots})</span></td>
+                <td className="num mono muted">{ind != null ? `${fr1(ind)} %` : '—'}</td>
+                <td className="num mono">{side.clean} tir{side.clean > 1 ? 's' : ''} sur {side.bouts}</td>
+                <td className="num mono">{fr1(side.spares / side.bouts)}</td>
+                <td className="num mono">{side.loops}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p className="note">
+        En relais, {female ? 'elle' : 'il'} dispose de trois balles de pioche par tir avant l'anneau de pénalité : la réussite
+        compte donc toutes les balles tirées, pioches comprises. La colonne « En individuel » est le niveau estimé par le modèle.
+      </p>
+      {relay.recent && relay.recent.length > 0 && (
+        <div className="table-wrap">
+          <table className="t">
+            <thead>
+              <tr><th>Date</th><th>Lieu</th><th>Épreuve</th><th className="num">Relais n°</th><th className="num">Rang de l'équipe</th><th>Tir (anneaux + pioches)</th></tr>
+            </thead>
+            <tbody>
+              {relay.recent.map(r => (
+                <tr key={`${r.race_id}-${r.leg}`}>
+                  <td className="day muted">{dayParis(r.start, { weekday: undefined, month: 'short', year: r.season === current ? undefined : '2-digit' })}</td>
+                  <td>{venue(r.venue)}</td>
+                  <td>{r.season === current
+                    ? <Link to={`/course/${r.race_id}`} className="race">{r.label}</Link>
+                    : <span className="race">{r.label}</span>}</td>
+                  <td className="num mono">{r.leg}</td>
+                  <td className="num real">{r.team_rank ?? '—'}</td>
+                  <td className="mono">{r.bouts.map(b => `${b.position === 'P' ? 'couché' : 'debout'} ${b.loops}+${b.spares}`).join(', ')}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
     </section>
   );
 }

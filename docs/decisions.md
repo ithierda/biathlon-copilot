@@ -4,6 +4,22 @@ Chaque choix structurant : le contexte, les options envisagées, la décision et
 
 ---
 
+## D23 · Fiches d'athlètes : le tir en relais, à part (2026-12-08)
+
+**Constat.** Les fiches (D17) ne comptaient que les courses individuelles. Or un relais se tire
+autrement : trois pioches par tir, puis l'anneau. Mélanger les deux fausserait les deux.
+
+**Décision.** Un bloc « En relais » séparé sur la fiche (`export/athletes.py::relay_blocks`),
+sans LLM, sur les deux dernières années comme les habitudes de tir :
+- par position : réussite en relais, à côté du niveau estimé en individuel, tirs sans pioche,
+  pioches par tir, anneaux ;
+- les six derniers relais courus : numéro du relais, rang de l'équipe, tir en « anneaux + pioches ».
+- La réussite est exacte sans le détail balle par balle : un tir de relais, c'est 5 balles plus
+  les pioches utilisées, et il reste autant de cibles debout que d'anneaux, donc
+  réussite = (5 − anneaux) / (5 + pioches).
+
+**Pas fait.** Rang parmi le plateau pour le tir en relais ; vitesse à ski en relais.
+
 ## D22 · Relais : pronostic publié avec une composition provisoire (2026-12-08)
 
 **Constat.** Les compositions d'un relais ne sortent que la veille. Attendre, c'est n'avoir rien
@@ -29,7 +45,7 @@ Score de Brier, composition officielle puis provisoire : victoire 0,0282 → 0,0
 podium 0,0574 → 0,0664 (+16 %), top 6 0,0960 → 0,1169 (+22 %).
 
 **Pas fait.** Texte et « Et si » pour les relais ; une composition provisoire plus fine (les
-meilleurs disponibles plutôt que les derniers alignés) ; relais dans les fiches d'athlètes.
+meilleurs disponibles plutôt que les derniers alignés). Relais dans les fiches d'athlètes : fait en D23.
 
 ## D21 · Relais : un modèle évalué avant d'être publié (2026-12-08)
 

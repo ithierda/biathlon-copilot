@@ -9,6 +9,9 @@ Files:
 
 An athlete is in the season's field once they have started an individual race this season.
 Ranks ("3rd on skis out of 98") compare the athlete with that field, same gender.
+
+Relays are kept apart (`relay_blocks`): the rules differ (three spare rounds, then a penalty
+loop), so relay shooting is shown next to the individual figures, never mixed with them.
 """
 
 from __future__ import annotations
@@ -21,9 +24,11 @@ import polars as pl
 
 from ..predict.data import History
 from ..predict.model import Ratings
+from ..predict.relay import SHOTS, RelayHistory
 
 SHOT_WINDOW = timedelta(days=730)   # shot-by-shot habits: last two years
 RECENT = 12                         # races listed on the sheet
+RECENT_RELAYS = 6                   # relay legs listed on the sheet
 GENDER = {"SW": "W", "SM": "M"}
 
 
@@ -219,3 +224,50 @@ def build(h: History, t: Tables, ratings: Ratings, season: str, now: datetime | 
         }
     index.sort(key=lambda r: (r["gender"], r["wc_rank"], r["name"]))
     return index, sheets
+
+
+def relay_blocks(rh: RelayHistory, season: str, now: datetime, venues: dict[str, str] | None = None,
+                 label=None) -> dict[str, dict]:
+    """{ibu_id: relay shooting of the last two years and the last relay legs}.
+
+    A relay bout is 5 rounds plus the spares used, and leaves `loops` targets standing, so the
+    hit rate is exact without the shot-by-shot data: (5 - loops) / (5 + spares)."""
+    venues = venues or {}
+    label = label or (lambda d, c, km: f"{d} {c}")
+    races = rh.races.filter(pl.col("final") & (pl.col("start") < now))
+    bouts = rh.bouts.join(races.select("race_id", "season", "start"), on="race_id")
+    window = bouts.filter(pl.col("start") >= now - SHOT_WINDOW)
+    agg = window.group_by("ibu_id", "position").agg(
+        bouts=pl.len(), hits=(SHOTS - pl.col("loops")).sum(), shots=(SHOTS + pl.col("spares")).sum(),
+        clean=(pl.col("spares") == 0).sum(), spares=pl.col("spares").sum(),
+        with_loop=(pl.col("loops") > 0).sum(), loops=pl.col("loops").sum())
+    out: dict[str, dict] = {}
+    for r in agg.iter_rows(named=True):
+        side = {"P": "prone", "S": "standing"}.get(r["position"])
+        if side:
+            out.setdefault(r["ibu_id"], {})[side] = {k: v for k, v in r.items()
+                                                     if k not in ("ibu_id", "position")}
+    counts = window.group_by("ibu_id").agg(
+        legs=pl.struct("race_id", "leg").n_unique(),
+        season_legs=pl.struct("race_id", "leg").filter(pl.col("season") == season).n_unique())
+    for r in counts.iter_rows(named=True):
+        out.setdefault(r["ibu_id"], {}).update(legs=r["legs"], season_legs=r["season_legs"])
+
+    team_rank = {(r["race_id"], r["nat"]): r["rank"] for r in rh.teams.iter_rows(named=True)}
+    shot = {}
+    for r in bouts.sort("position").iter_rows(named=True):   # P before S
+        shot.setdefault((r["race_id"], r["ibu_id"], r["leg"]), []).append(
+            {"position": r["position"], "loops": r["loops"], "spares": r["spares"]})
+    legs = (rh.legs.join(races, on="race_id").filter(pl.col("ibu_id").is_in(list(out)))
+            .sort("start", "leg", descending=True))
+    for r in legs.iter_rows(named=True):
+        recent = out[r["ibu_id"]].setdefault("recent", [])
+        key = (r["race_id"], r["ibu_id"], r["leg"])
+        if len(recent) < RECENT_RELAYS and key in shot:
+            recent.append({
+                "race_id": r["race_id"], "start": r["start"].strftime("%Y-%m-%dT%H:%M:%SZ"),
+                "season": r["season"], "venue": venues.get(r["race_id"], ""),
+                "label": label(r["discipline"], r["category"], r["km"]), "leg": r["leg"],
+                "nat": r["nat"], "team_rank": team_rank.get((r["race_id"], r["nat"])),
+                "bouts": shot[key]})
+    return out

@@ -177,11 +177,24 @@ export interface AthleteRace {
   ski_rank: number | null; hits: (string | null)[] | null; debrief?: boolean;
 }
 
+/** Relay shooting: 5 rounds, up to 3 spares, then a penalty loop per target left standing. */
+export interface RelaySide {
+  bouts: number; hits: number; shots: number; clean: number; spares: number; with_loop: number; loops: number;
+}
+export interface AthleteRelayLeg {
+  race_id: string; start: string; season: string; venue: string; label: string; leg: number;
+  nat: string; team_rank: number | null; bouts: { position: string; loops: number; spares: number }[];
+}
+export interface AthleteRelay {
+  legs: number; season_legs: number; prone?: RelaySide; standing?: RelaySide; recent?: AthleteRelayLeg[];
+}
+
 export interface AthleteSheet extends Omit<AthleteLine, 'ski_rank' | 'hit_prone' | 'hit_standing'> {
   season: string; field: number; known_races: number;
   ski: Measure | null; range: Measure | null;
   shooting: { prone: ShootingSide; standing: ShootingSide };
   recent: AthleteRace[];
+  relay?: AthleteRelay | null;
 }
 
 // ---- Coach agent (`copilot debrief`): one short text per athlete of a finished race ----
