@@ -98,7 +98,9 @@ Le classement CM est converti en probabilités d'après toutes les autres saison
 
 **Relais** : chaque relais est simulé relayeur par relayeur à partir des mêmes notes individuelles, avec les règles de tir du relais (trois pioches, puis l'anneau de pénalité). Sur les 23 relais de test, l'erreur baisse de −33 % pour la victoire, −23 % pour le podium et −26 % pour le top 6 par rapport aux résultats récents de chaque nation. C'est peu de courses, et sur la saison de réglage le modèle était un peu derrière pour la victoire : l'écart est encourageant, pas encore établi (D21).
 
-**Limites assumées** : les relais sont évalués mais pas encore publiés en pronostic (les compositions ne sont connues que la veille), et le modèle ignore chutes, abandons, fartage et tactique du dernier tour.
+Le pronostic d'un relais est publié comme les autres, dix jours avant. Tant que la liste de départ n'est pas sortie (la veille), chaque nation reçoit les relayeurs de son dernier relais du même format, et la page l'annonce comme « compositions provisoires ». Sur les relais de test, cette composition provisoire coûte 12 à 22 % d'erreur en plus par rapport à la composition officielle (D22).
+
+**Limites assumées** : les relais n'ont pas encore de texte rédigé ni de « Et si », et le modèle ignore chutes, abandons, fartage et tactique du dernier tour.
 
 ---
 

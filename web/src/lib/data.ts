@@ -111,9 +111,29 @@ export interface RaceForecast {
   model_version: string; athletes: AthleteForecast[]; explanation: Explanation | null;
 }
 
+export interface LegForecast {
+  leg: number; ibu_id: string; name: string; hit_prone: number; hit_standing: number;
+  ski_rank_leg: number; races_known: number;
+}
+export interface TeamForecast {
+  nat: string; name: string; bib: string | null;
+  p_win: number; p_podium: number; p_top6: number;
+  rank_median: number; rank_p10: number; rank_p90: number;
+  spares_mean: number; p_loop: number; behind_median_s: number;
+  exchange_rank: number[]; legs: LegForecast[];
+}
+export interface RelayForecast {
+  kind: 'relay'; race_id: string; label: string; discipline: string; category: string; start: string;
+  field_source: 'start_list' | 'provisional'; lineup_from: string | null; n_sims: number;
+  generated_at: string; model_version: string; teams: TeamForecast[];
+}
+export const isRelayForecast = (f: RaceForecast | RelayForecast): f is RelayForecast =>
+  'teams' in f;
+
 export interface ForecastIndex {
   season: string;
   races: { race_id: string; label: string; start: string; field_source: string; category: string;
+    kind?: 'relay' | 'individual';
     favourites: { name: string; nat: string; p_win: number }[] }[];
 }
 

@@ -1,10 +1,19 @@
 import json
+from datetime import UTC, datetime
 
 import numpy as np
+import polars as pl
 
 from copilot.predict.backtest import Row, _scores, report
 from copilot.predict.model import AthleteRating, Params, Ratings
-from copilot.predict.relay import RelayParams, RelaySpec, _shoot, simulate_relay
+from copilot.predict.relay import (
+    RelayHistory,
+    RelayParams,
+    RelaySpec,
+    _shoot,
+    lineups,
+    simulate_relay,
+)
 from copilot.predict.run import _write_if_changed
 from copilot.predict.simulate import RaceSpec, simulate
 
@@ -107,3 +116,30 @@ def test_relay_better_team_wins_more_and_is_reproducible():
 def test_relay_needs_a_known_format():
     spec = RelaySpec("SR", "6", [("1", ["BTAAA1x", "BTAAA2y"])])
     assert simulate_relay(_ratings(), _relay_params(), spec, n=10) is None
+
+
+def _relay_history(with_start_list: bool) -> tuple[RelayHistory, dict]:
+    nats = [f"N{k:02d}" for k in range(9)]
+    day = lambda d: datetime(2026, 12, d, tzinfo=UTC)
+    races = pl.DataFrame({"race_id": ["old", "new"], "season": ["2627"] * 2, "discipline": ["RL"] * 2,
+                          "category": ["SM"] * 2, "km": ["4x7.5"] * 2, "start": [day(1), day(8)],
+                          "final": [True, False]})
+    def rows(race: str, suffix: str) -> list[dict]:
+        return [{"race_id": race, "bib": str(b + 1), "nat": n, "leg": leg, "ibu_id": f"BT{n}1{leg}{suffix}",
+                 "name": f"{n} {leg}"} for b, n in enumerate(nats) for leg in (1, 2)]
+    legs = rows("old", "a") + (rows("new", "b") if with_start_list else [])
+    teams = [{"race_id": r, "bib": str(b + 1), "nat": n, "name": n, "rank": None, "wc_points": None}
+             for r in ("old", "new") for b, n in enumerate(nats)]
+    rh = RelayHistory(races, pl.DataFrame(teams), pl.DataFrame(legs), pl.DataFrame())
+    return rh, races.row(1, named=True)
+
+
+def test_relay_lineups_official_then_provisional():
+    rh, race = _relay_history(with_start_list=True)
+    spec, _, _, taken_from = lineups(rh, race)
+    assert taken_from is None and spec.teams[0] == ("N00", ["BTN0011b", "BTN0012b"])
+    rh, race = _relay_history(with_start_list=False)
+    spec, _, legs, taken_from = lineups(rh, race)   # no start list: the last relay of the same kind
+    assert taken_from == "old" and len(spec.teams) == 9
+    assert spec.teams[0] == ("N00", ["BTN0011a", "BTN0012a"]) and set(legs["race_id"]) == {"old"}
+    assert lineups(rh, {**race, "category": "SW"}) is None   # never raced in that format

@@ -4,6 +4,33 @@ Chaque choix structurant : le contexte, les options envisagées, la décision et
 
 ---
 
+## D22 · Relais : pronostic publié avec une composition provisoire (2026-12-08)
+
+**Constat.** Les compositions d'un relais ne sortent que la veille. Attendre, c'est n'avoir rien
+à montrer pendant neuf des dix jours où les autres courses ont déjà leur pronostic.
+
+**Options.** (a) Rien avant la liste officielle. (b) Une composition probable, signalée comme
+provisoire. Choix : (b), comme pour le sprint et l'individuel (D13).
+
+**Décision.**
+- Sans liste de départ, chaque nation reçoit les relayeurs de son **dernier relais du même
+  format** (même discipline, même catégorie), dans le même ordre (`relay.lineups`). Dès que la
+  liste officielle est collectée, le pronostic est recalculé avec elle, puis figé au départ.
+- Contrat `RelayForecast` : par équipe, chances de victoire, de podium et de top 6, rang
+  probable, pioches attendues, chance de tourner sur l'anneau, place médiane à chaque passage ;
+  par relayeur, réussite au tir et rang attendu à ski sur son relais.
+- Page du pronostic : les équipes classées par chance de victoire, chacune se déplie en ses
+  relayeurs. Le bandeau dit « compositions provisoires » et explique la règle.
+- Pas de texte rédigé par le LLM pour l'instant : le rédacteur ignore les fichiers de relais.
+
+**Ce que coûte le provisoire** (mesure ponctuelle, 23 relais de test, 476 équipes, mêmes équipes
+des deux côtés). En moyenne 62 % des relayeurs de la composition provisoire sont bien alignés.
+Score de Brier, composition officielle puis provisoire : victoire 0,0282 → 0,0315 (+12 %),
+podium 0,0574 → 0,0664 (+16 %), top 6 0,0960 → 0,1169 (+22 %).
+
+**Pas fait.** Texte et « Et si » pour les relais ; une composition provisoire plus fine (les
+meilleurs disponibles plutôt que les derniers alignés) ; relais dans les fiches d'athlètes.
+
 ## D21 · Relais : un modèle évalué avant d'être publié (2026-12-08)
 
 **Constat.** Un relais n'est pas quatre courses individuelles bout à bout : trois pioches par tir

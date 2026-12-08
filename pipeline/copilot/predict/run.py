@@ -16,18 +16,20 @@ import zlib
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
+import numpy as np
 import polars as pl
 
 from ..collect.warehouse import current_season
 from ..export.site import OUT, ROOT, race_label  # noqa: F401 (ROOT re-exported)
 from . import relay
 from .backtest import reference_rows, report, run
-from .contracts import AthleteForecast, RaceForecast
+from .contracts import AthleteForecast, LegForecast, RaceForecast, RelayForecast, TeamForecast
 from .data import History, load_history
 from .model import Params, Ratings, fit
 from .simulate import RaceSpec, simulate
 
 MODEL_VERSION = "ski-tir-montecarlo/1"
+RELAY_MODEL_VERSION = "relais-montecarlo/1"
 N_SIMS = 10000
 HORIZON_D = 10
 TUNING, TEST = ["2425"], ["2526", "2627"]
@@ -108,6 +110,54 @@ def forecast(h: History, race: dict, r: Ratings, n: int = N_SIMS) -> RaceForecas
     )
 
 
+def forecast_relay(h: History, rh: relay.RelayHistory, race: dict,
+                   n: int = N_SIMS) -> RelayForecast | None:
+    """Forecast of one relay from what is known before its start (ratings, relay rules, line-ups)."""
+    r = fit(h.before(race["start"]), race["start"])
+    rp = relay.fit_relay(rh.before(race["start"]), r)
+    got = rp and relay.lineups(rh, race)
+    if not got:
+        return None
+    spec, info, legs, taken_from = got
+    sim = relay.simulate_relay(r, rp, spec, n=n, seed=relay.seed_of(race["race_id"]))
+    if sim is None:
+        return None
+    team = {x["nat"]: x for x in info.iter_rows(named=True)}
+    name = dict(zip(legs["ibu_id"], legs["name"]))
+    behind = sim.total - sim.total.min(axis=1, keepdims=True)
+    exchange = sim.leg_total.argsort(axis=1).argsort(axis=1) + 1   # rank at each exchange
+    n_legs = sim.leg_total.shape[2]
+    ski_rank = [_dense_rank([r.get(ids[leg]).ski for _, ids in spec.teams]) for leg in range(n_legs)]
+    teams = []
+    for j, (nat, ids) in enumerate(spec.teams):
+        rk = sim.rank[:, j]
+        legs_out = []
+        for leg, i in enumerate(ids):
+            a = r.get(i)
+            legs_out.append(LegForecast(
+                leg=leg + 1, ibu_id=i, name=name.get(i, i), hit_prone=round(a.p_prone, 4),
+                hit_standing=round(a.p_standing, 4), ski_rank_leg=ski_rank[leg][j],
+                races_known=round(a.ski_races, 1)))
+        teams.append(TeamForecast(
+            nat=nat, name=team[nat]["name"], bib=None if taken_from else team[nat]["bib"],
+            **{f"p_{t}": round(float((rk <= c).mean()), 4) for t, c in relay.TARGETS.items()},
+            rank_median=float(np.median(rk)), rank_p10=float(np.percentile(rk, 10)),
+            rank_p90=float(np.percentile(rk, 90)),
+            spares_mean=round(float(sim.spares[:, j].mean()), 2),
+            p_loop=round(float((sim.loops[:, j] > 0).mean()), 4),
+            behind_median_s=round(float(np.median(behind[:, j])), 1),
+            exchange_rank=[float(np.median(exchange[:, j, leg])) for leg in range(n_legs)],
+            legs=legs_out))
+    teams.sort(key=lambda t: (-t.p_win, -t.p_podium, t.rank_median))
+    return RelayForecast(
+        race_id=race["race_id"], label=race_label(race["discipline"], race["category"], race["km"]),
+        discipline=race["discipline"], category=race["category"],
+        start=race["start"].strftime("%Y-%m-%dT%H:%M:%SZ"),
+        field_source="provisional" if taken_from else "start_list", lineup_from=taken_from,
+        n_sims=n, generated_at=datetime.now(UTC).isoformat(timespec="seconds"),
+        model_version=RELAY_MODEL_VERSION, teams=teams)
+
+
 def predict_upcoming(now: datetime | None = None, out: Path = OUT) -> dict[str, int]:
     now = now or datetime.now(UTC)
     h = load_history()
@@ -124,19 +174,30 @@ def predict_upcoming(now: datetime | None = None, out: Path = OUT) -> dict[str, 
             skipped += 1
             continue
         written += _write_if_changed(pdir / f"{race['race_id']}.json", f.model_dump())
+    rh = relay.load_relays()
+    relays = rh.races.filter((pl.col("season") == season) & ~pl.col("final")
+                             & (pl.col("start") > now)
+                             & (pl.col("start") < now + timedelta(days=HORIZON_D)))
+    for race in relays.iter_rows(named=True):
+        f = forecast_relay(h, rh, race)
+        if f is None:
+            skipped += 1
+            continue
+        written += _write_if_changed(pdir / f"{race['race_id']}.json", f.model_dump())
     # index: every forecast file of the season (frozen ones included)
     index = []
     for p in sorted(pdir.glob(f"BT{season}*.json")):
         d = json.loads(p.read_text())
-        top = d["athletes"][:3]
+        top = (d.get("teams") or d.get("athletes"))[:3]
         index.append({"race_id": d["race_id"], "label": d["label"], "start": d["start"],
                       "field_source": d["field_source"], "category": d["category"],
+                      "kind": d.get("kind", "individual"),
                       "favourites": [{"name": a["name"], "nat": a["nat"], "p_win": a["p_win"]}
                                      for a in top]})
     index.sort(key=lambda d: d["start"])
     _write_if_changed(pdir / "index.json", {"season": season, "generated_at": None,
                                             "races": index})
-    return {"upcoming": todo.height, "written": written, "no_field_yet": skipped}
+    return {"upcoming": todo.height + relays.height, "written": written, "no_field_yet": skipped}
 
 
 def _relay_backtest(h: History, n: int) -> dict:

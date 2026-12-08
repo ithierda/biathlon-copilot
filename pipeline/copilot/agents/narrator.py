@@ -165,6 +165,8 @@ def narrate_forecasts(client: LLMClient, pdir, now_iso: str, force: bool = False
     version = load_prompt("narrator").version
     stats = {"narrated": 0, "unchanged": 0, "fallback": 0}
     for p in sorted(pdir.glob("BT*.json")):
+        if '"kind":"relay"' in p.read_text():
+            continue  # relay forecasts are published without a text for now
         f = RaceForecast.model_validate_json(p.read_text())
         if f.start <= now_iso:
             continue  # frozen
@@ -186,6 +188,8 @@ def template_client() -> LLMClient:
     def render(user: str) -> str:
         race_facts = user.split("\n\n", 1)[1]
         for p in (OUT / "predictions").glob("BT*.json"):
+            if '"kind":"relay"' in p.read_text():
+                continue
             f = RaceForecast.model_validate_json(p.read_text())
             if facts(f) in race_facts:
                 return template(f).model_dump_json()

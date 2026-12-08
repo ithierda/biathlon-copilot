@@ -273,6 +273,33 @@ def relay_spec(rh: RelayHistory, race: dict) -> tuple[RelaySpec, pl.DataFrame] |
     return RelaySpec(race["discipline"], race["km"], teams), info
 
 
+MIN_TEAMS = 8
+
+
+def lineups(rh: RelayHistory, race: dict) -> tuple[RelaySpec, pl.DataFrame, pl.DataFrame, str | None] | None:
+    """Line-ups to simulate: (spec, teams, legs, race they were taken from or None if official).
+
+    Before the start list is out, each nation is given the line-up of the last finished relay
+    of the same kind (same athletes, same order). Teams are keyed by nation."""
+    src = race
+    got = relay_spec(rh, race)
+    if got is None or len(got[0].teams) < MIN_TEAMS:
+        last = rh.races.filter(pl.col("final") & (pl.col("start") < race["start"])
+                               & (pl.col("discipline") == race["discipline"])
+                               & (pl.col("category") == race["category"])).tail(1)
+        if last.is_empty():
+            return None
+        src = last.row(0, named=True)
+        got = relay_spec(rh, src)
+        if got is None or len(got[0].teams) < MIN_TEAMS:
+            return None
+    spec, info = got
+    nat = dict(zip(info["bib"], info["nat"]))
+    spec = RelaySpec(race["discipline"], race["km"], [(nat[b], ids) for b, ids in spec.teams if b in nat])
+    legs = rh.legs.filter(pl.col("race_id") == src["race_id"])
+    return spec, info, legs, (None if src is race else src["race_id"])
+
+
 def nation_form(rh: RelayHistory, race: dict, nats: list[str]) -> np.ndarray:
     """Naive baseline: rank (1 = best) of each nation by its relay results over the last 365 days
     in the same kind of relay. A nation's score is the mean share of teams it beat."""

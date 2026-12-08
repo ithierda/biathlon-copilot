@@ -1,21 +1,27 @@
 import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { allRaces, AthleteForecast, Calendar, RaceDetail, RaceForecast, useJson } from '../lib/data';
+import { allRaces, Calendar, isRelayForecast, RaceDetail, RaceForecast, RelayForecast, useJson } from '../lib/data';
 import { clock, countdown, dayParis, displayName, distanceKm, fixNames, hourParis, pct, stopsOf, venue } from '../lib/format';
 import { Trace, TraceLegend } from '../components/Trace';
-import { Bar, Go, Head, PageHead, Who } from '../components/ui';
+import { Bar, Go, Head, Interval, PageHead, Who } from '../components/ui';
+import { RelayForecastView } from '../components/RelayForecast';
 
 const FIRST = 15;
 
 export function ForecastPage() {
   const { id = '' } = useParams();
-  const { data, error } = useJson<RaceForecast>(`predictions/${id}.json`);
+  const { data, error } = useJson<RaceForecast | RelayForecast>(`predictions/${id}.json`);
   const cal = useJson<Calendar>('calendar.json');
   const started = data ? new Date(data.start).getTime() <= Date.now() : false;
   const result = useJson<RaceDetail>(started ? `races/${id}.json` : 'calendar.json');
   const [all, setAll] = useState(false);
   if (error) return <p className="empty">Pas de pronostic pour cette course. <Link to="/pronostics">Retour</Link></p>;
   if (!data) return <div className="skeleton" />;
+  const stage = cal.data && allRaces(cal.data).find(r => r.id === id)?.stage;
+  if (isRelayForecast(data)) {
+    return <RelayForecastView data={data} stage={stage || undefined} started={started}
+      results={started && result.data && 'results' in result.data ? result.data.results : []} />;
+  }
 
   const actual = new Map<string, number | string | null>();
   if (started && result.data && 'results' in result.data) {
@@ -25,7 +31,6 @@ export function ForecastPage() {
   const shown = all ? data.athletes : data.athletes.slice(0, FIRST);
   const scale = data.athletes[0]?.p_win ?? 1;
   const n = data.athletes.length;
-  const stage = cal.data && allRaces(cal.data).find(r => r.id === id)?.stage;
   const ex = data.explanation;
   const model = ex ? ex.model.split('/')[0].replace('-GGUF', '') : '';
 
@@ -117,18 +122,5 @@ export function ForecastPage() {
         </p>
       </section>
     </div>
-  );
-}
-
-function Interval({ a, n }: { a: AthleteForecast; n: number }) {
-  const W = 190, x = (r: number) => ((Math.min(r, n) - 1) / Math.max(1, n - 1)) * W;
-  const label = `Entre ${a.rank_p10.toFixed(0)}e et ${a.rank_p90.toFixed(0)}e, médiane ${a.rank_median.toFixed(0)}e`;
-  return (
-    <svg className="interval" viewBox={`0 0 ${W} 16`} role="img" aria-label={label}>
-      <title>{label}</title>
-      <line x1="0" y1="8" x2={W} y2="8" className="interval__axis" />
-      <line x1={x(a.rank_p10)} y1="8" x2={x(a.rank_p90)} y2="8" className="interval__span" />
-      <rect x={x(a.rank_median) - 2} y="1" width="4" height="14" className="interval__median" />
-    </svg>
   );
 }

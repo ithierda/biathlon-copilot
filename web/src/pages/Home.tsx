@@ -101,7 +101,7 @@ function NextRace({ race, fav, now }: { race: R; fav?: Fav; now: number }) {
           <ol className="odds">
             {top.map((f, i) => (
               <li key={f.name}>
-                <Who name={displayName(f.name)} nat={f.nat} />
+                <Who name={isTeam(race.discipline) ? teamName(f.name, f.nat) : displayName(f.name)} nat={f.nat} />
                 <Bar p={f.p_win} scale={top[0].p_win} first={i === 0} />
                 <b>{pct(f.p_win)}</b>
               </li>
@@ -142,7 +142,7 @@ function Programme({ stage, races, favs, nextId }: { stage: Stage; races: Race[]
                     <><Who name={isTeam(r.discipline) ? teamName(win.name, win.nat) : displayName(win.name)} nat={isTeam(r.discipline) ? undefined : win.nat} />
                       <p className="fav__line">vainqueur</p></>
                   ) : f ? (
-                    <><Who name={displayName(f.name)} />
+                    <><Who name={isTeam(r.discipline) ? teamName(f.name, f.nat) : displayName(f.name)} />
                       <p className="fav__line">{f.nat}, victoire {pct(f.p_win)}</p></>
                   ) : <span className="muted">{isTeam(r.discipline) ? 'Relais : pas encore de pronostic' : 'Après la liste de départ'}</span>}
                 </td>

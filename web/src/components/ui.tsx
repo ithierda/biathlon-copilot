@@ -62,3 +62,17 @@ export function PageHead({ crumbs, kicker, title, when, note }: {
     </header>
   );
 }
+
+/** Where a competitor finishes 8 times out of 10 (thick line) and the median rank (red mark). */
+export function Interval({ a, n }: { a: { rank_p10: number; rank_p90: number; rank_median: number }; n: number }) {
+  const W = 190, x = (r: number) => ((Math.min(r, n) - 1) / Math.max(1, n - 1)) * W;
+  const label = `Entre ${a.rank_p10.toFixed(0)}e et ${a.rank_p90.toFixed(0)}e, médiane ${a.rank_median.toFixed(0)}e`;
+  return (
+    <svg className="interval" viewBox={`0 0 ${W} 16`} role="img" aria-label={label}>
+      <title>{label}</title>
+      <line x1="0" y1="8" x2={W} y2="8" className="interval__axis" />
+      <line x1={x(a.rank_p10)} y1="8" x2={x(a.rank_p90)} y2="8" className="interval__span" />
+      <rect x={x(a.rank_median) - 2} y="1" width="4" height="14" className="interval__median" />
+    </svg>
+  );
+}

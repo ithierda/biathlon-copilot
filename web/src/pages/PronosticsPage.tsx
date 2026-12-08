@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 import { Evals, ForecastIndex, Group, useJson } from '../lib/data';
-import { clock, displayName, pct, season, shortDay } from '../lib/format';
+import { clock, displayName, pct, season, shortDay, teamName } from '../lib/format';
 import { Bar, Go, Head, PageHead, Who } from '../components/ui';
 
 export function PronosticsPage() {
@@ -36,11 +36,11 @@ export function PronosticsPage() {
                     <td className="mono" style={{ width: 70 }}>{clock(r.start)}</td>
                     <td>
                       <Link to={`/pronostics/${r.race_id}`} className="race">{r.label}</Link>
-                      {r.field_source === 'provisional' && <p className="fav__line">liste de départ provisoire</p>}
+                      {r.field_source === 'provisional' && <p className="fav__line">{r.kind === 'relay' ? 'compositions provisoires' : 'liste de départ provisoire'}</p>}
                     </td>
                     {r.favourites.slice(0, 3).map((f, i) => (
                       <td key={f.name}>
-                        <Who name={displayName(f.name)} nat={f.nat} />
+                        <Who name={r.kind === 'relay' ? teamName(f.name, f.nat) : displayName(f.name)} nat={f.nat} />
                         <span className="prob" style={{ marginTop: 4 }}><Bar p={f.p_win} scale={r.favourites[0].p_win} first={i === 0} /><b>{pct(f.p_win)}</b></span>
                       </td>
                     ))}
@@ -68,7 +68,7 @@ export function PronosticsPage() {
                   <tr key={r.race_id}>
                     <td className="day muted">{shortDay(r.start)}</td>
                     <td><Link to={`/pronostics/${r.race_id}`} className="race">{r.label}</Link></td>
-                    <td>{r.favourites[0] && <Who name={displayName(r.favourites[0].name)} nat={r.favourites[0].nat} />}</td>
+                    <td>{r.favourites[0] && <Who name={r.kind === 'relay' ? teamName(r.favourites[0].name, r.favourites[0].nat) : displayName(r.favourites[0].name)} nat={r.favourites[0].nat} />}</td>
                     <td className="num mono">{pct(r.favourites[0]?.p_win ?? 0)}</td>
                     <td className="num"><Go to={`/pronostics/${r.race_id}`}>Comparer</Go></td>
                   </tr>
