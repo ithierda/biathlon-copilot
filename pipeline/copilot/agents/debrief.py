@@ -1,7 +1,7 @@
 """Coach agent: after a race, explains one athlete's result in French, from computed facts.
 
 Flow:  facts (Python: ranks, shooting, exact what-if, forecast vs result)
-       -> angle picked by rules (playbooks/debrief.md)  -> LLM writes JSON {title, text}
+       -> angle and title picked by rules (playbooks/debrief.md)  -> LLM writes JSON {text}
        -> verifier checks every number and name -> one retry -> template text.
 
 The LLM computes nothing and decides nothing: it words a reading that is already chosen.
@@ -28,9 +28,31 @@ HOME_NAT = "FRA"        # ...and the best French athlete (the site is written fo
 POSITION = {"P": "couché", "S": "debout"}
 
 
-class Debrief(BaseModel):
-    title: str = Field(min_length=6, max_length=90)
+class DebriefText(BaseModel):
+    """What the LLM writes. The title is not its job: it contradicted the angle too often."""
+
     text: str = Field(min_length=60, max_length=480)
+
+
+class Debrief(DebriefText):
+    title: str = Field(min_length=6, max_length=90)
+
+
+# Titles follow the angle, so they cannot contradict it. Three wordings per angle, picked by
+# rank, so that neighbours in a result list do not share a title. "{e}" is the feminine ending.
+TITLES = {
+    "tir_gagnant": ["Une course construite au tir", "La précision d'abord", "Le tir fait la différence"],
+    "tir_couteux": ["Le tir coûte cher", "Des fautes qui pèsent", "Les fautes font l'écart"],
+    "remontee": ["Une remontée en poursuite", "Des places gagnées en course", "Parti{e} de plus loin"],
+    "ski_porteur": ["Porté{e} par le ski", "Les skis font la différence", "Fort{e} sur les skis"],
+    "ski_en_retrait": ["En retrait sur les skis", "Le ski n'a pas suivi", "Moins vite qu'attendu"],
+    "equilibre": ["Une course équilibrée", "Ski et tir au même niveau", "Du ski et du tir, à parts égales"],
+}
+
+
+def title_for(angle: str, rank: int, female: bool) -> str:
+    options = TITLES[angle]
+    return options[rank % len(options)].format(e="e" if female else "")
 
 
 @dataclass
@@ -201,10 +223,7 @@ def template(s: Subject) -> Debrief:
               f"de {_s(s.field_misses)} fautes.")
     third = (f" Sans faute, toutes choses égales par ailleurs, le classement aurait été : {o(s.clean_rank)}."
              if s.clean_rank and s.clean_rank != s.rank else "")
-    title = {"tir_gagnant": "Une course construite au tir", "tir_couteux": "Le tir coûte cher",
-             "ski_porteur": "Portée par le ski" if s.female else "Porté par le ski",
-             "ski_en_retrait": "En retrait sur les skis", "remontee": "Une remontée en poursuite", "equilibre": "Une course équilibrée"}[s.angle]
-    return Debrief(title=title, text=f"{first} {second}{third}")
+    return Debrief(title=title_for(s.angle, s.rank, s.female), text=f"{first} {second}{third}")
 
 
 # Things the facts never contain: a text that mentions them is making something up.
@@ -253,8 +272,8 @@ def debrief(s: Subject, client: LLMClient | None, other_names: list[str],
         extra = "" if not issues else (
             "\n\nTa réponse précédente a été refusée par le vérificateur : "
             + " ; ".join(issues) + ". Corrige en n'utilisant que les FAITS.")
-        res = client.json_call("coach", prompt, Debrief, record=False, facts=fx + extra)
-        d = res.parsed
+        res = client.json_call("coach", prompt, DebriefText, record=False, facts=fx + extra)
+        d = res.parsed and Debrief(title=title_for(s.angle, s.rank, s.female), text=res.parsed.text)
         issues = [res.log.error or "JSON invalide"] if d is None else check(d, s, fx, other_names)
         res.log.extra = {"race_id": s.race_id, "ibu_id": s.ibu_id, "attempt": attempt, "issues": issues}
         client.record(res.log)

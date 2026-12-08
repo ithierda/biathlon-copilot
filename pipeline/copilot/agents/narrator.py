@@ -41,11 +41,17 @@ def _place(n: int | str) -> str:
     return "1er" if n == 1 else f"{n}e"
 
 
+# The IBU feed is ASCII-only: restore the spellings fans expect. Kept short and explicit;
+# the same list lives in web/src/lib/format.ts for names shown outside generated texts.
+SPELLING = {"OEBERG": "Öberg", "LAEGREID": "Lægreid", "STROEMSHEIM": "Strømsheim", "SOERUM": "Sørum",
+            "KUEHN": "Kühn", "Oceane": "Océane", "Emilien": "Émilien", "Smoerdal": "Smørdal"}
+
+
 def display(name: str) -> str:
     parts = name.split()
     family = [p for p in parts if p.isupper()]
     given = [p for p in parts if p not in family]
-    return " ".join(given + [p.title() for p in family])
+    return " ".join([SPELLING.get(p, p) for p in given] + [SPELLING.get(p, p.title()) for p in family])
 
 
 def family(name: str) -> str:

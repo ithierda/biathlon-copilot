@@ -34,14 +34,19 @@ export function behind(s: number | null): string {
 }
 
 // The IBU feed is ASCII-only: restore the few spellings fans expect.
-const ASCII: Record<string, string> = { OEBERG: 'Öberg', LAEGREID: 'Lægreid' };
+// Same list as SPELLING in pipeline/copilot/agents/narrator.py.
+const ASCII: Record<string, string> = {
+  OEBERG: 'Öberg', LAEGREID: 'Lægreid', STROEMSHEIM: 'Strømsheim', SOERUM: 'Sørum', KUEHN: 'Kühn',
+};
+const GIVEN: Record<string, string> = { Oceane: 'Océane', Emilien: 'Émilien', Smoerdal: 'Smørdal' };
 const VENUE: Record<string, string> = {
   Oestersund: 'Östersund', Otepaa: 'Otepää', 'Nove Mesto na Morave': 'Nové Město',
   'Le Grand Bornand': 'Le Grand-Bornand', 'Antholz-Anterselva': 'Antholz', 'Oslo Holmenkollen': 'Oslo',
 };
 /** Same fix inside a sentence written by the narrator ("Elvira Oeberg (SWE) est…"). */
 export const fixNames = (text: string) =>
-  Object.entries(ASCII).reduce((t, [k, v]) => t.replaceAll(k.charAt(0) + k.slice(1).toLowerCase(), v), text);
+  Object.entries(GIVEN).reduce((t, [k, v]) => t.replaceAll(k, v),
+    Object.entries(ASCII).reduce((t, [k, v]) => t.replaceAll(k.charAt(0) + k.slice(1).toLowerCase(), v), text));
 export const venue = (name: string) => VENUE[name] ?? name;
 
 /** "VITTOZZI Lisa" -> "Lisa Vittozzi" */
@@ -51,7 +56,7 @@ export function displayName(raw: string, team = false): string {
   const family = parts.filter(p => p === p.toUpperCase() && /[A-Z]/.test(p));
   const given = parts.filter(p => !family.includes(p));
   const cap = (w: string) => ASCII[w] ?? w.split('-').map(x => x.charAt(0) + x.slice(1).toLowerCase()).join('-');
-  return [...given, ...family.map(cap)].join(' ');
+  return [...given.map(g => GIVEN[g] ?? g), ...family.map(cap)].join(' ');
 }
 
 export function countdown(iso: string, now = Date.now()): string {

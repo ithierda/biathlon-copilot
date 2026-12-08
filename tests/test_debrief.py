@@ -96,3 +96,19 @@ def test_verifier_rejects_copied_reading_outside_info_and_long_texts():
     assert any("trop long" in i for i in check(long, s, fx, []))
     for x in _race(ROWS):   # the fallback text still passes
         assert check(template(x), x, facts(x), []) == []
+
+
+def test_title_follows_the_angle_and_names_keep_their_accents():
+    from copilot.agents.debrief import TITLES, title_for
+    from copilot.agents.narrator import display
+    from copilot.agents.verifier import _fold
+
+    for x in _race(ROWS):
+        assert template(x).title in [t.format(e="e" if x.female else "") for t in TITLES[x.angle]]
+    assert title_for("ski_porteur", 3, True) == "Portée par le ski"
+    assert title_for("ski_porteur", 3, False) == "Porté par le ski"
+    assert len({title_for("tir_couteux", r, False) for r in (4, 5, 6)}) == 3
+    assert display("LAEGREID Sturla Holm") == "Sturla Holm Lægreid"
+    assert display("MICHELON Oceane") == "Océane Michelon"
+    # the verifier still matches the feed spelling against the restored one
+    assert _fold("LAEGREID") == _fold("Lægreid") and _fold("OEBERG") == _fold("Öberg")

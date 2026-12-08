@@ -3,6 +3,7 @@
 Chaque débrief suit **un seul angle**, choisi par des règles (dans `agents/debrief.py`), jamais par
 le LLM. Le texte de l'angle est donné au modèle comme « lecture du coach » : il le reformule, il
 ne le décide pas. Modifier une lecture ici change le ton des débriefs sans toucher au code.
+Le titre suit lui aussi l'angle (`TITLES` dans `agents/debrief.py`) : le modèle ne l'écrit pas.
 
 ## tir_gagnant
 Course construite au tir : peu ou pas de fautes, nettement moins que le plateau, et un classement final bien meilleur que le rang à ski.

@@ -23,8 +23,12 @@ def numbers_in(text: str) -> list[float]:
     return [_norm_number(m) for m in NUMBER.findall(text)]
 
 
+# "Lægreid" in a text must match "LAEGREID" in the feed, "Öberg" must match "OEBERG".
+_TRANSLIT = str.maketrans({"æ": "ae", "ø": "oe", "ö": "oe", "ü": "ue", "ä": "ae", "å": "aa", "ß": "ss"})
+
+
 def _fold(s: str) -> str:
-    return "".join(c for c in unicodedata.normalize("NFD", s.lower())
+    return "".join(c for c in unicodedata.normalize("NFD", s.lower().translate(_TRANSLIT))
                    if unicodedata.category(c) != "Mn")
 
 

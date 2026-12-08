@@ -23,6 +23,15 @@ de quatre phrases, plus de 480 caractères. Rejoués sur ces 12 textes, les nouv
 refusent 3. Limite connue : les tournures maladroites (« aurait valu une place 1er ») passent
 encore ; aucune règle ne les attrape, c'est le modèle qu'il faut juger là-dessus.
 
+**Relecture des 24 textes en prompt v2 (2026-12-08).** Plus de phrase inventée ni de lecture
+recopiée, mais trois titres contredisaient le texte (« Ski et tir dominants » pour un 16e temps de
+ski). Le titre sort donc du modèle : il est choisi par règle d'après l'angle (trois formulations par
+angle, tirées selon le rang), et le LLM n'écrit plus que `{text}` (prompt v3). Les noms sont remis
+dans leur graphie attendue dès les faits (Lægreid, Öberg, Océane…) au lieu d'être corrigés à
+l'affichage ; le vérificateur plie « æ », « ø », « ö » pour continuer à reconnaître la graphie ASCII
+du flux IBU. Éval du 2026-12-07 sur 24 cas : Qwen3-4B 96 % de textes publiés et 0 % d'appels avec
+un chiffre inventé, contre 79 % / 26 % pour Gemma 3 4B et 75 % / 6 % pour Qwen2.5-3B.
+
 ## D17 · Fiches d'athlètes : des faits calculés, pas de LLM (2026-12-07)
 - **Périmètre** : une fiche par athlète ayant pris le départ d'une course individuelle de la saison (229 au 7 décembre). Les rangs comparent l'athlète à ce plateau, même genre.
 - **Une seule source de niveaux** : la vitesse à ski, le temps au pas de tir et la réussite couché / debout sont les notes du moteur de pronostic (D13), recalculées à la date de l'export. La fiche et le pronostic ne peuvent donc pas se contredire. Ski et pas de tir sont donnés en écart au milieu du plateau.
