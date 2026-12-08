@@ -74,6 +74,8 @@ export const NAT_FR: Record<string, string> = {
   SUI: 'Suisse', FIN: 'Finlande', CZE: 'Tchéquie', SLO: 'Slovénie', POL: 'Pologne', USA: 'États-Unis',
   CAN: 'Canada', EST: 'Estonie', SVK: 'Slovaquie', UKR: 'Ukraine', BEL: 'Belgique', BUL: 'Bulgarie',
   LAT: 'Lettonie', LTU: 'Lituanie', ROU: 'Roumanie', KAZ: 'Kazakhstan', JPN: 'Japon', CHN: 'Chine',
+  AUS: 'Australie', CRO: 'Croatie', DEN: 'Danemark', GBR: 'Grande-Bretagne', GRL: 'Groenland',
+  KOR: 'Corée du Sud', MDA: 'Moldavie',
 };
 
 /** Relay teams come in English from the feed ("NORWAY"): use the nation code instead. */

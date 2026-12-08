@@ -283,3 +283,30 @@ tr.is-edited td { background: var(--area); }
 .debrief__title { font: 700 16px var(--sans); }
 .debrief__text { margin-top: 4px; max-width: 760px; }
 @media (max-width: 960px) { .debrief { flex-direction: column; gap: 6px; } .debrief__who { width: auto; } }
+
+/* Relay: rank of every team at each exchange, and teams unfolding into their legs */
+.relay { overflow-x: auto; padding-top: 14px; }
+.relay svg { display: block; width: 100%; min-width: 720px; height: auto; }
+.relay__grid { stroke: var(--rule); stroke-width: 1; stroke-dasharray: 2 5; }
+.relay__col { font: 600 12px var(--sans); fill: var(--moss); }
+.relay__line { fill: none; stroke: var(--contour); stroke-width: 1; stroke-linejoin: round; }
+.relay__hit { fill: none; stroke: transparent; stroke-width: 12; }
+.relay__dot { fill: var(--contour); }
+.relay__name { font: 500 12px var(--sans); fill: var(--moss); cursor: default; }
+.relay__pos { font-family: var(--mono); }
+.relay__team.is-marked .relay__line, .relay__team.is-hot .relay__line { stroke: var(--ink); stroke-width: 1.75; }
+.relay__team.is-first .relay__line { stroke-width: 3; }
+.relay__team.is-marked .relay__dot, .relay__team.is-hot .relay__dot { fill: var(--ink); }
+.relay__team.is-marked .relay__name, .relay__team.is-hot .relay__name { fill: var(--ink); font-weight: 700; }
+.relay__team.is-hot .relay__line { stroke: var(--red); stroke-width: 2.5; }
+.relay__team.is-hot .relay__dot { fill: var(--red); }
+.fold { all: unset; cursor: pointer; display: inline-flex; align-items: center; gap: 10px; min-height: 36px; }
+.fold__mark { font: 600 15px var(--mono); color: var(--moss); width: 12px; text-align: center; }
+.fold:hover .who, .fold:hover .fold__mark { color: var(--red); }
+.fold:focus-visible { outline: 2px solid var(--red); outline-offset: 3px; }
+.t--relay tr.relay-team td { border-bottom-color: var(--contour); }
+.t--relay tr.relay-team .who { font-weight: 700; }
+.t--relay tr.relay-leg td { height: 38px; font-size: 14px; background: var(--area); }
+.t--relay tr.relay-leg td:first-child { padding-left: 14px; }
+.t--relay tr.relay-leg .who { font-weight: 500; }
+.t--relay td.mono { white-space: nowrap; }

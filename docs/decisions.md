@@ -4,6 +4,25 @@ Chaque choix structurant : le contexte, les options envisagées, la décision et
 
 ---
 
+## D19 · Relais : une page de résultats lue passage par passage, sans LLM (2026-12-08)
+
+**Constat.** L'entrepôt avait déjà tout par relayeur (temps cumulé au passage, tirs, temps de ski),
+mais la page d'un relais n'affichait qu'un tableau d'équipes.
+
+**Décision.** On commence par les résultats, le pronostic des relais viendra ensuite (compositions
+connues la veille seulement, format à part pour le relais mixte simple).
+- `export/relay.py` : pure arithmétique. Temps d'un relais = différence de deux temps cumulés ;
+  place de l'équipe au passage = rang du temps cumulé ; rang du relais et rang à ski calculés
+  parmi les relayeurs du même relais. Le lien équipe-relayeurs se fait par le dossard, pas par
+  l'identifiant (un athlète peut courir pour une autre nation que celle de son identifiant).
+- Page : un graphique du rang de chaque équipe à chaque passage (podium et France en trait plein,
+  les autres en courbes de niveau), puis un tableau où chaque équipe se déplie en ses relayeurs.
+- Le tir d'un relais reste en notation biathlon « tours + pioches » : on sait combien de pioches
+  ont servi, pas quelles balles ont manqué, donc pas de cibles dessinées.
+- Une équipe doublée est arrêtée : sa ligne s'interrompt au dernier passage chronométré.
+
+**Pas fait.** Pronostic, « Et si » et débrief des relais ; relais dans les fiches d'athlètes.
+
 ## D18 · Débriefs : l'agent coach raconte, des règles choisissent l'angle (2026-12-07)
 - **Périmètre** : après chaque course individuelle terminée, un texte pour les six premiers et pour le meilleur Français s'il n'en fait pas partie (7 textes au plus). Le site est écrit pour des fans français : ce choix est assumé et affiché.
 - **Faits calculés en Python** (`agents/debrief.py`) : rang et écart, rang du temps de ski et du temps au pas de tir, fautes par tir, moyenne du plateau, place au départ en poursuite, pronostic d'avant-course quand il existe. Deux faits viennent du « Et si » exact (D15) : ce que les fautes ont coûté en secondes, et le classement sans faute.

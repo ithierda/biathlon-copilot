@@ -3,6 +3,7 @@ import { allRaces, Calendar, RaceDetail, useJson } from '../lib/data';
 import { behind, clock, dayParis, displayName, distanceKm, fr1, raceTime, teamName, venue } from '../lib/format';
 import { TargetLegend, Targets } from '../components/Targets';
 import { RaceDebriefList } from '../components/Debriefs';
+import { RelayChart, RelayTable, relayFacts } from '../components/Relay';
 import { Trace, TraceLegend } from '../components/Trace';
 import { Go, Head, PageHead, Who } from '../components/ui';
 
@@ -16,6 +17,7 @@ export function RacePage() {
   const pos = [...(data.positions ?? '')];
   const ranked = data.results.filter(r => r.rank != null);
   const clean = ranked.filter(r => r.misses === 0).length;
+  const relay = team ? relayFacts(data.results) : null;
   const stage = cal.data && allRaces(cal.data).find(r => r.id === id)?.stage;
   const forecast = cal.data && allRaces(cal.data).find(r => r.id === id)?.forecast;
 
@@ -53,8 +55,29 @@ export function RacePage() {
         </div>
       )}
 
+      {relay && (
+        <div className="split">
+          <section className="split__main">
+            <Head title="Le rang à chaque passage de relais" aside="le podium et la France en trait plein" />
+            <RelayChart teams={data.results} />
+          </section>
+          <section className="split__side" style={{ width: 340, gap: 0 }}>
+            <Head title="Le tir" />
+            <dl className="kv">
+              <div><dt>Équipes classées</dt><dd>{relay.ranked}</dd></div>
+              {relay.lapped > 0 && <div><dt>Équipes doublées</dt><dd>{relay.lapped}</dd></div>}
+              <div><dt>Sans tour de pénalité</dt><dd>{relay.noLoop}</dd></div>
+              <div><dt>Pioches par équipe, en moyenne</dt><dd>{fr1(relay.spares)}</dd></div>
+              <div><dt>Par tir</dt><dd>5 cibles, 3 pioches</dd></div>
+            </dl>
+            <p className="note">Une cible encore debout après les trois pioches vaut un tour de pénalité de 150 m.</p>
+          </section>
+        </div>
+      )}
+
       {!team && <RaceDebriefList raceId={data.id} />}
 
+      {team ? <RelayTable teams={data.results} /> : (
       <section>
         <Head title="Classement" aside={!team ? <TargetLegend /> : undefined} />
         <div className="table-wrap">
@@ -83,6 +106,7 @@ export function RacePage() {
           </table>
         </div>
       </section>
+      )}
     </div>
   );
 }

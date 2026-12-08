@@ -96,7 +96,7 @@ Chiffres au 7 décembre 2026 (58 courses). Ils bougent à chaque course : la pag
 
 Le modèle bat ce classement dans **chaque discipline**, et surtout en poursuite (−27 % pour la victoire), parce que le classement CM ignore les écarts au départ.
 
-**Limites assumées** : les relais ne sont pas encore couverts, et le modèle ignore chutes, abandons, fartage et tactique du dernier tour.
+**Limites assumées** : les relais n'ont pas encore de pronostic, et le modèle ignore chutes, abandons, fartage et tactique du dernier tour.
 
 ---
 
@@ -155,7 +155,7 @@ docs/          décisions (D1–D15) et exploration des données
 ## Feuille de route
 
 - **V1 ✅** collecte, calendrier, tir balle par balle, modèles et simulation, pronostics expliqués par un LLM vérifié, « Et si » simple, rafraîchissement automatique, évaluations publiées.
-- **V2** (en cours) refonte visuelle « Relevé » ✅, fiches d'athlètes ✅, débriefs d'athlètes ✅, relais, météo dans le modèle, extraction des PDF avec repli LLM mesuré.
+- **V2** (en cours) refonte visuelle « Relevé » ✅, fiches d'athlètes ✅, débriefs d'athlètes ✅, résultats des relais ✅, pronostic des relais, météo dans le modèle, extraction des PDF avec repli LLM mesuré.
 - **V3** chat dans le navigateur (WebLLM) avec un routeur évalué, « Et si » en langage naturel, page « Sous le capot ».
 
 ## Sources

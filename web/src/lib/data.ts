@@ -44,6 +44,16 @@ export interface ResultRow {
   wc: number | null;
   hits: (string | null)[] | null; // per bout, '1' = hit, '0' = miss
   loop: number | null; // seconds lost per miss (penalty loop or minute), for « Et si »
+  legs?: RelayLeg[]; // relays only
+}
+
+/** One leg of a relay. `time` is the leg's own time; `position` and `behind` are the team's at the exchange. */
+export interface RelayLeg {
+  leg: number; name: string; id: string;
+  time: number | null; time_rank: number | null;
+  position: number | null; behind: number | null;
+  ski: number | null; ski_rank: number | null;
+  bouts: { loops: number; spares: number }[];
 }
 
 export interface RaceDetail extends Race {
