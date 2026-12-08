@@ -1,4 +1,4 @@
-// The frozen data of one venue (scripts/venue_scene.py) and the stadium's place in it.
+// The frozen data of one venue (scripts/venue_scene.py: IGN LiDAR HD relief and trees, OpenStreetMap features) and the stadium's place in it.
 // World frame: metres, x east, y up, z south, origin at the venue's coordinates.
 // Stadium frame ("local"): X along the firing line, Z from the firing line towards the targets.
 
@@ -9,20 +9,30 @@ export type SceneMeta = {
   near: { size: number; n: number; base: number };
   far: { size: number; n: number; base: number };
   trails: XZ[][]; range: XZ[][]; roads: XZ[][];
-  buildings: { ring: XZ[]; levels: number }[];
+  /** Fine relief under the loop and the stadium; its bounds fall on lines of the near grid. */
+  core?: { x0: number; z0: number; step: number; nx: number; nz: number; base: number };
+  /** How many tree tops follow the grids in the binary file. */
+  trees?: number;
+  /** `h`: measured height above ground (m), when known. */
+  buildings: { ring: XZ[]; levels: number; h?: number }[];
   water: { line: XZ[]; river: boolean }[];
   /** The competition loop traced on the organiser's map (scripts/courses/): the lap, and the branch to the finish. */
   course?: { out: XZ[]; finish: XZ[] };
 };
 
-/** A square grid of values centred on the origin, read with bilinear interpolation. */
+/** A grid of values read with bilinear interpolation: `n` columns over `size` metres, square and centred on the origin by default. */
 export class Field {
-  constructor(readonly size: number, readonly n: number, readonly v: Float32Array) {}
+  constructor(readonly size: number, readonly n: number, readonly v: Float32Array,
+    readonly x0 = -size / 2, readonly z0 = -size / 2, readonly nz = n) {}
   get step() { return this.size / (this.n - 1); }
+  /** How far inside the grid a point is (negative outside). */
+  inside(x: number, z: number): number {
+    return Math.min(x - this.x0, this.x0 + this.size - x, z - this.z0, this.z0 + (this.nz - 1) * this.step - z);
+  }
   at(x: number, z: number): number {
-    const k = (this.n - 1) / this.size, top = this.n - 1.001;
-    const gx = Math.min(Math.max((x + this.size / 2) * k, 0), top);
-    const gz = Math.min(Math.max((z + this.size / 2) * k, 0), top);
+    const k = (this.n - 1) / this.size;
+    const gx = Math.min(Math.max((x - this.x0) * k, 0), this.n - 1.001);
+    const gz = Math.min(Math.max((z - this.z0) * k, 0), this.nz - 1.001);
     const i = Math.floor(gx), j = Math.floor(gz), fx = gx - i, fz = gz - j, r = j * this.n + i;
     const v = this.v;
     return v[r] * (1 - fx) * (1 - fz) + v[r + 1] * fx * (1 - fz) + v[r + this.n] * (1 - fx) * fz + v[r + this.n + 1] * fx * fz;
@@ -35,7 +45,14 @@ export type Frame = {
   local: (x: number, z: number) => XZ;
 };
 
-export type Site = { meta: SceneMeta; near: Field; far: Field; forest: Field; frame: Frame; height: (x: number, z: number) => number };
+export type Site = {
+  meta: SceneMeta; near: Field; far: Field; forest: Field; frame: Frame;
+  /** Fine relief around the loop, when the venue has it. */
+  core: Field | null;
+  /** Tree tops: x, z, height, three numbers each. */
+  trees: Float32Array;
+  height: (x: number, z: number) => number;
+};
 
 // ---- the stadium, in its own frame: regulation sizes, laid out after the organiser's stadium map (D25) ----
 export const LANES = 30;
@@ -63,9 +80,19 @@ export async function loadSite(slug: string): Promise<Site> {
   const near = new Field(meta.near.size, meta.near.n, grid(new Uint16Array(raw, 0, nn), meta.near.base));
   const far = new Field(meta.far.size, meta.far.n, grid(new Uint16Array(raw, nn * 2, fn), meta.far.base));
   const forest = new Field(meta.near.size, meta.near.n, Float32Array.from(new Uint8Array(raw, (nn + fn) * 2, nn), d => d / 255));
-  const frame = stadiumFrame(meta.range[0], near);
+  let at = (nn + fn) * 2 + nn, core: Field | null = null;
+  // these blocks start at any byte, so they are copied out before being read as 16-bit numbers
+  const u16 = (count: number) => new Uint16Array(raw.slice(at, at += count * 2));
+  if (meta.core) {
+    const c = meta.core;
+    core = new Field((c.nx - 1) * c.step, c.nx, Float32Array.from(u16(c.nx * c.nz), d => c.base + d / 100), c.x0, c.z0, c.nz);
+  }
+  const count = meta.trees ?? 0, tx = u16(count), tz = u16(count), th = new Uint8Array(raw, at, count), trees = new Float32Array(count * 3);
+  for (let i = 0; i < count; i++) trees.set([tx[i] / 10 - meta.near.size / 2, tz[i] / 10 - meta.near.size / 2, th[i] / 5], i * 3);
+  const frame = stadiumFrame(meta.range[0], core ?? near);
   settle(near, far, frame);
-  return { meta, near, far, forest, frame, height: (x, z) => near.at(x, z) };
+  if (core) refine(core, near, frame);
+  return { meta, near, far, forest, frame, core, trees, height: (x, z) => (core && core.inside(x, z) >= 0 ? core : near).at(x, z) };
 }
 
 /** Where the stadium sits: along the mapped range's longest edge, targets on the uphill side. */
@@ -99,6 +126,18 @@ function settle(near: Field, far: Field, f: Frame) {
     const [X, Z] = f.local(x, z);
     const out = Math.hypot(Math.max(PAD.x0 - X, 0, X - PAD.x1), Math.max(PAD.z0 - Z, 0, Z - PAD.z1));
     if (out < 60) near.v[r] += (f.y - near.v[r]) * smooth(1 - out / 60);
+  }
+}
+
+/** Flattens the fine relief under the stadium too, and brings its rim onto the near grid so the two meet without a step. */
+function refine(core: Field, near: Field, f: Frame) {
+  for (let j = 0; j < core.nz; j++) for (let i = 0; i < core.n; i++) {
+    const x = core.x0 + i * core.step, z = core.z0 + j * core.step, r = j * core.n + i;
+    const [X, Z] = f.local(x, z);
+    const out = Math.hypot(Math.max(PAD.x0 - X, 0, X - PAD.x1), Math.max(PAD.z0 - Z, 0, Z - PAD.z1));
+    if (out < 60) core.v[r] += (f.y - core.v[r]) * smooth(1 - out / 60);
+    const rim = core.inside(x, z);
+    if (rim < 40) core.v[r] = near.at(x, z) + (core.v[r] - near.at(x, z)) * smooth(rim / 40);
   }
 }
 

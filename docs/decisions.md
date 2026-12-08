@@ -52,7 +52,7 @@ plus saturées, vignette). « Nuit » devient un crépuscule : ciel bleu profond
 éclairée par des lampadaires (les flaques de lumière sont peintes, pas calculées), fenêtres du
 village allumées, neige qui tombe. Seuls les quatre mâts derrière les tribunes portent une
 vraie lumière. 60 images/s de jour dans l'aperçu ; la cadence de nuit n'a pas pu être mesurée
-de façon fiable. Reste à faire : données IGN.
+de façon fiable.
 
 **Biathlètes (8 décembre 2026).** Les figurines en blocs sont remplacées par des biathlètes articulés
 (`web/src/stadium/athletes.ts`) : membres arrondis, skis, bâtons, carabine, posés par quelques articulations
@@ -61,6 +61,17 @@ et l'anneau de pénalité, tir debout et tir couché sur le pas de tir. Les 40 a
 maillages instanciés (2 appels de dessin). Athlètes anonymes, combinaisons aux couleurs inventées : aucun
 visage ni tenue réelle (droit à l'image). Limites : silhouettes stylisées, pas de transition entre ski et
 tir, les tireurs ne bougent pas. Captures 10 et 11 dans `docs/captures/stade/`.
+
+**Données IGN (8 décembre 2026).** Le LiDAR HD de l'IGN couvre tout Le Grand-Bornand (Licence Ouverte 2.0,
+gratuit, mention « IGN » à afficher). `scripts/venue_scene.py` y prend, une fois pour toutes : le relief du
+sol (maille de 2 m sous la boucle et le stade, 1090 × 610 m ; maille de 10 m sur les 3,2 km autour, moyenne
+du 2 m), la hauteur de végétation à 1 m, dont on tire un point par cime d'arbre (4 300 arbres réels près de
+la boucle, puis le plus haut par case de 12 m plus loin, 39 700 en tout) et la part de forêt, et la hauteur
+réelle de chaque bâtiment (les contours restent ceux d'OpenStreetMap). Les montagnes lointaines gardent les
+tuiles publiques. Le fichier binaire passe de 0,3 à 0,9 Mo ; la page n'appelle toujours aucun service.
+Limites : tous les arbres sont dessinés en sapins ; le tracé de la boucle, relevé à la main, n'a pas été
+recalé sur ce relief plus fin ; un arbre qui surplombe un petit toit fausse sa hauteur (plafonnée). Captures
+12 et 13. Cadence : 60 images/s lues dans l'aperçu en vue d'ensemble, à confirmer sur la piste.
 
 ## D24 · Carte de la saison et survol en relief des sites (proposition, 2026-12-08)
 

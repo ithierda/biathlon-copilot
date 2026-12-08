@@ -19,14 +19,14 @@ function noise(x: number, z: number): number {
 
 function grid(field: Field, drop: number, colour: (x: number, z: number, y: number, up: number, out: THREE.Color) => void,
   skip?: (x: number, z: number) => boolean): THREE.BufferGeometry {
-  const { n, size, step } = field, half = size / 2;
-  const pos = new Float32Array(n * n * 3), col = new Float32Array(n * n * 3);
-  for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
+  const { n, nz, step } = field;
+  const pos = new Float32Array(n * nz * 3), col = new Float32Array(n * nz * 3);
+  for (let j = 0; j < nz; j++) for (let i = 0; i < n; i++) {
     const r = (j * n + i) * 3;
-    pos[r] = -half + i * step; pos[r + 1] = field.v[j * n + i] - drop; pos[r + 2] = -half + j * step;
+    pos[r] = field.x0 + i * step; pos[r + 1] = field.v[j * n + i] - drop; pos[r + 2] = field.z0 + j * step;
   }
   const index: number[] = [];
-  for (let j = 0; j < n - 1; j++) for (let i = 0; i < n - 1; i++) {
+  for (let j = 0; j < nz - 1; j++) for (let i = 0; i < n - 1; i++) {
     const a = j * n + i, b = a + 1, c = a + n, d = c + 1;
     if (skip && [a, b, c, d].every(v => skip(pos[v * 3], pos[v * 3 + 2]))) continue;
     index.push(a, c, b, b, c, d);
@@ -36,7 +36,7 @@ function grid(field: Field, drop: number, colour: (x: number, z: number, y: numb
   geo.setIndex(index);
   geo.computeVertexNormals();
   const nor = geo.getAttribute('normal'), tmp = new THREE.Color();
-  for (let v = 0; v < n * n; v++) {
+  for (let v = 0; v < n * nz; v++) {
     colour(pos[v * 3], pos[v * 3 + 2], pos[v * 3 + 1], nor.getY(v), tmp);
     col[v * 3] = tmp.r; col[v * 3 + 1] = tmp.g; col[v * 3 + 2] = tmp.b;
   }
@@ -46,11 +46,14 @@ function grid(field: Field, drop: number, colour: (x: number, z: number, y: numb
 
 export function terrain(site: Site): THREE.Object3D {
   const mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.92, metalness: 0 });
-  const near = new THREE.Mesh(grid(site.near, 0, (x, z, _y, up, out) => {
+  const ground = (x: number, z: number, _y: number, up: number, out: THREE.Color) => {
     out.copy(SNOW).lerp(WOOD_FLOOR, site.forest.at(x, z) * 0.8);
     out.lerp(ROCK, Math.min(Math.max((0.72 - up) * 4, 0), 0.8));
     out.multiplyScalar(0.96 + 0.06 * noise(x / 40, z / 40));
-  }), mat);
+  };
+  // the fine relief replaces the near one where it exists: its rim runs along lines of the near grid
+  const core = site.core;
+  const near = new THREE.Mesh(grid(site.near, 0, ground, core ? (x, z) => core.inside(x, z) > -0.01 : undefined), mat);
   near.receiveShadow = true;
   const inner = site.near.size / 2 - site.far.step * 1.2;
   const far = new THREE.Mesh(grid(site.far, 4, (x, z, y, up, out) => {
@@ -60,6 +63,11 @@ export function terrain(site: Site): THREE.Object3D {
   }, (x, z) => Math.abs(x) < inner && Math.abs(z) < inner), mat);
   const group = new THREE.Group();
   group.add(near, far);
+  if (core) {
+    const fine = new THREE.Mesh(grid(core, 0, ground), mat);
+    fine.receiveShadow = true;
+    group.add(fine);
+  }
   return group;
 }
 
@@ -194,8 +202,11 @@ export function village(site: Site): { walls: THREE.Mesh; windows: THREE.Mesh } 
     const at = (sa: number, sb: number, y: number, grow = 0) =>
       [cx + ux * sa * (hl + grow) + vx * sb * (hw + grow), y, cz + uz * sa * (hl + grow) + vz * sb * (hw + grow)];
     const ys = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([sa, sb]) => { const p = at(sa, sb, 0); return site.height(p[0], p[2]); });
-    const y0 = Math.min(...ys) - 0.5, floors = b.levels || Math.min(Math.max(Math.round(Math.sqrt(hl * hw) / 3.2), 1), 4);
-    const y1 = Math.max(...ys) + floors * 2.8 + 0.4;
+    // measured height when there is one: it is taken high on the roof, so the walls stop below a gable
+    const tall = b.h && b.h > 2 ? Math.max(Math.min(b.h, 3 + 3 * hw) - (hw > 9 ? 0 : hw * 0.4), 2.4) : 0;   // capped: trees overhang small roofs
+    const y0 = Math.min(...ys) - 0.5;
+    const floors = tall ? Math.max(Math.round(tall / 2.8), 1) : b.levels || Math.min(Math.max(Math.round(Math.sqrt(hl * hw) / 3.2), 1), 4);
+    const y1 = Math.max(...ys) + (tall || floors * 2.8 + 0.4);
     const wall = WALLS[Math.floor(rand() * WALLS.length)];
     for (const [sa, sb, ta, tb] of [[-1, -1, 1, -1], [1, -1, 1, 1], [1, 1, -1, 1], [-1, 1, -1, -1]])
       quad(at(sa, sb, y0), at(ta, tb, y0), at(ta, tb, y1), at(sa, sb, y1), wall);
@@ -273,8 +284,24 @@ export function forest(site: Site, course: THREE.CatmullRomCurve3): THREE.Object
       into.push(new THREE.Matrix4().compose(p, q, s));
     }
   };
-  plant(8, 0, 420, close, 1);
-  plant(15, 420, half, away, 1.35);
+  if (site.trees.length) {
+    // measured tree tops: every tree near the loop, the tallest of each 12 m cell further out (drawn wider to fill in)
+    for (let i = 0; i < site.trees.length; i += 3) {
+      const px = site.trees[i], pz = site.trees[i + 1], h = Math.max(site.trees[i + 2], 5), luck = rand(), turn = rand();
+      const [X, Z] = site.frame.local(px, pz);
+      if (X > PAD.x0 - 4 && X < PAD.x1 + 4 && Z > PAD.z0 - 4 && Z < PAD.z1 + 4) continue;
+      const thinned = !site.core || site.core.inside(px, pz) < -150, d = Math.hypot(px - site.frame.ox, pz - site.frame.oz);
+      if (!thinned && keepOff.some(c => (c.x - px) ** 2 + (c.z - pz) ** 2 < 30)) continue;
+      const wide = Math.min(h, 22) * (thinned ? 1.25 : 0.65) * (0.85 + luck * 0.3);
+      p.set(px, site.height(px, pz) - 0.3, pz);
+      q.setFromAxisAngle(up, turn * Math.PI * 2);
+      s.set(wide, h, wide);
+      (d < 420 ? close : away).push(new THREE.Matrix4().compose(p, q, s));
+    }
+  } else {
+    plant(8, 0, 420, close, 1);
+    plant(15, 420, half, away, 1.35);
+  }
   const geo = firGeometry(), mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95, flatShading: true, side: THREE.DoubleSide });
   const group = new THREE.Group();
   for (const [list, shadow] of [[close, true], [away, false]] as const) {

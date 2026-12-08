@@ -121,8 +121,9 @@ export function StadiumPage() {
         mettez en pause pour regarder autour de vous.
       </p>
       <p className="note">
-        Le relief, les forêts, les routes et les bâtiments du village sont réels (tuiles d'altitude publiques, © contributeurs
-        OpenStreetMap). La boucle est celle de 3,3 km du plan de l'organisateur (édition 2021), relevée à la main, à quelques
+        Le relief, les arbres, les routes et les bâtiments du village sont réels : relief mesuré par laser (IGN, LiDAR HD,
+        maille de 2 m autour de la boucle), un sapin par arbre mesuré près de la piste, hauteur réelle des bâtiments,
+        tracés © contributeurs OpenStreetMap. La boucle est celle de 3,3 km du plan de l'organisateur (édition 2021), relevée à la main, à quelques
         mètres près. Le stade suit le plan officiel (pas de tir à 30 couloirs, cibles à 50 m, anneau de 150 m, tribunes) ;
         les détails des installations provisoires sont reconstitués.
       </p>
