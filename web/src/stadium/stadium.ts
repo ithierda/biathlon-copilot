@@ -104,19 +104,6 @@ function person(): THREE.BufferGeometry {
   return mergeGeometries([body, head])!;
 }
 
-/** A skier, facing +Z: legs, torso, head, skis and the rifle on the back. White parts take the suit colour. */
-function skier(): THREE.BufferGeometry {
-  const part = (w: number, h: number, d: number, x: number, y: number, z: number, shade: number) => {
-    const g = new THREE.BoxGeometry(w, h, d).translate(x, y + h / 2, z);
-    g.setAttribute('color', new THREE.BufferAttribute(new Float32Array(g.getAttribute('position').count * 3).fill(shade), 3));
-    return g;
-  };
-  return mergeGeometries([
-    part(0.32, 0.82, 0.24, 0, 0.05, 0, 0.75), part(0.44, 0.6, 0.27, 0, 0.87, 0.03, 1), part(0.21, 0.23, 0.21, 0, 1.49, 0.05, 0.85),
-    part(0.07, 0.04, 1.85, -0.12, 0, 0.1, 0.12), part(0.07, 0.04, 1.85, 0.12, 0, 0.1, 0.12), part(0.06, 0.95, 0.07, 0.08, 0.8, -0.2, 0.1),
-  ])!;
-}
-
 export type Stadium = {
   group: THREE.Group;
   /** Colours the five targets of a lane: white where the shot hit, black otherwise; null resets. */
@@ -335,17 +322,6 @@ export function buildStadium(site: Site): Stadium {
   crowd.castShadow = true;
   group.add(crowd);
 
-  // ---- biathletes on the range ----
-  const shooters = [3, 4, 8, 11, 12, 17, 21, 22, 26, 29];
-  const athletes = new THREE.InstancedMesh(skier(), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.8 }), shooters.length);
-  shooters.forEach((n, i) => {
-    m4.makeRotationY((rand() - 0.5) * 0.2).setPosition(laneX(n), 0.27, FIRE_Z - 1.1);
-    athletes.setMatrixAt(i, m4);
-    athletes.setColorAt(i, tint.setHex(jackets[i % jackets.length]));
-  });
-  athletes.castShadow = true;
-  group.add(athletes);
-
   screen('LE GRAND-BORNAND', 'Stade Sylvie-Becaert · 30 couloirs · 50 m');
   const setNight = (on: boolean) => {
     night.forEach(o => { o.visible = on; });
@@ -368,31 +344,4 @@ export function buildStadium(site: Site): Stadium {
       }
     }),
   };
-}
-
-/** Skiers gliding round the stadium loop and the penalty loop; `tick` moves them. */
-export function skiers(site: Site, course: THREE.CatmullRomCurve3): { mesh: THREE.InstancedMesh; tick: (t: number) => void } {
-  const ring = new THREE.CatmullRomCurve3(penaltyLoop(48).map(([X, Z]) => {
-    const [x, z] = site.frame.world(X, Z);
-    return new THREE.Vector3(x, site.frame.y, z);
-  }), true);
-  const runs = [...Array.from({ length: 28 }, (_, i) => ({ curve: course, at: i / 28 + (i % 3) * 0.006, lift: 0.42 })),
-    { curve: ring, at: 0.1, lift: 0.08 }, { curve: ring, at: 0.62, lift: 0.08 }];
-  const lengths = new Map([[course, course.getLength()], [ring, ring.getLength()]]);
-  const mesh = new THREE.InstancedMesh(skier(), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.8 }), runs.length);
-  const suits = [0xc8102e, 0x1d4e89, 0xf2f2f2, 0xf2a900, 0x3c8dbc, 0x1b6b4a, 0x7a1f3d];
-  const c = new THREE.Color(), p = new THREE.Vector3(), d = new THREE.Vector3(), m = new THREE.Matrix4();
-  runs.forEach((_, i) => mesh.setColorAt(i, c.setHex(suits[i % suits.length])));
-  mesh.castShadow = true; mesh.frustumCulled = false;
-  const tick = (t: number) => {
-    runs.forEach((r, i) => {
-      const u = (r.at + (t * 6.5) / lengths.get(r.curve)!) % 1;
-      r.curve.getPointAt(u, p); r.curve.getTangentAt(u, d);
-      m.makeRotationY(Math.atan2(d.x, d.z)).setPosition(p.x, (r.curve === course ? site.height(p.x, p.z) : p.y) + r.lift, p.z);
-      mesh.setMatrixAt(i, m);
-    });
-    mesh.instanceMatrix.needsUpdate = true;
-  };
-  tick(0);
-  return { mesh, tick };
 }

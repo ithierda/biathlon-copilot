@@ -52,7 +52,15 @@ plus saturées, vignette). « Nuit » devient un crépuscule : ciel bleu profond
 éclairée par des lampadaires (les flaques de lumière sont peintes, pas calculées), fenêtres du
 village allumées, neige qui tombe. Seuls les quatre mâts derrière les tribunes portent une
 vraie lumière. 60 images/s de jour dans l'aperçu ; la cadence de nuit n'a pas pu être mesurée
-de façon fiable. Restent à faire : biathlètes modélisés et animés, données IGN.
+de façon fiable. Reste à faire : données IGN.
+
+**Biathlètes (8 décembre 2026).** Les figurines en blocs sont remplacées par des biathlètes articulés
+(`web/src/stadium/athletes.ts`) : membres arrondis, skis, bâtons, carabine, posés par quelques articulations
+(genou et coude calculés à partir du pied et de la main). Trois poses : pas de patineur animé sur la boucle
+et l'anneau de pénalité, tir debout et tir couché sur le pas de tir. Les 40 athlètes passent par deux
+maillages instanciés (2 appels de dessin). Athlètes anonymes, combinaisons aux couleurs inventées : aucun
+visage ni tenue réelle (droit à l'image). Limites : silhouettes stylisées, pas de transition entre ski et
+tir, les tireurs ne bougent pas. Captures 10 et 11 dans `docs/captures/stade/`.
 
 ## D24 · Carte de la saison et survol en relief des sites (proposition, 2026-12-08)
 

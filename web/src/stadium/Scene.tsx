@@ -6,7 +6,8 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { Finish, Light, Snowfall } from './atmosphere';
 import { courseCurve, courseLights, forest, paths, terrain, village } from './landscape';
-import { ROWS, ROW_D, ROW_H, STAND_BASE, Stadium, buildStadium, skiers } from './stadium';
+import { ROWS, ROW_D, ROW_H, STAND_BASE, Stadium, buildStadium } from './stadium';
+import { athletes } from './athletes';
 import { FIRE_Z, LANES, LANE_W, PENALTY, STAND_Z, Site, TARGET_Z, laneX } from './site';
 
 export type View = 'overview' | 'range' | 'lane' | 'penalty' | 'stand' | 'follow';
@@ -30,8 +31,8 @@ const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2
 function World({ site, course, night, stadiumRef }: { site: Site; course: THREE.CatmullRomCurve3; night: boolean; stadiumRef: MutableRefObject<Stadium | null> }) {
   const world = useMemo(() => {
     const root = new THREE.Group();
-    const stadium = buildStadium(site), homes = village(site), runners = skiers(site, course), lamps = courseLights(site, course);
-    root.add(terrain(site), paths(site, course), forest(site, course), homes.walls, homes.windows, stadium.group, runners.mesh, lamps.group);
+    const stadium = buildStadium(site), homes = village(site), runners = athletes(site, course), lamps = courseLights(site, course);
+    root.add(terrain(site), paths(site, course), forest(site, course), homes.walls, homes.windows, stadium.group, runners.group, lamps.group);
     return { root, stadium, homes, runners, lamps };
   }, [site, course]);
   useEffect(() => {
