@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { lazy, Suspense } from 'react';
 import ReactDOM from 'react-dom/client';
 import { BrowserRouter, Route, Routes } from 'react-router-dom';
 import { Layout } from './components/Layout';
@@ -13,6 +13,9 @@ import { AthletesPage } from './pages/AthletesPage';
 import { AthletePage } from './pages/AthletePage';
 import './styles.css';
 
+// The map library is heavy: loaded only when the map page opens.
+const MapPage = lazy(() => import('./pages/MapPage').then(m => ({ default: m.MapPage })));
+
 if ('serviceWorker' in navigator && import.meta.env.PROD) {
   navigator.serviceWorker.register('/sw.js');
 }
@@ -24,6 +27,7 @@ ReactDOM.createRoot(document.getElementById('root')!).render(
         <Route element={<Layout />}>
           <Route index element={<Home />} />
           <Route path="calendrier" element={<CalendarPage />} />
+          <Route path="carte" element={<Suspense fallback={<div className="skeleton" />}><MapPage /></Suspense>} />
           <Route path="course/:id" element={<RacePage />} />
           <Route path="pronostics" element={<PronosticsPage />} />
           <Route path="pronostics/:id" element={<ForecastPage />} />

@@ -4,6 +4,28 @@ Chaque choix structurant : le contexte, les options envisagées, la décision et
 
 ---
 
+## D24 · Carte de la saison et survol en relief des sites (proposition, 2026-12-08)
+
+**Statut.** Prototype sur `/carte`, pas encore dans le menu : à valider avant d'aller plus loin.
+
+**Idée.** Une carte où l'on se promène d'étape en étape, puis un survol en relief de chaque
+site (la caméra tourne autour du stade), avec les pistes de ski de fond et le pas de tir.
+
+**Choix proposés.**
+- **MapLibre GL** (libre) pour la carte et le relief 3D, chargé seulement quand la page s'ouvre.
+- **Fond de carte** : OpenFreeMap (gratuit, sans clé). **Relief** : tuiles d'altitude publiques
+  (Mapzen sur AWS). Deux services tiers appelés par le navigateur : c'est la première page du
+  site qui n'est pas 100 % statique. Si l'un tombe, seule cette page est touchée.
+- **Stades, pistes et pas de tir** : OpenStreetMap (ODbL, crédité sur la page).
+  `scripts/venue_trails.py` les extrait une fois, dans `web/public/geo/trails.json` (410 ko).
+
+**Limite assumée.** Ce sont les pistes du site, pas le tracé officiel de chaque course : les
+boucles de compétition (2 km, 2,5 km, 3,3 km…) ne sont publiées qu'en PDF d'homologation.
+Un vrai « tour de piste » animé demande de tracer ces boucles à la main, site par site.
+
+**Options écartées.** Leaflet (pas de relief 3D) ; un globe ou une scène Three.js modélisée à
+la main comme les circuits de F1 (très beau, mais un modèle 3D par site à fabriquer).
+
 ## D23 · Fiches d'athlètes : le tir en relais, à part (2026-12-08)
 
 **Constat.** Les fiches (D17) ne comptaient que les courses individuelles. Or un relais se tire
