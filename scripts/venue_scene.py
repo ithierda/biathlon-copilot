@@ -1,0 +1,168 @@
+"""Everything the 3D stadium scene needs for one venue, frozen into the repo (D25).
+
+One-off, run by hand:  uv run python scripts/venue_scene.py "Le Grand Bornand"
+Sources: public elevation tiles (Mapzen terrarium on AWS) for the relief, OpenStreetMap
+(© OpenStreetMap contributors, ODbL) for trails, shooting range, forests, buildings, roads, water.
+Output, in web/public/geo/scene/:
+  <slug>.json  metadata and vector features, in local metres (x east, z south, origin = stadium)
+  <slug>.bin   three grids, row 0 = north: near heights (uint16, decimetres above `near.base`),
+               far heights (same, above `far.base`), forest mask (uint8, 0..255) on the near grid
+The site then loads these two files and calls no third-party service.
+"""
+
+from __future__ import annotations
+
+import io
+import json
+import math
+import re
+import sys
+import unicodedata
+import urllib.request
+from pathlib import Path
+
+import numpy as np
+from PIL import Image, ImageDraw
+
+from venue_trails import AGENT, ROOT, fetch, venues
+
+OUT = ROOT / "web" / "public" / "geo" / "scene"
+TILES = "https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png"
+NEAR = {"size": 3200.0, "n": 321, "zoom": 14}     # 10 m grid around the stadium
+FAR = {"size": 16000.0, "n": 161, "zoom": 11}     # 100 m grid for the mountains on the horizon
+ROADS = {"primary", "secondary", "tertiary", "unclassified", "residential", "service"}
+
+
+def slug(name: str) -> str:
+    plain = unicodedata.normalize("NFKD", name).encode("ascii", "ignore").decode()
+    return re.sub(r"[^a-z0-9]+", "-", plain.lower()).strip("-")
+
+
+class Frame:
+    """Local tangent plane: metres east (x) and south (z) of the stadium."""
+
+    def __init__(self, lat: float, lon: float) -> None:
+        self.lat, self.lon = lat, lon
+        self.kx = 111_320.0 * math.cos(math.radians(lat))
+        self.kz = 111_132.0
+
+    def xz(self, lon: float, lat: float) -> tuple[float, float]:
+        return (lon - self.lon) * self.kx, -(lat - self.lat) * self.kz
+
+    def lonlat(self, x, z):
+        return self.lon + x / self.kx, self.lat - z / self.kz
+
+
+def heights(frame: Frame, size: float, n: int, zoom: int) -> np.ndarray:
+    """An n×n grid of altitudes (m) over a square of `size` metres, sampled from terrarium tiles."""
+    half = size / 2
+    xs = np.linspace(-half, half, n)
+    gx, gz = np.meshgrid(xs, xs)
+    lon, lat = frame.lonlat(gx, gz)
+    scale = 256 * 2 ** zoom
+    px = (lon + 180) / 360 * scale
+    py = (1 - np.log(np.tan(np.radians(lat)) + 1 / np.cos(np.radians(lat))) / math.pi) / 2 * scale
+    tx0, ty0 = int(px.min() // 256), int(py.min() // 256)
+    tx1, ty1 = int((px.max() + 1) // 256), int((py.max() + 1) // 256)
+    mosaic = np.zeros(((ty1 - ty0 + 1) * 256, (tx1 - tx0 + 1) * 256))
+    for ty in range(ty0, ty1 + 1):
+        for tx in range(tx0, tx1 + 1):
+            req = urllib.request.Request(TILES.format(z=zoom, x=tx, y=ty), headers={"User-Agent": AGENT})
+            with urllib.request.urlopen(req, timeout=60) as r:
+                rgb = np.asarray(Image.open(io.BytesIO(r.read())).convert("RGB"), dtype=np.float64)
+            tile = rgb[..., 0] * 256 + rgb[..., 1] + rgb[..., 2] / 256 - 32768
+            mosaic[(ty - ty0) * 256:(ty - ty0 + 1) * 256, (tx - tx0) * 256:(tx - tx0 + 1) * 256] = tile
+    u, v = px - tx0 * 256 - 0.5, py - ty0 * 256 - 0.5
+    u0 = np.clip(np.floor(u).astype(int), 0, mosaic.shape[1] - 2)
+    v0 = np.clip(np.floor(v).astype(int), 0, mosaic.shape[0] - 2)
+    fu, fv = u - u0, v - v0
+    return (mosaic[v0, u0] * (1 - fu) * (1 - fv) + mosaic[v0, u0 + 1] * fu * (1 - fv)
+            + mosaic[v0 + 1, u0] * (1 - fu) * fv + mosaic[v0 + 1, u0 + 1] * fu * fv)
+
+
+def osm(frame: Frame, half: float) -> dict[str, list]:
+    """Ways around the stadium, sorted by what the scene does with them."""
+    w, n = frame.lonlat(-half, -half)
+    e, s = frame.lonlat(half, half)
+    out: dict[str, list] = {k: [] for k in ("trails", "range", "forests", "buildings", "roads", "water")}
+    seen: set[str] = set()
+    for root in fetch((w, s, e, n)):
+        node = {nd.get("id"): frame.xz(float(nd.get("lon")), float(nd.get("lat"))) for nd in root.iter("node")}
+        ways = {}
+        for way in root.iter("way"):
+            pts = [node[nd.get("ref")] for nd in way.findall("nd") if nd.get("ref") in node]
+            ways[way.get("id")] = pts
+            if way.get("id") in seen or len(pts) < 2:
+                continue
+            seen.add(way.get("id"))
+            tags = {t.get("k"): t.get("v") for t in way.findall("tag")}
+            line = [[round(x, 1), round(z, 1)] for x, z in pts]
+            if "nordic" in tags.get("piste:type", ""):
+                out["trails"].append(line)
+            elif tags.get("sport") == "biathlon":
+                out["range"].append(line)
+            elif "building" in tags and len(pts) > 3:
+                levels = tags.get("building:levels", "")
+                out["buildings"].append({"ring": line, "levels": int(levels) if levels.isdigit() else 0})
+            elif tags.get("natural") == "wood" or tags.get("landuse") == "forest":
+                out["forests"].append(line)
+            elif tags.get("highway") in ROADS:
+                out["roads"].append(line)
+            elif tags.get("waterway") in ("river", "stream"):
+                out["water"].append({"line": line, "river": tags["waterway"] == "river"})
+        # forests mapped as multipolygons: keep the outer rings that came whole in this extract
+        for rel in root.iter("relation"):
+            tags = {t.get("k"): t.get("v") for t in rel.findall("tag")}
+            key = "r" + rel.get("id")
+            if key in seen or not (tags.get("natural") == "wood" or tags.get("landuse") == "forest"):
+                continue
+            seen.add(key)
+            for m in rel.findall("member"):
+                pts = ways.get(m.get("ref"), [])
+                if m.get("type") == "way" and m.get("role") != "inner" and len(pts) > 3 and pts[0] == pts[-1]:
+                    out["forests"].append([[round(x, 1), round(z, 1)] for x, z in pts])
+    return out
+
+
+def mask(polys: list, size: float, n: int) -> np.ndarray:
+    """Polygons rasterised on the near grid, softened so the forest edge is not a staircase."""
+    img = Image.new("L", (n * 2, n * 2), 0)
+    draw = ImageDraw.Draw(img)
+    k = (n * 2 - 1) / size
+    for ring in polys:
+        if len(ring) > 3 and ring[0] == ring[-1]:
+            draw.polygon([((x + size / 2) * k, (z + size / 2) * k) for x, z in ring], fill=255)
+    return np.asarray(img.resize((n, n), Image.BILINEAR), dtype=np.uint8)
+
+
+def packed(h: np.ndarray) -> tuple[bytes, float]:
+    base = float(np.floor(h.min()))
+    return np.round((h - base) * 10).astype("<u2").tobytes(), base
+
+
+def main() -> None:
+    name = sys.argv[1] if len(sys.argv) > 1 else "Le Grand Bornand"
+    lat, lon = venues()[name]
+    frame = Frame(lat, lon)
+    near = heights(frame, NEAR["size"], NEAR["n"], NEAR["zoom"])
+    far = heights(frame, FAR["size"], FAR["n"], FAR["zoom"])
+    feats = osm(frame, NEAR["size"] / 2)
+    forest = mask(feats.pop("forests"), NEAR["size"], NEAR["n"])
+    near_b, near_base = packed(near)
+    far_b, far_base = packed(far)
+    OUT.mkdir(parents=True, exist_ok=True)
+    (OUT / f"{slug(name)}.bin").write_bytes(near_b + far_b + forest.tobytes())
+    meta = {"venue": name, "lat": lat, "lon": lon,
+            "near": {"size": NEAR["size"], "n": NEAR["n"], "base": near_base},
+            "far": {"size": FAR["size"], "n": FAR["n"], "base": far_base}, **feats}
+    (OUT / f"{slug(name)}.json").write_text(json.dumps(meta, ensure_ascii=False, separators=(",", ":")))
+    print(f"{name}: relief {near.min():.0f}-{near.max():.0f} m (far up to {far.max():.0f} m), "
+          f"forest {forest.mean() / 2.55:.0f} %, "
+          + ", ".join(f"{len(v)} {k}" for k, v in feats.items()))
+    for ext in ("json", "bin"):
+        p = OUT / f"{slug(name)}.{ext}"
+        print(f"  {p.relative_to(ROOT)}: {p.stat().st_size / 1024:.0f} kB")
+
+
+if __name__ == "__main__":
+    main()
