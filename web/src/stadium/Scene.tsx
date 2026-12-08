@@ -1,6 +1,6 @@
 // The real-time scene: world assembly, day and night lighting, and the camera that glides
 // from one viewpoint to the next and then lets the visitor walk around.
-import { MutableRefObject, useEffect, useMemo, useRef } from 'react';
+import { MutableRefObject, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Canvas, ThreeEvent, useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
@@ -98,7 +98,8 @@ function Light({ site, night }: { site: Site; night: boolean }) {
 }
 
 /** Glides to the chosen viewpoint, then hands the camera to the visitor (drag, wheel, right-drag). */
-function Rig({ site, view, lane, onFps }: { site: Site; view: View; lane: number; onFps: (fps: number, info: { calls: number; triangles: number }) => void }) {
+function Rig({ site, view, lane, onFps, onSlow }: { site: Site; view: View; lane: number; onSlow: () => void;
+  onFps: (fps: number, info: { calls: number; triangles: number }) => void }) {
   const { camera, gl } = useThree();
   const cam = camera as THREE.PerspectiveCamera;
   const controls = useMemo(() => {
@@ -109,7 +110,7 @@ function Rig({ site, view, lane, onFps }: { site: Site; view: View; lane: number
   }, [cam, gl]);
   const move = useRef<{ t: number; dur: number; p0: THREE.Vector3; p1: THREE.Vector3; l0: THREE.Vector3; l1: THREE.Vector3; f0: number; f1: number } | null>(null);
   const first = useRef(true);
-  const meter = useRef({ frames: 0, since: 0 });
+  const meter = useRef({ frames: 0, since: 0, slow: 0 });
 
   useEffect(() => {
     const stop = () => { controls.autoRotate = false; };
@@ -161,6 +162,10 @@ function Rig({ site, view, lane, onFps }: { site: Site; view: View; lane: number
     f.frames++; f.since += dt;
     if (f.since >= 0.5) {
       onFps(Math.round(f.frames / f.since), { calls: state.gl.info.render.calls, triangles: state.gl.info.render.triangles });
+      // a machine that cannot hold the pace gets a lighter image (a paused tab, near 1 image/s, is not one)
+      const rate = f.frames / f.since;
+      f.slow = rate > 10 && rate < 48 ? f.slow + 1 : 0;
+      if (f.slow === 4) onSlow();
       f.frames = 0; f.since = 0;
     }
   });
@@ -205,12 +210,14 @@ export function StadiumScene({ site, night, view, lane, onPick, onFps, stadiumRe
   site: Site; night: boolean; view: View; lane: number; onPick: (lane: number) => void;
   onFps: (fps: number, info: { calls: number; triangles: number }) => void; stadiumRef: MutableRefObject<Stadium | null>;
 }) {
+  const [light, setLight] = useState(false);
+  const onSlow = useCallback(() => setLight(true), []);
   return (
-    <Canvas shadows dpr={[1, 1.5]} camera={{ fov: 42, near: 0.5, far: 34000 }} gl={{ antialias: true, powerPreference: 'high-performance' }}>
+    <Canvas shadows dpr={light ? 1 : [1, 1.5]} camera={{ fov: 42, near: 0.5, far: 34000 }} gl={{ antialias: true, powerPreference: 'high-performance' }}>
       <Light site={site} night={night} />
       <World site={site} night={night} stadiumRef={stadiumRef} />
       <Lanes site={site} lane={lane} active={view === 'lane'} onPick={onPick} />
-      <Rig site={site} view={view} lane={lane} onFps={onFps} />
+      <Rig site={site} view={view} lane={lane} onFps={onFps} onSlow={onSlow} />
     </Canvas>
   );
 }

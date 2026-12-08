@@ -31,6 +31,13 @@ tribunes sont provisoires et absentes d'OpenStreetMap : leur disposition, comme 
 l'anneau de pénalité, est plausible et réglementaire, pas relevée au mètre près.
 L'introduction pré-rendue reste à faire.
 
+**Premier jalon (2026-12-08).** Page `/stade`, hors menu comme `/carte`. Environ un million de
+triangles, une soixantaine d'appels de dessin. Mesuré dans l'aperçu sur un Apple M1 :
+60 images/s en résolution simple, de jour comme de nuit ; non confirmé en résolution Retina
+(l'aperçu plafonnait alors à 30). Si la cadence tombe sous 48 images/s, la page repasse seule
+en résolution simple. Captures dans `docs/captures/stade/`. Les bâtiments réels situés sous
+l'emprise du stade sont retirés, et les routes s'y arrêtent.
+
 ## D24 · Carte de la saison et survol en relief des sites (proposition, 2026-12-08)
 
 **Statut.** Prototype sur `/carte`, pas encore dans le menu : à valider avant d'aller plus loin.
