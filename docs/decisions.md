@@ -84,6 +84,18 @@ officiels). Rendu : pleine résolution de l'écran (jusqu'à 2 pixels par point)
 par paliers (2, 1,5, 1,25, 1) si la cadence passe sous 48 images/s ; ombres deux fois plus fines.
 Limite : ailleurs que le long du hameau, le tracé reste celui relevé à la main. Capture 14.
 
+**Sapins, chalets et neige détaillés (8 décembre 2026).** Annoncé comme « vrais modèles 3D libres de droits » ;
+fait autrement, et pourquoi : la scène compte 39 700 arbres et 1 787 bâtiments aux emprises toutes
+différentes, ce qu'un modèle téléchargé (lourd, de forme fixe) ne permet pas de tenir à 60 images/s. Les
+modèles et les textures sont donc construits par le code (`web/src/stadium/textures.ts`, `landscape.ts`),
+sans rien télécharger ni ajouter au poids du site. Sapins : couronnes de branches tombantes à bord découpé,
+aiguilles et neige posée, 8 étages près de la boucle, 4 au loin. Chalets : rez-de-chaussée crépi, bardage
+bois vertical, balcons, cheminée, toit à débord sous une couche de neige épaisse, encadrements et volets ;
+ils portent maintenant une ombre. Neige : grain fin en relief sur tout le terrain. Limites : pas de
+feuillus, intérieurs absents, détails de menuiserie seulement à moins de 1,1 km du stade. Option non
+retenue pour l'instant : textures photographiques libres (Poly Haven), qui demandent un téléchargement.
+Captures 15 et 16.
+
 ## D24 · Carte de la saison et survol en relief des sites (proposition, 2026-12-08)
 
 **Statut.** Prototype sur `/carte`, pas encore dans le menu : à valider avant d'aller plus loin.

@@ -1,8 +1,8 @@
 // The landscape around the stadium: relief, trails, roads, river, village and forest.
 // Plain three.js builders: each returns objects ready to add to the scene.
 import * as THREE from 'three';
-import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { Field, PAD, Site, XZ, finishRun, lap, rng } from './site';
+import { TIMBER_BASE, firTexture, snowGrain, timberTexture } from './textures';
 
 const SNOW = new THREE.Color(0.93, 0.95, 0.99);
 const ROCK = new THREE.Color(0.42, 0.43, 0.46);
@@ -20,10 +20,11 @@ function noise(x: number, z: number): number {
 function grid(field: Field, drop: number, colour: (x: number, z: number, y: number, up: number, out: THREE.Color) => void,
   skip?: (x: number, z: number) => boolean): THREE.BufferGeometry {
   const { n, nz, step } = field;
-  const pos = new Float32Array(n * nz * 3), col = new Float32Array(n * nz * 3);
+  const pos = new Float32Array(n * nz * 3), col = new Float32Array(n * nz * 3), uv = new Float32Array(n * nz * 2);
   for (let j = 0; j < nz; j++) for (let i = 0; i < n; i++) {
     const r = (j * n + i) * 3;
     pos[r] = field.x0 + i * step; pos[r + 1] = field.v[j * n + i] - drop; pos[r + 2] = field.z0 + j * step;
+    uv[(j * n + i) * 2] = pos[r] / 9; uv[(j * n + i) * 2 + 1] = pos[r + 2] / 9;   // the snow grain repeats every 9 m
   }
   const index: number[] = [];
   for (let j = 0; j < nz - 1; j++) for (let i = 0; i < n - 1; i++) {
@@ -33,6 +34,7 @@ function grid(field: Field, drop: number, colour: (x: number, z: number, y: numb
   }
   const geo = new THREE.BufferGeometry();
   geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  geo.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
   geo.setIndex(index);
   geo.computeVertexNormals();
   const nor = geo.getAttribute('normal'), tmp = new THREE.Color();
@@ -45,7 +47,7 @@ function grid(field: Field, drop: number, colour: (x: number, z: number, y: numb
 }
 
 export function terrain(site: Site): THREE.Object3D {
-  const mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.92, metalness: 0 });
+  const mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.92, metalness: 0, normalMap: snowGrain(), normalScale: new THREE.Vector2(0.45, 0.45) });
   const ground = (x: number, z: number, _y: number, up: number, out: THREE.Color) => {
     out.copy(SNOW).lerp(WOOD_FLOOR, site.forest.at(x, z) * 0.8);
     out.lerp(ROCK, Math.min(Math.max((0.72 - up) * 4, 0), 0.8));
@@ -177,12 +179,18 @@ export function paths(site: Site, course: THREE.CatmullRomCurve3): THREE.Object3
 // ---- village ----
 const WALLS = [[0.36, 0.24, 0.15], [0.43, 0.29, 0.18], [0.3, 0.2, 0.13], [0.5, 0.36, 0.24], [0.8, 0.76, 0.68]];
 
-/** Every mapped building as a chalet: timber walls, a snowy gable roof, windows that light up at night. */
-export function village(site: Site): { walls: THREE.Mesh; windows: THREE.Mesh } {
-  const rand = rng(7), pos: number[] = [], col: number[] = [], win: number[] = [], wcol: number[] = [];
-  const tri = (a: number[], b: number[], c: number[], k: number[]) => { pos.push(...a, ...b, ...c); col.push(...k, ...k, ...k); };
-  const quad = (a: number[], b: number[], c: number[], d: number[], k: number[]) => { tri(a, b, c, k); tri(a, c, d, k); };
-  const roof = [0.93, 0.95, 0.99];
+const SHUTTERS = [[0.2, 0.36, 0.24], [0.5, 0.16, 0.12], [0.3, 0.2, 0.13], [0.22, 0.3, 0.42]];
+const DARK_WOOD = [0.42, 0.29, 0.19], PLASTER = [0.97, 0.95, 0.9];
+
+/** Every mapped building as a chalet: rendered ground floor, timber above, balconies, a thick snowy roof,
+ *  windows with shutters that light up at night. */
+export function village(site: Site): { walls: THREE.Object3D; windows: THREE.Mesh } {
+  const rand = rng(7), pos: number[] = [], col: number[] = [], uvs: number[] = [], snow: number[] = [], win: number[] = [], wcol: number[] = [];
+  // a flat face of 3 or 4 corners, each [x, y, z, u, v]
+  const face = (k: number[], ...c: number[][]) => {
+    for (const i of c.length === 4 ? [0, 1, 2, 0, 2, 3] : [0, 1, 2]) { pos.push(c[i][0], c[i][1], c[i][2]); uvs.push(c[i][3], c[i][4]); col.push(...k); }
+  };
+  const white = (...c: number[][]) => { for (const i of c.length === 4 ? [0, 1, 2, 0, 2, 3] : [0, 1, 2]) snow.push(c[i][0], c[i][1], c[i][2]); };
   for (const b of site.meta.buildings) {
     const ring = b.ring;
     let ax = 1, az = 0, best = 0;
@@ -199,43 +207,96 @@ export function village(site: Site): { walls: THREE.Mesh; windows: THREE.Mesh } 
     const cx = ca * ax + cb * bx, cz = ca * az + cb * bz;
     const [X, Z] = site.frame.local(cx, cz);
     if (hl < 1.5 || hw < 1.5 || (X > PAD.x0 - 6 && X < PAD.x1 + 6 && Z > PAD.z0 - 8 && Z < PAD.z1 + 8)) continue;
-    const at = (sa: number, sb: number, y: number, grow = 0) =>
-      [cx + ux * sa * (hl + grow) + vx * sb * (hw + grow), y, cz + uz * sa * (hl + grow) + vz * sb * (hw + grow)];
-    const ys = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([sa, sb]) => { const p = at(sa, sb, 0); return site.height(p[0], p[2]); });
+    // a point of the building from metres along the ridge (a) and across it (c)
+    const at = (a: number, c: number, y: number) => [cx + ux * a + vx * c, y, cz + uz * a + vz * c];
+    const ys = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([sa, sb]) => { const p = at(sa * hl, sb * hw, 0); return site.height(p[0], p[2]); });
     // measured height when there is one: it is taken high on the roof, so the walls stop below a gable
     const tall = b.h && b.h > 2 ? Math.max(Math.min(b.h, 3 + 3 * hw) - (hw > 9 ? 0 : hw * 0.4), 2.4) : 0;   // capped: trees overhang small roofs
-    const y0 = Math.min(...ys) - 0.5;
+    const y0 = Math.min(...ys) - 0.5, ground = Math.max(...ys);
     const floors = tall ? Math.max(Math.round(tall / 2.8), 1) : b.levels || Math.min(Math.max(Math.round(Math.sqrt(hl * hw) / 3.2), 1), 4);
-    const y1 = Math.max(...ys) + (tall || floors * 2.8 + 0.4);
-    const wall = WALLS[Math.floor(rand() * WALLS.length)];
-    for (const [sa, sb, ta, tb] of [[-1, -1, 1, -1], [1, -1, 1, 1], [1, 1, -1, 1], [-1, 1, -1, -1]])
-      quad(at(sa, sb, y0), at(ta, tb, y0), at(ta, tb, y1), at(sa, sb, y1), wall);
-    if (hw > 9) {   // halls and hotels: flat roof
-      quad(at(-1, -1, y1), at(1, -1, y1), at(1, 1, y1), at(-1, 1, y1), roof);
+    const y1 = ground + (tall || floors * 2.8 + 0.4);
+    const wall = WALLS[Math.floor(rand() * WALLS.length)], gabled = hw <= 9;
+    const sill = floors > 1 ? ground + 2.55 : y0;   // where the rendered ground floor gives way to timber
+    const high = (y: number) => TIMBER_BASE + 0.02 + ((y - sill) / 11) * (1 - TIMBER_BASE - 0.02);
+    const low = (y: number) => Math.max((y - (sill - 3)) / 3, 0.02) * TIMBER_BASE * 0.9;
+    const corner = (a: number, c: number, y: number, run: number, v: number) => [...at(a, c, y), run / 4, v];
+
+    // ---- walls: [a0, c0, a1, c1], going round ----
+    for (const [a0, c0, a1, c1] of [[-hl, -hw, hl, -hw], [hl, -hw, hl, hw], [hl, hw, -hl, hw], [-hl, hw, -hl, -hw]]) {
+      const run = Math.hypot(a1 - a0, c1 - c0);
+      if (sill > y0) face(PLASTER, corner(a0, c0, y0, 0, low(y0)), corner(a1, c1, y0, run, low(y0)), corner(a1, c1, sill, run, low(sill)), corner(a0, c0, sill, 0, low(sill)));
+      face(wall, corner(a0, c0, sill, 0, high(sill)), corner(a1, c1, sill, run, high(sill)), corner(a1, c1, y1, run, high(y1)), corner(a0, c0, y1, 0, high(y1)));
+    }
+
+    // ---- roof ----
+    if (!gabled) {   // halls and hotels: flat roof under a slab of snow
+      const top = y1 + 0.35;
+      white(at(-hl, -hw, top), at(hl, -hw, top), at(hl, hw, top), at(-hl, hw, top));
+      for (const [a0, c0, a1, c1] of [[-hl, -hw, hl, -hw], [hl, -hw, hl, hw], [hl, hw, -hl, hw], [-hl, hw, -hl, -hw]])
+        white(at(a0, c0, y1), at(a1, c1, y1), at(a1, c1, top), at(a0, c0, top));
     } else {
-      const ridge = y1 + hw * 0.55, over = 0.7, eave = y1 - over * 0.55;
-      for (const sa of [-1, 1]) tri(at(sa, -1, y1), at(sa, 1, y1), at(sa, 0, ridge), wall);
-      for (const sb of [-1, 1]) {
-        const reach = hl + over, end = (side: number) => [cx + ux * side * reach, ridge, cz + uz * side * reach];
-        quad(at(-1, sb, eave, over), at(1, sb, eave, over), end(1), end(-1), roof);
+      const over = 0.8, rise = 0.55, ridge = y1 + hw * rise, eave = y1 - over * rise, thick = 0.38, reach = hl + over;
+      for (const sa of [-1, 1]) face(wall, corner(sa * hl, -hw, y1, 0, high(y1)), corner(sa * hl, hw, y1, 2 * hw, high(y1)), corner(sa * hl, 0, ridge, hw, high(ridge)));
+      for (const sc of [-1, 1]) {
+        const out = sc * (hw + over);
+        // rafters' underside in wood, then the snow lying on it, with its edge at the eave and at both gable ends
+        face(DARK_WOOD, corner(-reach, out, eave, 0, 0.5), corner(reach, out, eave, 2 * reach, 0.5), corner(reach, 0, ridge, 2 * reach, 0.6), corner(-reach, 0, ridge, 0, 0.6));
+        white(at(-reach, out, eave + thick), at(reach, out, eave + thick), at(reach, 0, ridge + thick), at(-reach, 0, ridge + thick));
+        white(at(-reach, out, eave + 0.02), at(reach, out, eave + 0.02), at(reach, out, eave + thick), at(-reach, out, eave + thick));
+        for (const sa of [-1, 1]) white(at(sa * reach, out, eave + 0.02), at(sa * reach, 0, ridge + 0.02), at(sa * reach, 0, ridge + thick), at(sa * reach, out, eave + thick));
       }
     }
-    // windows on the two long walls
-    const count = Math.floor((2 * hl) / 3.2);
+
+    // a box of timber in the building's frame: used for balconies and chimneys
+    const box = (k: number[], a0: number, a1: number, c0: number, c1: number, ya: number, yb: number) => {
+      const p = (a: number, c: number, y: number) => corner(a, c, y, a + c, 0.55 + (y - ya) * 0.03);
+      face(k, p(a0, c0, yb), p(a1, c0, yb), p(a1, c1, yb), p(a0, c1, yb));
+      face(k, p(a0, c0, ya), p(a1, c0, ya), p(a1, c1, ya), p(a0, c1, ya));
+      for (const [u0, w0, u1, w1] of [[a0, c0, a1, c0], [a1, c0, a1, c1], [a1, c1, a0, c1], [a0, c1, a0, c0]])
+        face(k, p(u0, w0, ya), p(u1, w1, ya), p(u1, w1, yb), p(u0, w0, yb));
+    };
+    const close = Math.hypot(cx - site.frame.ox, cz - site.frame.oz) < 1100;   // the fine joinery only where it can be seen
+    const front = rand() < 0.5 ? 1 : -1;
+    if (close && gabled && floors > 1 && hl > 3.5) {
+      for (let f = 1; f < floors; f++) {
+        const y = ground + f * 2.8 + 0.85;
+        box(DARK_WOOD, -hl * 0.92, hl * 0.92, front * hw, front * (hw + 1.15), y - 0.14, y);
+        box(DARK_WOOD, -hl * 0.92, hl * 0.92, front * (hw + 1.05), front * (hw + 1.15), y, y + 0.95);
+      }
+    }
+    if (close && gabled && hl > 4) {
+      const a = hl * (0.25 + rand() * 0.3) * (rand() < 0.5 ? 1 : -1), c = -front * hw * 0.4;
+      box([0.78, 0.76, 0.72], a - 0.4, a + 0.4, c - 0.4, c + 0.4, y1, y1 + hw * 0.55 * 0.6 + 1.3);
+    }
+
+    // ---- windows on the two long walls: frame, shutters, and the pane that lights up ----
+    const count = Math.floor((2 * hl) / 3.2), shutter = SHUTTERS[Math.floor(rand() * SHUTTERS.length)];
     for (let f = 0; f < floors; f++) for (let k = 0; k < count; k++) for (const sb of [-1, 1]) {
-      const along = (-1 + (2 * (k + 0.5)) / count) * hl, y = Math.max(...ys) + 1.2 + f * 2.8;
-      const p = (da: number, dy: number) => [cx + ux * (along + da) + vx * sb * (hw + 0.06), y + dy, cz + uz * (along + da) + vz * sb * (hw + 0.06)];
+      const along = (-1 + (2 * (k + 0.5)) / count) * hl, y = ground + 1.2 + f * 2.8;
+      const p = (da: number, dy: number, out = 0.06) => at(along + da, sb * (hw + out), y + dy);
       const lit = rand() < 0.55, glow = lit ? [1, 0.72 + rand() * 0.15, 0.38] : [0.05, 0.06, 0.09];
       win.push(...p(-0.55, 0), ...p(0.55, 0), ...p(0.55, 1.2), ...p(-0.55, 0), ...p(0.55, 1.2), ...p(-0.55, 1.2));
       for (let v = 0; v < 6; v++) wcol.push(...glow);
+      if (!close) continue;
+      const q = (da: number, dy: number, out: number) => [...p(da, dy, out), 0.3, 0.08];
+      face(PLASTER, q(-0.68, -0.12, 0.03), q(0.68, -0.12, 0.03), q(0.68, 1.32, 0.03), q(-0.68, 1.32, 0.03));
+      if (gabled) for (const side of [-1, 1])
+        face(shutter, q(side * 0.7, -0.05, 0.05), q(side * 1.22, -0.05, 0.05), q(side * 1.22, 1.25, 0.05), q(side * 0.7, 1.25, 0.05));
     }
   }
   const geo = new THREE.BufferGeometry();
   geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
   geo.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+  geo.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
   geo.computeVertexNormals();
-  const walls = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.9, side: THREE.DoubleSide }));
-  walls.castShadow = false; walls.receiveShadow = true;
+  const timber = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ map: timberTexture(), vertexColors: true, roughness: 0.9, side: THREE.DoubleSide }));
+  const sgeo = new THREE.BufferGeometry();
+  sgeo.setAttribute('position', new THREE.Float32BufferAttribute(snow, 3));
+  sgeo.computeVertexNormals();
+  const roofs = new THREE.Mesh(sgeo, new THREE.MeshStandardMaterial({ color: 0xf1f5fc, roughness: 0.85, side: THREE.DoubleSide }));
+  timber.castShadow = roofs.castShadow = true; timber.receiveShadow = roofs.receiveShadow = true;
+  const walls = new THREE.Group();
+  walls.add(timber, roofs);
   const wgeo = new THREE.BufferGeometry();
   wgeo.setAttribute('position', new THREE.Float32BufferAttribute(win, 3));
   wgeo.setAttribute('color', new THREE.Float32BufferAttribute(wcol, 3));
@@ -244,24 +305,35 @@ export function village(site: Site): { walls: THREE.Mesh; windows: THREE.Mesh } 
 }
 
 // ---- forest ----
-function firGeometry(): THREE.BufferGeometry {
-  const parts: THREE.BufferGeometry[] = [];
-  const paint = (g: THREE.BufferGeometry, bottom: number[], top: number[], y0: number, y1: number) => {
-    const p = g.getAttribute('position'), c = new Float32Array(p.count * 3);
-    for (let i = 0; i < p.count; i++) {
-      const t = Math.min(Math.max((p.getY(i) - y0) / (y1 - y0), 0), 1);
-      for (let k = 0; k < 3; k++) c[i * 3 + k] = bottom[k] + (top[k] - bottom[k]) * t;
+/** A fir of unit height: rings of drooping boughs, wide at the foot, each one a skirt carrying `firTexture`. */
+function firGeometry(tiers: number, sides: number): THREE.BufferGeometry {
+  const pos: number[] = [], uv: number[] = [], col: number[] = [], index: number[] = [];
+  for (let t = 0; t < tiers; t++) {
+    const f = t / (tiers - 1), rim = 0.3 * (1 - f * 0.84) + 0.015, foot = 0.1 + f * 0.7, top = Math.min(foot + 1.7 / tiers + 0.06, 1) + (t === tiers - 1 ? 0.04 : 0);
+    const base = pos.length / 3, shade = 0.72 + 0.28 * f;   // the lower boughs sit in the shade of the others
+    for (let i = 0; i <= sides; i++) {
+      const a = (i / sides) * Math.PI * 2 + t * 0.9, long = i % 2 ? 0.8 : 1.06;
+      pos.push(Math.cos(a) * rim * 0.1, top, Math.sin(a) * rim * 0.1, Math.cos(a) * rim * long, foot - (i % 2 ? 0 : 0.025), Math.sin(a) * rim * long);
+      uv.push((i / sides) * 2 + t * 0.37, 1, (i / sides) * 2 + t * 0.37, 0);
+      col.push(shade * 0.8, shade * 0.8, shade * 0.8, shade, shade, shade);
+      if (i < sides) index.push(base + i * 2, base + i * 2 + 1, base + i * 2 + 2, base + i * 2 + 2, base + i * 2 + 1, base + i * 2 + 3);
     }
-    g.setAttribute('color', new THREE.BufferAttribute(c, 3));
-    return g;
-  };
-  // three stacked cones, dark at the skirt and snow-dusted at the tip; unit height
-  for (const [y, r, h] of [[0.12, 0.3, 0.45], [0.38, 0.23, 0.38], [0.62, 0.15, 0.38]]) {
-    const cone = new THREE.ConeGeometry(r, h, 7, 1, true).translate(0, y + h / 2, 0);
-    parts.push(paint(cone, [0.04, 0.19, 0.11], [0.78, 0.87, 0.9], y, y + h));
   }
-  parts.push(paint(new THREE.CylinderGeometry(0.035, 0.05, 0.14, 5, 1, true).translate(0, 0.07, 0), [0.22, 0.15, 0.1], [0.22, 0.15, 0.1], 0, 1));
-  return mergeGeometries(parts)!;
+  const trunk = pos.length / 3;   // a bare trunk under the lowest boughs, painted from the darkest corner of the texture
+  for (let i = 0; i <= 5; i++) {
+    const a = (i / 5) * Math.PI * 2;
+    pos.push(Math.cos(a) * 0.022, 0.16, Math.sin(a) * 0.022, Math.cos(a) * 0.03, 0, Math.sin(a) * 0.03);
+    uv.push(0.01, 0.99, 0.01, 0.97);
+    col.push(2.6, 1.5, 1.1, 2.6, 1.5, 1.1);
+    if (i < 5) index.push(trunk + i * 2, trunk + i * 2 + 1, trunk + i * 2 + 2, trunk + i * 2 + 2, trunk + i * 2 + 1, trunk + i * 2 + 3);
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+  geo.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+  geo.setIndex(index);
+  geo.computeVertexNormals();
+  return geo;
 }
 
 /** Firs wherever the map says forest, away from the stadium and the loop. Close ones cast shadows. */
@@ -270,7 +342,7 @@ export function forest(site: Site, course: THREE.CatmullRomCurve3): THREE.Object
   const branch = finishRun(site);
   for (let i = 1; i < branch.length; i++) for (let k = 0; k < 8; k++)
     keepOff.push(new THREE.Vector3(branch[i - 1][0] + ((branch[i][0] - branch[i - 1][0]) * k) / 8, 0, branch[i - 1][1] + ((branch[i][1] - branch[i - 1][1]) * k) / 8));
-  const close: THREE.Matrix4[] = [], away: THREE.Matrix4[] = [];
+  const close: THREE.Matrix4[] = [], near: THREE.Matrix4[] = [], away: THREE.Matrix4[] = [];
   const q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0), s = new THREE.Vector3(), p = new THREE.Vector3();
   const plant = (step: number, from: number, to: number, into: THREE.Matrix4[], scale: number) => {
     for (let z = -half + 20; z < half - 20; z += step) for (let x = -half + 20; x < half - 20; x += step) {
@@ -299,17 +371,23 @@ export function forest(site: Site, course: THREE.CatmullRomCurve3): THREE.Object
       p.set(px, site.height(px, pz) - 0.3, pz);
       q.setFromAxisAngle(up, turn * Math.PI * 2);
       s.set(wide, h, wide);
-      (d < 420 ? close : away).push(new THREE.Matrix4().compose(p, q, s));
+      (thinned ? away : d < 420 ? close : near).push(new THREE.Matrix4().compose(p, q, s));
     }
   } else {
     plant(8, 0, 420, close, 1);
     plant(15, 420, half, away, 1.35);
   }
-  const geo = firGeometry(), mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95, flatShading: true, side: THREE.DoubleSide });
+  // detailed firs where the visitor walks, lighter ones for the slopes; only those by the stadium cast shadows
+  const fine = firGeometry(8, 12), light = firGeometry(4, 8), tint = new THREE.Color();
+  const mat = new THREE.MeshStandardMaterial({ map: firTexture(), alphaTest: 0.5, vertexColors: true, roughness: 0.9, side: THREE.DoubleSide });
   const group = new THREE.Group();
-  for (const [list, shadow] of [[close, true], [away, false]] as const) {
+  for (const [list, geo, shadow] of [[close, fine, true], [near, fine, false], [away, light, false]] as const) {
     const mesh = new THREE.InstancedMesh(geo, mat, list.length);
-    list.forEach((m, i) => mesh.setMatrixAt(i, m));
+    list.forEach((m, i) => {
+      mesh.setMatrixAt(i, m);
+      const v = 0.82 + rand() * 0.3;
+      mesh.setColorAt(i, tint.setRGB(v * (0.95 + rand() * 0.1), v, v * (0.92 + rand() * 0.12)));
+    });
     mesh.castShadow = shadow; mesh.receiveShadow = false;
     mesh.frustumCulled = false;
     group.add(mesh);
