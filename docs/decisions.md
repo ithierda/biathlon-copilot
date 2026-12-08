@@ -4,6 +4,33 @@ Chaque choix structurant : le contexte, les options envisagées, la décision et
 
 ---
 
+## D25 · Scène 3D d'un stade, où l'on se promène (2026-12-08)
+
+**Contexte.** Le survol de D24 a été jugé trop simple. Référence visée : un réel « Choose your
+seat » (Grand Prix d'Abou Dabi) où la caméra descend du circuit entier jusqu'à un siège. Ce
+réel est très probablement fait de vidéo pré-rendue ou générée : on ne s'y déplace pas.
+
+**Options.** (a) scène temps réel dans le navigateur ; (b) séquences pré-rendues enchaînées ;
+(c) un mélange : scène temps réel, plus une introduction pré-rendue.
+
+**Décision.** (c), en commençant par la scène temps réel.
+- **Technique** : Three.js avec React Three Fiber, chargé seulement quand la page s'ouvre.
+- **Premier site** : Le Grand-Bornand (stade Sylvie-Becaert), prochaine étape.
+- **Ambiance** : jour et nuit, avec une bascule.
+- **Modèles** : procéduraux. Relief réel figé une fois dans le dépôt (tuiles d'altitude
+  publiques, lues par `scripts/venue_scene.py`), pistes, forêts et bâtiments tirés
+  d'OpenStreetMap ; tribunes, 30 couloirs, cibles, anneau de pénalité et projecteurs générés
+  par le code. La page n'appelle aucun service tiers.
+
+**Pourquoi.** C'est la seule option où l'on se promène, et elle reste gratuite et statique.
+Les séquences pré-rendues demandent un travail de modélisation par site ; la génération par IA
+est payante et invente la géométrie (pas 30 couloirs).
+
+**Limites assumées.** Rendu « jeu vidéo propre », pas photoréaliste. Au Grand-Bornand les
+tribunes sont provisoires et absentes d'OpenStreetMap : leur disposition, comme celle de
+l'anneau de pénalité, est plausible et réglementaire, pas relevée au mètre près.
+L'introduction pré-rendue reste à faire.
+
 ## D24 · Carte de la saison et survol en relief des sites (proposition, 2026-12-08)
 
 **Statut.** Prototype sur `/carte`, pas encore dans le menu : à valider avant d'aller plus loin.
