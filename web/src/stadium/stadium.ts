@@ -169,7 +169,7 @@ export function buildStadium(site: Site): Stadium {
 
   // ---- start/finish straight ----
   const panels = [INK, WHITE, RED, WHITE, BLUE, WHITE];
-  for (let x = -100, i = 0; x < 72; x += 5, i++) {
+  for (let x = -75, i = 0; x < 75; x += 5, i++) {
     k.box(x + 2.5, 0, STAND_Z + 1.4, 4.9, 0.95, 0.12, panels[i % 6]);
     if (x >= -68 && x < 68) k.box(x + 2.5, 0, TRACK_Z + 6.8, 4.9, 0.95, 0.12, panels[(i + 3) % 6]);
   }
@@ -184,11 +184,11 @@ export function buildStadium(site: Site): Stadium {
       group.add(s);
     }
   };
-  gantry(28, 'ARRIVÉE', RED);
-  gantry(-30, 'DÉPART', BLUE);
+  gantry(-10, 'ARRIVÉE', RED);
+  gantry(9, 'DÉPART', BLUE);
 
   // ---- grandstand: three blocks of stepped rows, commentary cabins behind ----
-  const blocks = [[-58, -21], [-18.5, 18.5], [21, 58]], top = STAND_BASE + ROW_H * ROWS;
+  const blocks = [[-57.5, -13], [-4.8, 31.7], [40.8, 56]], top = STAND_BASE + ROW_H * ROWS;
   const seats: [number, number, number][] = [];
   for (const [x0, x1] of blocks) {
     for (let r = 0; r < ROWS; r++) {
@@ -200,16 +200,16 @@ export function buildStadium(site: Site): Stadium {
     k.box((x0 + x1) / 2, 0.1, STAND_Z + 0.06, x1 - x0, STAND_BASE - 0.1, 0.1, WHITE);
   }
   const cabinZ = STAND_Z - ROWS * ROW_D - 2.4;
-  for (const x of [-13, 13]) k.box(x, 0, cabinZ, 0.4, top + 1.4, 0.4, DARK);
-  k.box(0, top + 1.4, cabinZ, 30, 2.8, 3.6, 0x2b3a44);
-  k.box(0, top + 2.4, cabinZ + 1.82, 29, 1.1, 0.05, 0x9fc4e0);
-  k.box(0, top + 4.2, cabinZ, 30.6, 0.25, 4.2, SNOW);
-  // standing spectators along the west end of the straight
-  for (let x = -126; x < -62; x += 0.6) for (let row = 0; row < 3; row++) if (rand() < 0.8) seats.push([x, 0, STAND_Z + 0.4 - row * 0.7]);
+  for (const x of [-48, -22]) k.box(x, 0, cabinZ, 0.4, top + 1.4, 0.4, DARK);
+  k.box(-35, top + 1.4, cabinZ, 30, 2.8, 3.6, 0x2b3a44);
+  k.box(-35, top + 2.4, cabinZ + 1.82, 29, 1.1, 0.05, 0x9fc4e0);
+  k.box(-35, top + 4.2, cabinZ, 30.6, 0.25, 4.2, SNOW);
+  // standing spectators along the east end of the straight
+  for (let x = 60; x < 100; x += 0.6) for (let row = 0; row < 3; row++) if (rand() < 0.8) seats.push([x, 0, STAND_Z + 0.4 - row * 0.7]);
   // team cabins
   const woods = [0x6b4a2e, 0x7a5636, 0x5c3f27];
   for (let i = 0; i < 10; i++) for (let row = 0; row < 2; row++) {
-    const x = -124 + i * 4.6, z = -70 - row * 8;
+    const x = 80 + i * 4.6, z = -72 - row * 8;
     k.box(x, 0, z, 4, 2.7, 5, woods[(i + row) % 3]);
     k.box(x, 2.7, z, 4.4, 0.3, 5.4, SNOW);
   }
@@ -220,11 +220,12 @@ export function buildStadium(site: Site): Stadium {
     new THREE.MeshStandardMaterial({ map: groomedTexture(), roughness: 0.85, side: THREE.DoubleSide }));
   lane.receiveShadow = true;
   group.add(lane);
-  loop.forEach(([x, z], i) => {
+  loop.forEach(([x, z], i) => {   // markers along the inside edge
     if (i % 4) return;
-    const dx = x - PENALTY.x, dz = z - PENALTY.z, len = Math.hypot(Math.max(Math.abs(dx) - PENALTY.half, 0), dz) || 1;
-    const nx = (Math.sign(dx) * Math.max(Math.abs(dx) - PENALTY.half, 0)) / len, nz = dz / len;
-    k.box(x - nx * 2.9, 0, z - nz * 2.9, 0.12, 0.35, 0.12, RED);
+    const [ax, az] = loop[(i + 95) % 96], [bx, bz] = loop[(i + 1) % 96], len = Math.hypot(bx - ax, bz - az) || 1;
+    let nx = -(bz - az) / len, nz = (bx - ax) / len;
+    if (nx * (PENALTY.x - x) + nz * (PENALTY.z - z) < 0) { nx = -nx; nz = -nz; }
+    k.box(x + nx * 2.9, 0, z + nz * 2.9, 0.12, 0.35, 0.12, RED);
   });
   for (const s of [-1, 1]) k.box(PENALTY.x + s * 3.6, 0, PENALTY.z, 0.1, 2.9, 0.1, DARK);
   const loopSign = sign('ANNEAU DE PÉNALITÉ · 150 m', 7.6, 1.1, '#b8341c', '#ffffff');
@@ -265,7 +266,7 @@ export function buildStadium(site: Site): Stadium {
 
   // ---- video wall ----
   const wall = new THREE.Group();
-  wall.position.set(-60, 0, 8); wall.rotation.y = -0.38;
+  wall.position.set(60, 0, 6); wall.rotation.y = 0.38;
   const wk = new Kit();
   for (const x of [-4.5, 4.5]) wk.box(x, 0, 0.2, 0.5, 4, 0.5, DARK);
   wk.box(0, 4, 0.2, 13.2, 7.7, 0.5, 0x111418);
@@ -295,8 +296,8 @@ export function buildStadium(site: Site): Stadium {
 
   // ---- floodlights ----
   const masts: [number, number, number, number][] = [   // x, z, aim x, aim z
-    [-56, -80, -22, -8], [-19, -80, -8, -40], [19, -80, 8, -40], [56, -80, 22, -8],
-    [-112, -30, -70, -45], [120, -52, 82, -22],
+    [-56, -95, -22, -8], [-19, -95, -8, -48], [19, -95, 8, -48], [56, -95, 22, -8],
+    [-98, -52, -66, -12], [74, -50, 30, -52],
   ];
   const lampMat = new THREE.MeshStandardMaterial({ color: 0xd9dde2, emissive: 0xfff2d6, emissiveIntensity: 0 });
   const lamps = new Kit(), night: THREE.Object3D[] = [];
@@ -372,7 +373,7 @@ export function skiers(site: Site, course: THREE.CatmullRomCurve3): { mesh: THRE
     const [x, z] = site.frame.world(X, Z);
     return new THREE.Vector3(x, site.frame.y, z);
   }), true);
-  const runs = [...Array.from({ length: 11 }, (_, i) => ({ curve: course, at: i / 11 + (i % 3) * 0.013, lift: 0.4 })),
+  const runs = [...Array.from({ length: 28 }, (_, i) => ({ curve: course, at: i / 28 + (i % 3) * 0.006, lift: 0.42 })),
     { curve: ring, at: 0.1, lift: 0.08 }, { curve: ring, at: 0.62, lift: 0.08 }];
   const lengths = new Map([[course, course.getLength()], [ring, ring.getLength()]]);
   const mesh = new THREE.InstancedMesh(skier(), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.8 }), runs.length);

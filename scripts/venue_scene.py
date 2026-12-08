@@ -1,6 +1,7 @@
 """Everything the 3D stadium scene needs for one venue, frozen into the repo (D25).
 
 One-off, run by hand:  uv run python scripts/venue_scene.py "Le Grand Bornand"
+(add --course to refresh only the traced competition loop from scripts/courses/<slug>.json)
 Sources: public elevation tiles (Mapzen terrarium on AWS) for the relief, OpenStreetMap
 (© OpenStreetMap contributors, ODbL) for trails, shooting range, forests, buildings, roads, water.
 Output, in web/public/geo/scene/:
@@ -19,11 +20,9 @@ import re
 import sys
 import unicodedata
 import urllib.request
-from pathlib import Path
 
 import numpy as np
 from PIL import Image, ImageDraw
-
 from venue_trails import AGENT, ROOT, fetch, venues
 
 OUT = ROOT / "web" / "public" / "geo" / "scene"
@@ -135,13 +134,35 @@ def mask(polys: list, size: float, n: int) -> np.ndarray:
     return np.asarray(img.resize((n, n), Image.BILINEAR), dtype=np.uint8)
 
 
+def course(name: str) -> dict:
+    """The competition loop traced by hand on the organiser's map (scripts/courses/), in metres."""
+    path = ROOT / "scripts" / "courses" / f"{slug(name)}.json"
+    if not path.exists():
+        return {}
+    c = json.loads(path.read_text())
+    g, rot = c["georef"], math.radians(c["georef"]["rotation_deg"])
+
+    def world(p: list[float]) -> list[float]:
+        dx, dy = ((p[i] - g["pixel"][i]) / g["pixels_per_metre"] for i in (0, 1))
+        return [round(g["world"][0] + dx * math.cos(rot) + dy * math.sin(rot), 1),
+                round(g["world"][1] - dx * math.sin(rot) + dy * math.cos(rot), 1)]
+
+    return {"course": {"out": [world(p) for p in c["out"]], "finish": [world(p) for p in c["finish"]]}}
+
+
 def packed(h: np.ndarray) -> tuple[bytes, float]:
     base = float(np.floor(h.min()))
     return np.round((h - base) * 10).astype("<u2").tobytes(), base
 
 
 def main() -> None:
-    name = sys.argv[1] if len(sys.argv) > 1 else "Le Grand Bornand"
+    args = [a for a in sys.argv[1:] if not a.startswith("--")]
+    name = args[0] if args else "Le Grand Bornand"
+    if "--course" in sys.argv:   # only refresh the traced loop, without fetching anything
+        path = OUT / f"{slug(name)}.json"
+        path.write_text(json.dumps({**json.loads(path.read_text()), **course(name)}, ensure_ascii=False, separators=(",", ":")))
+        print(f"{path.relative_to(ROOT)}: course updated")
+        return
     lat, lon = venues()[name]
     frame = Frame(lat, lon)
     near = heights(frame, NEAR["size"], NEAR["n"], NEAR["zoom"])
@@ -154,7 +175,7 @@ def main() -> None:
     (OUT / f"{slug(name)}.bin").write_bytes(near_b + far_b + forest.tobytes())
     meta = {"venue": name, "lat": lat, "lon": lon,
             "near": {"size": NEAR["size"], "n": NEAR["n"], "base": near_base},
-            "far": {"size": FAR["size"], "n": FAR["n"], "base": far_base}, **feats}
+            "far": {"size": FAR["size"], "n": FAR["n"], "base": far_base}, **feats, **course(name)}
     (OUT / f"{slug(name)}.json").write_text(json.dumps(meta, ensure_ascii=False, separators=(",", ":")))
     print(f"{name}: relief {near.min():.0f}-{near.max():.0f} m (far up to {far.max():.0f} m), "
           f"forest {forest.mean() / 2.55:.0f} %, "

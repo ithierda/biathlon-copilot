@@ -38,6 +38,16 @@ triangles, une soixantaine d'appels de dessin. Mesuré dans l'aperçu sur un App
 en résolution simple. Captures dans `docs/captures/stade/`. Les bâtiments réels situés sous
 l'emprise du stade sont retirés, et les routes s'y arrêtent.
 
+**Parcours complet (2026-12-08).** Le réel de référence combine une maquette 3D codée et des
+vues générées par IA (Higgsfield, payant) : on garde donc le temps réel pour se promener, et
+les vues générées restent une option à budget. La boucle de 3,3 km et le plan du stade viennent
+de l'invitation aux équipes de l'édition 2021 (plan de l'organisateur). Le tracé est relevé à
+la main dans `scripts/courses/le-grand-bornand.json` et recalé à l'œil sur OpenStreetMap :
+quelques mètres d'erreur, et une boucle de 3,1 km dans la scène contre 3,355 km officiels.
+L'ordre de passage est déduit du plan et du profil, pas confirmé. Mode « Suivre la piste » :
+la caméra parcourt la boucle à hauteur de skieur, avec pause pour regarder autour de soi.
+Restent à faire : biathlètes modélisés et animés, travail de l'image, données IGN.
+
 ## D24 · Carte de la saison et survol en relief des sites (proposition, 2026-12-08)
 
 **Statut.** Prototype sur `/carte`, pas encore dans le menu : à valider avant d'aller plus loin.

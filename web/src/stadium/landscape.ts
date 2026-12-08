@@ -2,7 +2,7 @@
 // Plain three.js builders: each returns objects ready to add to the scene.
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
-import { COURSE, Field, PAD, Site, XZ, rng } from './site';
+import { Field, PAD, Site, XZ, finishRun, lap, rng } from './site';
 
 const SNOW = new THREE.Color(0.9, 0.93, 0.97);
 const ROCK = new THREE.Color(0.42, 0.43, 0.46);
@@ -114,14 +114,14 @@ export function groomedTexture(): THREE.CanvasTexture {
   return t;
 }
 
-/** The centre line of the stadium loop, in world coordinates, closed and smoothed. */
+/** The centre line of the competition loop, in world coordinates, closed and smoothed. */
 export function courseCurve(site: Site): THREE.CatmullRomCurve3 {
-  const pts = COURSE.map(([X, Z]) => { const [x, z] = site.frame.world(X, Z); return new THREE.Vector3(x, site.height(x, z), z); });
+  const pts = lap(site).map(([x, z]) => new THREE.Vector3(x, site.height(x, z), z));
   return new THREE.CatmullRomCurve3(pts, true, 'centripetal');
 }
 
-/** Roads and trails stop at the stadium: during the World Cup it is built over them. */
-function aroundStadium(site: Site, lines: XZ[][]): XZ[][] {
+/** Cuts polylines wherever `hidden` says so: under the stadium, or under the competition loop. */
+function cut(lines: XZ[][], hidden: (x: number, z: number) => boolean): XZ[][] {
   const out: XZ[][] = [];
   for (const line of lines) {
     let run: XZ[] = [];
@@ -130,8 +130,8 @@ function aroundStadium(site: Site, lines: XZ[][]): XZ[][] {
       const [ax, az] = line[i], [bx, bz] = line[Math.min(i + 1, line.length - 1)];
       const cuts = Math.max(1, Math.ceil(Math.hypot(bx - ax, bz - az) / 5));
       for (let k = 0; k < (i < line.length - 1 ? cuts : 1); k++) {
-        const x = ax + ((bx - ax) * k) / cuts, z = az + ((bz - az) * k) / cuts, [X, Z] = site.frame.local(x, z);
-        if (X > PAD.x0 - 4 && X < PAD.x1 + 4 && Z > PAD.z0 - 4 && Z < PAD.z1 + 4) flush(); else run.push([x, z]);
+        const x = ax + ((bx - ax) * k) / cuts, z = az + ((bz - az) * k) / cuts;
+        if (hidden(x, z)) flush(); else run.push([x, z]);
       }
     }
     flush();
@@ -146,16 +146,23 @@ export function paths(site: Site, course: THREE.CatmullRomCurve3): THREE.Object3
     m.receiveShadow = true; m.renderOrder = order;
     group.add(m);
   };
+  const loop = course.getSpacedPoints(1300).map(p => [p.x, p.z] as XZ);
+  // roads and summer paths stop at the stadium, and the paths also where the groomed loop covers them
+  const inStadium = (x: number, z: number) => {
+    const [X, Z] = site.frame.local(x, z);
+    return X > PAD.x0 - 4 && X < PAD.x1 + 4 && Z > PAD.z0 - 4 && Z < PAD.z1 + 4;
+  };
+  const onLoop = (x: number, z: number) => loop.some(p => (p[0] - x) ** 2 + (p[1] - z) ** 2 < 144);
   const flat = (color: number, offset: number) => new THREE.MeshStandardMaterial({
     color, roughness: 0.95, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: offset, polygonOffsetUnits: offset });
-  strip(ribbon(aroundStadium(site, site.meta.roads), 5, site.height, 0.25), flat(0xc3c9d2, -2), 1);
+  strip(ribbon(cut(site.meta.roads, inStadium), 5, site.height, 0.25), flat(0xc3c9d2, -2), 1);
   strip(ribbon(site.meta.water.filter(w => w.river).map(w => w.line), 9, site.height, 0.2), flat(0x4d6a85, -3), 2);
   strip(ribbon(site.meta.water.filter(w => !w.river).map(w => w.line), 2.5, site.height, 0.2), flat(0x6f8aa3, -3), 2);
   const groomed = new THREE.MeshStandardMaterial({ map: groomedTexture(), roughness: 0.85, side: THREE.DoubleSide,
     polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 });
-  strip(ribbon(aroundStadium(site, site.meta.trails), 6, site.height, 0.3), groomed, 3);
-  const loop = course.getSpacedPoints(400).map(p => [p.x, p.z] as XZ);
-  strip(ribbon([loop], 6, site.height, 0.35), groomed, 4);
+  strip(ribbon(cut(site.meta.trails, (x, z) => inStadium(x, z) || onLoop(x, z)), 5, site.height, 0.3), groomed, 3);
+  strip(ribbon([finishRun(site)], 8, site.height, 0.32), groomed, 4);
+  strip(ribbon([loop], 7, site.height, 0.38), groomed, 5);
   return group;
 }
 
@@ -248,7 +255,7 @@ function firGeometry(): THREE.BufferGeometry {
 
 /** Firs wherever the map says forest, away from the stadium and the loop. Close ones cast shadows. */
 export function forest(site: Site, course: THREE.CatmullRomCurve3): THREE.Object3D {
-  const rand = rng(11), half = site.near.size / 2, keepOff = course.getSpacedPoints(260);
+  const rand = rng(11), half = site.near.size / 2, keepOff = course.getSpacedPoints(650);
   const close: THREE.Matrix4[] = [], away: THREE.Matrix4[] = [];
   const q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0), s = new THREE.Vector3(), p = new THREE.Vector3();
   const plant = (step: number, from: number, to: number, into: THREE.Matrix4[], scale: number) => {
@@ -258,7 +265,7 @@ export function forest(site: Site, course: THREE.CatmullRomCurve3): THREE.Object
       if (d < from || d >= to || site.forest.at(px, pz) < 0.35 + luck * 0.4) continue;
       const [X, Z] = site.frame.local(px, pz);
       if (X > PAD.x0 - 12 && X < PAD.x1 + 12 && Z > PAD.z0 - 12 && Z < PAD.z1 + 10) continue;
-      if (d < 700 && keepOff.some(c => (c.x - px) ** 2 + (c.z - pz) ** 2 < 100)) continue;
+      if (d < 1300 && keepOff.some(c => (c.x - px) ** 2 + (c.z - pz) ** 2 < 100)) continue;
       const h = (13 + size * 11) * scale;
       p.set(px, site.height(px, pz) - 0.3, pz);
       q.setFromAxisAngle(up, turn * Math.PI * 2);

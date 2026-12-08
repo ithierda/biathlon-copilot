@@ -340,9 +340,12 @@ tr.is-edited td { background: var(--area); }
 .stage__kicker { font: 0.72rem var(--mono); text-transform: uppercase; letter-spacing: 0.06em; color: var(--moss); }
 .stage__mode { display: flex; gap: 6px; align-items: center; }
 .stage__fps { font: 0.75rem var(--mono); padding: 6px 8px; background: var(--sheet); border: 1px solid var(--rule); min-width: 92px; text-align: right; }
-.stage__views { position: absolute; left: 0; right: 0; bottom: 14px; display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; padding: 0 12px; }
-.stage__lane { position: absolute; left: 0; right: 0; bottom: 62px; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 6px; padding: 0 12px; }
+.stage__bottom { position: absolute; left: 0; right: 0; bottom: 14px; display: flex; flex-direction: column; gap: 8px; pointer-events: none; }
+.stage__bottom button, .stage__bottom [role=status] { pointer-events: auto; }
+.stage__views { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; padding: 0 12px; }
+.stage__lane { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 6px; padding: 0 12px; }
 .stage__verdict { padding: 6px 12px; background: var(--sheet); border: 1px solid var(--red); color: var(--red); font-size: 0.9rem; }
+.stage__where { border-color: var(--ink); color: var(--ink); font-family: var(--mono); font-size: 0.8rem; }
 @media (max-width: 820px) {
   .stage { height: 70vh; }
   .stage__title { font-size: 1rem; }

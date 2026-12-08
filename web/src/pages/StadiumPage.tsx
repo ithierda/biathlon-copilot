@@ -1,16 +1,18 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { PageHead } from '../components/ui';
-import { StadiumScene, View } from '../stadium/Scene';
+import { StadiumScene, Status, View } from '../stadium/Scene';
 import { Stadium } from '../stadium/stadium';
 import { LANES, Site, loadSite } from '../stadium/site';
 
 const VIEWS: { id: View; label: string }[] = [
   { id: 'overview', label: "Vue d'ensemble" },
+  { id: 'follow', label: 'Suivre la piste' },
   { id: 'range', label: 'Pas de tir' },
   { id: 'lane', label: 'Dans un couloir' },
   { id: 'penalty', label: 'Anneau de pénalité' },
   { id: 'stand', label: 'Depuis la tribune' },
 ];
+const SPEEDS = [{ label: 'Allure de course', ms: 7 }, { label: '× 3', ms: 21 }, { label: '× 8', ms: 56 }];
 const HIT_RATE = 0.85;   // roughly the World Cup average on a shooting bout
 
 export function StadiumPage() {
@@ -22,13 +24,17 @@ export function StadiumPage() {
   const [hits, setHits] = useState<boolean[] | null>(null);
   const stadium = useRef<Stadium | null>(null);
   const fps = useRef<HTMLSpanElement>(null);
+  const where = useRef<HTMLSpanElement>(null);
+  const [playing, setPlaying] = useState(true);
+  const [speed, setSpeed] = useState(SPEEDS[1].ms);
   const timers = useRef<number[]>([]);
 
   useEffect(() => { loadSite('le-grand-bornand').then(setSite, () => setFailed(true)); }, []);
   useEffect(() => () => timers.current.forEach(clearTimeout), []);
 
-  const onFps = useCallback((n: number, info: { calls: number; triangles: number }) => {
+  const onFps = useCallback((n: number, info: Status) => {
     if (fps.current) fps.current.textContent = `${n} images/s`;
+    if (where.current) where.current.textContent = `${info.km.toFixed(2).replace('.', ',')} km sur ${info.lapKm.toFixed(1).replace('.', ',')} · ${Math.round(info.altitude)} m`;
     (window as unknown as { __stade?: object }).__stade = { fps: n, ...info };
   }, []);
 
@@ -47,6 +53,7 @@ export function StadiumPage() {
   const go = (v: View) => {
     clear(lane);
     setView(v);
+    if (v === 'follow') setPlaying(true);
     if (v === 'lane') stadium.current?.screen(`COULOIR ${lane}`, 'Stade Sylvie-Becaert · 50 m');
     else stadium.current?.screen('LE GRAND-BORNAND', 'Stade Sylvie-Becaert · 30 couloirs · 50 m');
   };
@@ -68,9 +75,9 @@ export function StadiumPage() {
     <div className="stack">
       <PageHead crumbs={[{ to: '/', label: 'Saison' }, { to: '/carte', label: 'Carte' }, { label: 'Stade en 3D' }]}
         title="Le Grand-Bornand, le stade en 3D" when="stade Sylvie-Becaert"
-        note="Relief réel, pas de tir à 30 couloirs, anneau de pénalité et tribunes : promenez-vous." />
+        note="Relief réel, boucle officielle de 3,3 km, pas de tir à 30 couloirs, anneau de pénalité et tribunes : promenez-vous." />
       <div className={`stage${night ? ' is-night' : ''}`}>
-        {site ? <StadiumScene site={site} night={night} view={view} lane={lane} onPick={pick} onFps={onFps} stadiumRef={stadium} />
+        {site ? <StadiumScene site={site} night={night} view={view} lane={lane} ride={{ playing, speed }} onPick={pick} onFps={onFps} stadiumRef={stadium} />
           : <div className="skeleton stage__wait" />}
         <div className="stage__top">
           <div className="stage__title">
@@ -83,6 +90,7 @@ export function StadiumPage() {
             <span ref={fps} className="stage__fps" aria-hidden="true" />
           </div>
         </div>
+        <div className="stage__bottom">
         {view === 'lane' && (
           <div className="stage__lane">
             <button type="button" className="chip" aria-label="Couloir précédent" onClick={() => pick(lane > 1 ? lane - 1 : LANES)}>‹</button>
@@ -91,20 +99,32 @@ export function StadiumPage() {
             {hits && <span className="stage__verdict" role="status">{verdict(hits)}</span>}
           </div>
         )}
+        {view === 'follow' && (
+          <div className="stage__lane">
+            <button type="button" className="chip is-on" onClick={() => setPlaying(p => !p)}>{playing ? 'Pause' : 'Reprendre'}</button>
+            {SPEEDS.map(v => (
+              <button key={v.ms} type="button" className={`chip${speed === v.ms ? ' is-on' : ''}`} onClick={() => setSpeed(v.ms)}>{v.label}</button>
+            ))}
+            <span ref={where} className="stage__verdict stage__where" role="status" />
+          </div>
+        )}
         <div className="stage__views" role="group" aria-label="Points de vue">
           {VIEWS.map(v => (
             <button key={v.id} type="button" className={`chip${view === v.id ? ' is-on' : ''}`} onClick={() => go(v.id)}>{v.label}</button>
           ))}
         </div>
+        </div>
       </div>
       <p className="note">
         Glissez pour tourner, molette pour zoomer, clic droit (ou deux doigts) pour vous déplacer.
-        Cliquez sur un couloir du pas de tir pour prendre la place du tireur.
+        Cliquez sur un couloir du pas de tir pour prendre la place du tireur. « Suivre la piste » parcourt toute la boucle :
+        mettez en pause pour regarder autour de vous.
       </p>
       <p className="note">
         Le relief, les forêts, les routes et les bâtiments du village sont réels (tuiles d'altitude publiques, © contributeurs
-        OpenStreetMap). Le stade est reconstitué aux dimensions réglementaires (30 couloirs, cibles à 50 m, anneau de 150 m)
-        à l'emplacement du pas de tir : les tribunes y sont provisoires, leur disposition et le tracé de la boucle sont indicatifs.
+        OpenStreetMap). La boucle est celle de 3,3 km du plan de l'organisateur (édition 2021), relevée à la main, à quelques
+        mètres près. Le stade suit le plan officiel (pas de tir à 30 couloirs, cibles à 50 m, anneau de 150 m, tribunes) ;
+        les détails des installations provisoires sont reconstitués.
       </p>
     </div>
   );

@@ -11,6 +11,8 @@ export type SceneMeta = {
   trails: XZ[][]; range: XZ[][]; roads: XZ[][];
   buildings: { ring: XZ[]; levels: number }[];
   water: { line: XZ[]; river: boolean }[];
+  /** The competition loop traced on the organiser's map (scripts/courses/): the lap, and the branch to the finish. */
+  course?: { out: XZ[]; finish: XZ[] };
 };
 
 /** A square grid of values centred on the origin, read with bilinear interpolation. */
@@ -35,16 +37,16 @@ export type Frame = {
 
 export type Site = { meta: SceneMeta; near: Field; far: Field; forest: Field; frame: Frame; height: (x: number, z: number) => number };
 
-// ---- the stadium, in its own frame (regulation sizes; the placement is ours, see D25) ----
+// ---- the stadium, in its own frame: regulation sizes, laid out after the organiser's stadium map (D25) ----
 export const LANES = 30;
 export const LANE_W = 2.75;
 export const FIRE_Z = -30;        // firing line
 export const TARGET_Z = 20;       // 50 m further
 export const RANGE_HALF = (LANES * LANE_W) / 2;
-export const TRACK_Z = -51;       // centre of the start/finish straight
-export const STAND_Z = -60;       // front of the grandstand
-export const PENALTY = { x: 80.5, z: -18, half: 18.65, r: 12 };   // 2 × 37.3 m + 2π × 12 m ≈ 150 m
-export const PAD = { x0: -130, x1: 124, z0: -86, z1: 23 };        // flattened ground
+export const TRACK_Z = -62.5;     // centre of the start/finish straight
+export const STAND_Z = -68.5;     // front of the grandstands
+export const PENALTY = { x: -66, z: -11.6, half: 7.65, r: 19 };   // west of lane 1; 2 × 15.3 m + 2π × 19 m ≈ 150 m
+export const PAD = { x0: -105, x1: 128, z0: -98, z1: 23 };        // flattened ground
 
 /** Lane 1 is on the right of a shooter facing the targets. */
 export const laneX = (lane: number) => -RANGE_HALF + (lane - 0.5) * LANE_W;
@@ -78,7 +80,7 @@ function stadiumFrame(ring: XZ[], ground: Field): Frame {
   const cx = ring.reduce((s, p) => s + p[0], 0) / ring.length, cz = ring.reduce((s, p) => s + p[1], 0) / ring.length;
   if (ground.at(cx + vx * 60, cz + vz * 60) < ground.at(cx - vx * 60, cz - vz * 60)) { vx = -vx; vz = -vz; ux = -ux; uz = -uz; }
   const us = ring.map(p => p[0] * ux + p[1] * uz), vs = ring.map(p => p[0] * vx + p[1] * vz);
-  const u0 = (Math.min(...us) + Math.max(...us)) / 2, v0 = Math.max(...vs) - TARGET_Z - 2;
+  const u0 = (Math.min(...us) + Math.max(...us)) / 2, v0 = Math.min(...vs) + 11 - FIRE_Z;   // the firing line runs just inside the mapped range's lower edge
   const ox = u0 * ux + v0 * vx, oz = u0 * uz + v0 * vz;
   const world = (X: number, Z: number): XZ => [ox + X * ux + Z * vx, oz + X * uz + Z * vz];
   const local = (x: number, z: number): XZ => [(x - ox) * ux + (z - oz) * uz, (x - ox) * vx + (z - oz) * vz];
@@ -100,26 +102,30 @@ function settle(near: Field, far: Field, f: Frame) {
   }
 }
 
-/** The stadium loop, in the stadium frame: out of the range to the east, back along the grandstand. */
-export const COURSE: XZ[] = [
-  [-60, -35.4], [0, -35.4], [48, -35.4], [72, -37], [114, -38], [170, -36], [240, -30], [286, -48], [300, -84],
-  [262, -110], [200, -98], [146, -97], [116, -80], [97, -58], [74, TRACK_Z], [0, TRACK_Z], [-70, TRACK_Z],
-  [-84, -48.5], [-88.5, -43], [-84, -37.5], [-72, -35.4],
-];
+/** The way through the stadium, in its frame: in from the east along the firing line, out past the penalty loop. */
+const STADIUM_RUN: XZ[] = [[54, -20], [47, -31], [36, -34.5], [0, -34.5], [-42, -34.5], [-54, -38], [-64, -46], [-73, -55], [-79, -66], [-76, -78]];
 
-/** The penalty loop's centre line, a 150 m oval. */
+/** One lap of the competition loop, in world coordinates: the stadium run, then the traced course. */
+export function lap(site: Pick<Site, 'meta' | 'frame'>): XZ[] {
+  const traced = site.meta.course?.out ?? [];
+  return [...STADIUM_RUN.map(([X, Z]) => site.frame.world(X, Z)), ...traced.slice(1, -2)];
+}
+
+/** The branch that leaves the lap for the finish, then the start/finish straight. */
+export function finishRun(site: Pick<Site, 'meta' | 'frame'>): XZ[] {
+  return [...(site.meta.course?.finish ?? []), ...[[40, TRACK_Z], [-66, TRACK_Z], [-79, -66]].map(([X, Z]) => site.frame.world(X, Z))];
+}
+
+/** The penalty loop's centre line, a 150 m oval whose long side runs towards the targets. */
 export function penaltyLoop(steps = 96): XZ[] {
   const { x, z, half, r } = PENALTY, per = 4 * half + 2 * Math.PI * r, out: XZ[] = [];
   for (let i = 0; i < steps; i++) {
-    let d = (i / steps) * per;
-    if (d < 2 * half) { out.push([x - half + d, z - r]); continue; }
-    d -= 2 * half;
-    if (d < Math.PI * r) { const a = d / r - Math.PI / 2; out.push([x + half + Math.cos(a) * r, z + Math.sin(a) * r]); continue; }
-    d -= Math.PI * r;
-    if (d < 2 * half) { out.push([x + half - d, z + r]); continue; }
-    d -= 2 * half;
-    const a = d / r + Math.PI / 2;
-    out.push([x - half + Math.cos(a) * r, z + Math.sin(a) * r]);
+    let d = (i / steps) * per, along: number, across: number;
+    if (d < 2 * half) { along = -half + d; across = -r; }
+    else if ((d -= 2 * half) < Math.PI * r) { const a = d / r - Math.PI / 2; along = half + Math.cos(a) * r; across = Math.sin(a) * r; }
+    else if ((d -= Math.PI * r) < 2 * half) { along = half - d; across = r; }
+    else { const a = (d - 2 * half) / r + Math.PI / 2; along = -half + Math.cos(a) * r; across = Math.sin(a) * r; }
+    out.push([x + across, z + along]);
   }
   return out;
 }

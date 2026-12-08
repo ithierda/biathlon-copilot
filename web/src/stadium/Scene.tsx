@@ -9,7 +9,9 @@ import { courseCurve, forest, paths, terrain, village } from './landscape';
 import { ROWS, ROW_D, ROW_H, STAND_BASE, Stadium, buildStadium, skiers } from './stadium';
 import { FIRE_Z, LANES, LANE_W, PENALTY, STAND_Z, Site, TARGET_Z, laneX, rng } from './site';
 
-export type View = 'overview' | 'range' | 'lane' | 'penalty' | 'stand';
+export type View = 'overview' | 'range' | 'lane' | 'penalty' | 'stand' | 'follow';
+export type Ride = { playing: boolean; speed: number };
+export type Status = { calls: number; triangles: number; km: number; lapKm: number; altitude: number };
 type Shot = { pos: [number, number, number]; look: [number, number, number]; fov: number };
 
 /** Viewpoints in the stadium frame (X along the firing line, Z towards the targets, Y above the snow). */
@@ -17,21 +19,21 @@ function shot(view: View, lane: number): Shot {
   switch (view) {
     case 'range': return { pos: [-10, 19, STAND_Z - 9], look: [0, 1, 6], fov: 42 };
     case 'lane': return { pos: [laneX(lane), 1.7, FIRE_Z + 0.4], look: [laneX(lane), 1.05, TARGET_Z], fov: 5.5 };
-    case 'penalty': return { pos: [PENALTY.x + 40, 27, PENALTY.z - 46], look: [PENALTY.x, 0, PENALTY.z], fov: 40 };
-    case 'stand': return { pos: [6, STAND_BASE + ROW_H * (ROWS - 4) + 1.25, STAND_Z - (ROWS - 4.5) * ROW_D], look: [0, 1.5, 0], fov: 58 };
+    case 'penalty': return { pos: [PENALTY.x - 42, 30, PENALTY.z - 56], look: [PENALTY.x, 0, PENALTY.z], fov: 40 };
+    case 'stand': return { pos: [-30, STAND_BASE + ROW_H * (ROWS - 4) + 1.25, STAND_Z - (ROWS - 4.5) * ROW_D], look: [-8, 1.5, 0], fov: 58 };
     default: return { pos: [-230, 150, -470], look: [0, 25, 0], fov: 42 };
   }
 }
 
 const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
 
-function World({ site, night, stadiumRef }: { site: Site; night: boolean; stadiumRef: MutableRefObject<Stadium | null> }) {
+function World({ site, course, night, stadiumRef }: { site: Site; course: THREE.CatmullRomCurve3; night: boolean; stadiumRef: MutableRefObject<Stadium | null> }) {
   const world = useMemo(() => {
-    const root = new THREE.Group(), course = courseCurve(site);
+    const root = new THREE.Group();
     const stadium = buildStadium(site), homes = village(site), runners = skiers(site, course);
     root.add(terrain(site), paths(site, course), forest(site, course), homes.walls, homes.windows, stadium.group, runners.mesh);
     return { root, stadium, homes, runners };
-  }, [site]);
+  }, [site, course]);
   useEffect(() => {
     stadiumRef.current = world.stadium;
     return () => {
@@ -98,8 +100,8 @@ function Light({ site, night }: { site: Site; night: boolean }) {
 }
 
 /** Glides to the chosen viewpoint, then hands the camera to the visitor (drag, wheel, right-drag). */
-function Rig({ site, view, lane, onFps, onSlow }: { site: Site; view: View; lane: number; onSlow: () => void;
-  onFps: (fps: number, info: { calls: number; triangles: number }) => void }) {
+function Rig({ site, course, view, lane, ride, onFps, onSlow }: { site: Site; course: THREE.CatmullRomCurve3; view: View; lane: number; ride: Ride;
+  onSlow: () => void; onFps: (fps: number, info: Status) => void }) {
   const { camera, gl } = useThree();
   const cam = camera as THREE.PerspectiveCamera;
   const controls = useMemo(() => {
@@ -110,6 +112,17 @@ function Rig({ site, view, lane, onFps, onSlow }: { site: Site; view: View; lane
   }, [cam, gl]);
   const move = useRef<{ t: number; dur: number; p0: THREE.Vector3; p1: THREE.Vector3; l0: THREE.Vector3; l1: THREE.Vector3; f0: number; f1: number } | null>(null);
   const first = useRef(true);
+  const along = useRef(0);   // where the ride is on the lap, 0..1
+  const lapLength = useMemo(() => course.getLength(), [course]);
+  // the rider's eye and what it looks at, a little ahead on the loop
+  const rider = useMemo(() => {
+    const p = new THREE.Vector3(), a = new THREE.Vector3();
+    return (u: number) => {
+      course.getPointAt(u, p); course.getPointAt((u + 24 / lapLength) % 1, a);
+      p.y = site.height(p.x, p.z) + 2.3; a.y = site.height(a.x, a.z) + 1.5;
+      return { eye: p, ahead: a };
+    };
+  }, [course, lapLength, site]);
   const meter = useRef({ frames: 0, since: 0, slow: 0 });
 
   useEffect(() => {
@@ -123,7 +136,8 @@ function Rig({ site, view, lane, onFps, onSlow }: { site: Site; view: View; lane
       const [x, z] = site.frame.world(p[0], p[2]);
       return new THREE.Vector3(x, site.frame.y + p[1], z);
     };
-    const p1 = at(s.pos), l1 = at(s.look);
+    let p1 = at(s.pos), l1 = at(s.look);
+    if (view === 'follow') { const r = rider(along.current); p1 = r.eye.clone(); l1 = r.ahead.clone(); s.fov = 62; }
     const still = first.current || window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     first.current = false;
     controls.autoRotate = false;
@@ -137,7 +151,7 @@ function Rig({ site, view, lane, onFps, onSlow }: { site: Site; view: View; lane
     move.current = { t: 0, dur: Math.min(Math.max(dist / 150, 1.5), 3.6), p0: cam.position.clone(), p1,
       l0: controls.target.clone(), l1, f0: cam.fov, f1: s.fov };
     controls.enabled = false;
-  }, [view, lane, site, cam, controls]);
+  }, [view, lane, site, cam, controls, rider]);
 
   useFrame((state, dt) => {
     const m = move.current;
@@ -152,7 +166,15 @@ function Rig({ site, view, lane, onFps, onSlow }: { site: Site; view: View; lane
       cam.updateProjectionMatrix();
       cam.lookAt(controls.target);
       if (m.t === 1) { move.current = null; controls.enabled = true; controls.autoRotate = view === 'overview'; }
+    } else if (view === 'follow' && ride.playing) {
+      // riding the loop: the camera glides along the centre line; pausing hands it back to the visitor
+      along.current = (along.current + (dt * ride.speed) / lapLength) % 1;
+      const r = rider(along.current), k = 1 - Math.exp(-dt * 5);
+      cam.position.lerp(r.eye, k); controls.target.lerp(r.ahead, k);
+      cam.lookAt(controls.target);
+      controls.enabled = false;
     } else {
+      controls.enabled = true;
       controls.rotateSpeed = controls.panSpeed = Math.min(cam.fov / 42, 1);
       controls.update();
       const floor = site.height(cam.position.x, cam.position.z) + 1.3;   // never under the snow
@@ -161,7 +183,8 @@ function Rig({ site, view, lane, onFps, onSlow }: { site: Site; view: View; lane
     const f = meter.current;
     f.frames++; f.since += dt;
     if (f.since >= 0.5) {
-      onFps(Math.round(f.frames / f.since), { calls: state.gl.info.render.calls, triangles: state.gl.info.render.triangles });
+      onFps(Math.round(f.frames / f.since), { calls: state.gl.info.render.calls, triangles: state.gl.info.render.triangles,
+        km: (along.current * lapLength) / 1000, lapKm: lapLength / 1000, altitude: site.height(cam.position.x, cam.position.z) });
       // a machine that cannot hold the pace gets a lighter image (a paused tab, near 1 image/s, is not one)
       const rate = f.frames / f.since;
       f.slow = rate > 10 && rate < 48 ? f.slow + 1 : 0;
@@ -206,18 +229,19 @@ function Lanes({ site, lane, active, onPick }: { site: Site; lane: number; activ
   );
 }
 
-export function StadiumScene({ site, night, view, lane, onPick, onFps, stadiumRef }: {
-  site: Site; night: boolean; view: View; lane: number; onPick: (lane: number) => void;
-  onFps: (fps: number, info: { calls: number; triangles: number }) => void; stadiumRef: MutableRefObject<Stadium | null>;
+export function StadiumScene({ site, night, view, lane, ride, onPick, onFps, stadiumRef }: {
+  site: Site; night: boolean; view: View; lane: number; ride: Ride; onPick: (lane: number) => void;
+  onFps: (fps: number, info: Status) => void; stadiumRef: MutableRefObject<Stadium | null>;
 }) {
+  const course = useMemo(() => courseCurve(site), [site]);
   const [light, setLight] = useState(false);
   const onSlow = useCallback(() => setLight(true), []);
   return (
     <Canvas shadows dpr={light ? 1 : [1, 1.5]} camera={{ fov: 42, near: 0.5, far: 34000 }} gl={{ antialias: true, powerPreference: 'high-performance' }}>
       <Light site={site} night={night} />
-      <World site={site} night={night} stadiumRef={stadiumRef} />
+      <World site={site} course={course} night={night} stadiumRef={stadiumRef} />
       <Lanes site={site} lane={lane} active={view === 'lane'} onPick={onPick} />
-      <Rig site={site} view={view} lane={lane} onFps={onFps} onSlow={onSlow} />
+      <Rig site={site} course={course} view={view} lane={lane} ride={ride} onFps={onFps} onSlow={onSlow} />
     </Canvas>
   );
 }
