@@ -46,7 +46,7 @@ export function Light({ site, night }: { site: Site; night: boolean }) {
   const rig = useMemo(() => {
     const sun = new THREE.DirectionalLight();
     sun.castShadow = true;
-    sun.shadow.mapSize.set(2048, 2048);
+    sun.shadow.mapSize.set(4096, 4096);
     Object.assign(sun.shadow.camera, { left: -190, right: 190, top: 150, bottom: -150, near: 10, far: 1400 });
     sun.shadow.bias = -0.0005; sun.shadow.normalBias = 0.6;
     sun.target.position.set(site.frame.ox, site.frame.y, site.frame.oz);

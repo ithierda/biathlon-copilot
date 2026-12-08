@@ -267,6 +267,9 @@ function firGeometry(): THREE.BufferGeometry {
 /** Firs wherever the map says forest, away from the stadium and the loop. Close ones cast shadows. */
 export function forest(site: Site, course: THREE.CatmullRomCurve3): THREE.Object3D {
   const rand = rng(11), half = site.near.size / 2, keepOff = course.getSpacedPoints(650);
+  const branch = finishRun(site);
+  for (let i = 1; i < branch.length; i++) for (let k = 0; k < 8; k++)
+    keepOff.push(new THREE.Vector3(branch[i - 1][0] + ((branch[i][0] - branch[i - 1][0]) * k) / 8, 0, branch[i - 1][1] + ((branch[i][1] - branch[i - 1][1]) * k) / 8));
   const close: THREE.Matrix4[] = [], away: THREE.Matrix4[] = [];
   const q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0), s = new THREE.Vector3(), p = new THREE.Vector3();
   const plant = (step: number, from: number, to: number, into: THREE.Matrix4[], scale: number) => {
@@ -291,7 +294,7 @@ export function forest(site: Site, course: THREE.CatmullRomCurve3): THREE.Object
       const [X, Z] = site.frame.local(px, pz);
       if (X > PAD.x0 - 4 && X < PAD.x1 + 4 && Z > PAD.z0 - 4 && Z < PAD.z1 + 4) continue;
       const thinned = !site.core || site.core.inside(px, pz) < -150, d = Math.hypot(px - site.frame.ox, pz - site.frame.oz);
-      if (!thinned && keepOff.some(c => (c.x - px) ** 2 + (c.z - pz) ** 2 < 30)) continue;
+      if (keepOff.some(c => (c.x - px) ** 2 + (c.z - pz) ** 2 < 64)) continue;   // the track is 7 m wide, and no crown may reach over it
       const wide = Math.min(h, 22) * (thinned ? 1.25 : 0.65) * (0.85 + luck * 0.3);
       p.set(px, site.height(px, pz) - 0.3, pz);
       q.setFromAxisAngle(up, turn * Math.PI * 2);

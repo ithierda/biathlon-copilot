@@ -73,6 +73,17 @@ Limites : tous les arbres sont dessinés en sapins ; le tracé de la boucle, rel
 recalé sur ce relief plus fin ; un arbre qui surplombe un petit toit fausse sa hauteur (plafonnée). Captures
 12 et 13. Cadence : 60 images/s lues dans l'aperçu en vue d'ensemble, à confirmer sur la piste.
 
+**Tracé recalé et netteté (8 décembre 2026).** En suivant la piste on traversait des maisons et des sapins :
+le relevé à la main passait au milieu du hameau à l'est du stade. `scripts/venue_scene.py` recale maintenant
+le tracé : l'aller et le retour le long du hameau reprennent la forme des deux pistes de ski de fond
+cartographiées dans OpenStreetMap (une au nord-est, une au sud-ouest des maisons ; les tronçons sont désignés
+dans `scripts/courses/le-grand-bornand.json`, clé `snap`), puis chaque point est écarté des bâtiments jusqu'à
+7,5 m de dégagement. Contrôle sur la photo aérienne de l'IGN. Les arbres sont retirés à moins de 8 m de
+l'axe (piste de 7 m), y compris le long de la branche d'arrivée. Le tour fait 3,08 km dans la scène (3,355 km
+officiels). Rendu : pleine résolution de l'écran (jusqu'à 2 pixels par point) au lieu de 1,5, avec un repli
+par paliers (2, 1,5, 1,25, 1) si la cadence passe sous 48 images/s ; ombres deux fois plus fines.
+Limite : ailleurs que le long du hameau, le tracé reste celui relevé à la main. Capture 14.
+
 ## D24 · Carte de la saison et survol en relief des sites (proposition, 2026-12-08)
 
 **Statut.** Prototype sur `/carte`, pas encore dans le menu : à valider avant d'aller plus loin.

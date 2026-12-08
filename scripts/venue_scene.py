@@ -202,8 +202,79 @@ def osm(frame: Frame, half: float) -> dict[str, list]:
     return out
 
 
-def course(name: str) -> dict:
-    """The competition loop traced by hand on the organiser's map (scripts/courses/), in metres."""
+def nearest(p, line) -> tuple[float, float, list[float]]:
+    """Distance from a point to a polyline, how far along it the closest point is, and that point."""
+    best, run = (1e9, 0.0, list(p)), 0.0
+    for (ax, az), (bx, bz) in zip(line, line[1:]):
+        dx, dz = bx - ax, bz - az
+        length = math.hypot(dx, dz) or 1e-9
+        t = max(0.0, min(1.0, ((p[0] - ax) * dx + (p[1] - az) * dz) / length ** 2))
+        q = [ax + t * dx, az + t * dz]
+        d = math.hypot(p[0] - q[0], p[1] - q[1])
+        if d < best[0]:
+            best = (d, run + t * length, q)
+        run += length
+    return best
+
+
+def within(p, ring) -> bool:
+    odd = False
+    for (ax, az), (bx, bz) in zip(ring, ring[1:]):
+        if (az > p[1]) != (bz > p[1]) and p[0] < ax + (bx - ax) * (p[1] - az) / (bz - az):
+            odd = not odd
+    return odd
+
+
+def fitted(line: list, snaps: list, trails: list, buildings: list, clear: float = 7.5) -> list:
+    """A hand-traced line put back on the ground: stretches that follow a mapped ski trail take its
+    shape, then every point is pushed out of the buildings until the track clears them."""
+    for snap in sorted(snaps, key=lambda s: -s["from"]):
+        trail = min(trails, key=lambda t: nearest(snap["near"], t)[0])
+        (_, s0, q0), (_, s1, q1) = nearest(line[snap["from"]], trail), nearest(line[snap["to"]], trail)
+        marks, run = [], 0.0
+        for a, b in zip(trail, trail[1:]):
+            marks.append((run, a))
+            run += math.hypot(b[0] - a[0], b[1] - a[1])
+        marks.append((run, trail[-1]))
+        between = [list(q) for s, q in marks if min(s0, s1) < s < max(s0, s1)]
+        line = line[:snap["from"]] + [q0] + (between if s0 < s1 else between[::-1]) + [q1] + line[snap["to"] + 1:]
+    # a point every 6 m or so, except at both ends where the stadium takes over
+    dense = line[:2]
+    for a, b in zip(line[1:-3], line[2:-2]):
+        cuts = max(1, math.ceil(math.hypot(b[0] - a[0], b[1] - a[1]) / 6))
+        dense += [[a[0] + (b[0] - a[0]) * k / cuts, a[1] + (b[1] - a[1]) * k / cuts] for k in range(1, cuts + 1)]
+    dense += line[-2:]
+    rings = [b["ring"] for b in buildings]
+    boxes = [(min(p[0] for p in r) - clear, max(p[0] for p in r) + clear, min(p[1] for p in r) - clear, max(p[1] for p in r) + clear) for r in rings]
+    for _ in range(300):
+        push = [[0.0, 0.0] for _ in dense]
+        for i in range(2, len(dense) - 2):
+            p = dense[i]
+            for ring, (x0, x1, z0, z1) in zip(rings, boxes):
+                if not (x0 < p[0] < x1 and z0 < p[1] < z1):
+                    continue
+                d, _, q = nearest(p, ring)
+                inside = within(p, ring)
+                if not inside and d >= clear:
+                    continue
+                # out through the nearest wall when inside, straight away from it otherwise
+                sign = -1 if inside else 1
+                step = min((d + clear if inside else clear - d) + 0.3, 2.0)
+                push[i] = [sign * (p[0] - q[0]) / (d or 1e-9) * step, sign * (p[1] - q[1]) / (d or 1e-9) * step]
+        if not any(v[0] or v[1] for v in push):
+            break
+        # the push is shared with the neighbours, so a detour is a curve and the rest of the line stays put
+        for _ in range(6):
+            push[1:-1] = [[max(abs(b[k]), abs(a[k] + 2 * b[k] + c[k]) / 4) * (1 if a[k] + 2 * b[k] + c[k] >= 0 else -1) for k in (0, 1)]
+                          for a, b, c in zip(push[:-2], push[1:-1], push[2:])]
+        for i in range(2, len(dense) - 2):
+            dense[i] = [dense[i][0] + push[i][0], dense[i][1] + push[i][1]]
+    return [[round(x, 1), round(z, 1)] for x, z in dense]
+
+
+def course(name: str, feats: dict) -> dict:
+    """The competition loop traced by hand on the organiser's map (scripts/courses/), in metres,
+    fitted to the mapped ski trails and kept clear of the buildings."""
     path = ROOT / "scripts" / "courses" / f"{slug(name)}.json"
     if not path.exists():
         return {}
@@ -215,7 +286,8 @@ def course(name: str) -> dict:
         return [round(g["world"][0] + dx * math.cos(rot) + dy * math.sin(rot), 1),
                 round(g["world"][1] - dx * math.sin(rot) + dy * math.cos(rot), 1)]
 
-    return {"course": {"out": [world(p) for p in c["out"]], "finish": [world(p) for p in c["finish"]]}}
+    out = fitted([world(p) for p in c["out"]], c.get("snap", []), feats["trails"], feats["buildings"])
+    return {"course": {"out": out, "finish": [world(p) for p in c["finish"]]}}
 
 
 def packed(h: np.ndarray) -> tuple[bytes, float]:
@@ -228,14 +300,16 @@ def main() -> None:
     name = args[0] if args else "Le Grand Bornand"
     if "--course" in sys.argv:   # only refresh the traced loop, without fetching anything
         path = OUT / f"{slug(name)}.json"
-        path.write_text(json.dumps({**json.loads(path.read_text()), **course(name)}, ensure_ascii=False, separators=(",", ":")))
+        old = json.loads(path.read_text())
+        path.write_text(json.dumps({**old, **course(name, old)}, ensure_ascii=False, separators=(",", ":")))
         print(f"{path.relative_to(ROOT)}: course updated")
         return
     lat, lon = venues()[name]
     frame = Frame(lat, lon)
-    half, traced = NEAR["size"] / 2, course(name)
+    half = NEAR["size"] / 2
     far = heights(frame, FAR["size"], FAR["n"], FAR["zoom"])
     feats = osm(frame, half)
+    traced = course(name, feats)
     feats.pop("forests")
     # the fine grid covers the loop and the mapped range, on bounds that fall on the near grid's lines
     pts = [p for line in traced.get("course", {}).values() for p in line] + [p for ring in feats["range"] for p in ring]

@@ -145,12 +145,14 @@ function Rig({ site, course, view, lane, ride, onFps, onSlow }: { site: Site; co
       // a machine that cannot hold the pace gets a lighter image (a paused tab, near 1 image/s, is not one)
       const rate = f.frames / f.since;
       f.slow = rate > 10 && rate < 48 ? f.slow + 1 : 0;
-      if (f.slow === 4) onSlow();
+      if (f.slow === 4) { onSlow(); f.slow = -4; }   // one step down, then time to settle before the next
       f.frames = 0; f.since = 0;
     }
   });
   return null;
 }
+
+const SHARPNESS = [2, 1.5, 1.25, 1];   // pixels drawn per screen point
 
 /** One invisible strip per lane: hovering lights it up, clicking takes the shooter's place. */
 function Lanes({ site, lane, active, onPick }: { site: Site; lane: number; active: boolean; onPick: (lane: number) => void }) {
@@ -191,10 +193,11 @@ export function StadiumScene({ site, night, view, lane, ride, onPick, onFps, sta
   onFps: (fps: number, info: Status) => void; stadiumRef: MutableRefObject<Stadium | null>;
 }) {
   const course = useMemo(() => courseCurve(site), [site]);
-  const [light, setLight] = useState(false);
-  const onSlow = useCallback(() => setLight(true), []);
+  // full screen resolution first; each time the pace drops, one step down
+  const [level, setLevel] = useState(0);
+  const onSlow = useCallback(() => setLevel(l => Math.min(l + 1, SHARPNESS.length - 1)), []);
   return (
-    <Canvas shadows dpr={light ? 1 : [1, 1.5]} camera={{ fov: 42, near: 0.5, far: 34000 }} gl={{ antialias: true, powerPreference: 'high-performance' }}>
+    <Canvas shadows dpr={Math.min(window.devicePixelRatio || 1, SHARPNESS[level])} camera={{ fov: 42, near: 0.5, far: 34000 }} gl={{ antialias: true, powerPreference: 'high-performance' }}>
       <Light site={site} night={night} />
       <World site={site} course={course} night={night} stadiumRef={stadiumRef} />
       <Lanes site={site} lane={lane} active={view === 'lane'} onPick={onPick} />
