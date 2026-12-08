@@ -4,6 +4,7 @@ import numpy as np
 
 from copilot.predict.backtest import Row, _scores, report
 from copilot.predict.model import AthleteRating, Params, Ratings
+from copilot.predict.relay import RelayParams, RelaySpec, _shoot, simulate_relay
 from copilot.predict.run import _write_if_changed
 from copilot.predict.simulate import RaceSpec, simulate
 
@@ -70,3 +71,39 @@ def test_no_rewrite_when_only_timestamp_changes(tmp_path):
     assert not _write_if_changed(p, {"a": 1, "generated_at": "t2"})
     assert json.loads(p.read_text())["generated_at"] == "t1"
     assert _write_if_changed(p, {"a": 2, "generated_at": "t3"})
+
+
+def _relay_params() -> RelayParams:
+    return RelayParams(
+        ski_ref_s={f"RL/7.5/M/{leg}": 1100.0 for leg in (1, 2)}, ski_slope={"RL/1": 0.7, "RL/2": 1.0},
+        ski_sd={"RL": 0.015}, range_ref_s={"RL": 100.0}, range_sd_s={"RL": 5.0},
+        spare_s={"RL": 9.0}, loop_s={"RL": 26.0}, const_s={"RL": 10.0},
+        shift={"P": -0.2, "S": -0.3}, kappa=60.0, n_relays=40)
+
+
+def test_relay_bout_rules():
+    rng = np.random.default_rng(0)
+    used, left = _shoot(np.ones(1000), rng)
+    assert used.sum() == 0 and left.sum() == 0     # clean bout: no spare, no loop
+    used, left = _shoot(np.zeros(1000), rng)
+    assert (used == 3).all() and (left == 5).all()  # 3 spares at most, 5 targets standing
+    used, left = _shoot(np.full(20000, 0.8), rng)
+    assert ((left > 0) <= (used == 3)).all()        # a loop only after the three spares
+
+
+def test_relay_better_team_wins_more_and_is_reproducible():
+    fast = AthleteRating(-0.03, 20, -2.0, 0.92, 0.88, 800)
+    r = _ratings(BTAAA1x=fast, BTAAA1y=fast)
+    spec = RelaySpec("RL", "7.5", [("1", ["BTAAA1x", "BTAAA1y"]), ("2", ["BTBBB1x", "BTBBB1y"]),
+                                   ("3", ["BTCCC1x", "BTCCC1y"])])
+    a, b = (simulate_relay(r, _relay_params(), spec, n=4000, seed=3) for _ in range(2))
+    assert np.array_equal(a.rank, b.rank)
+    win = (a.rank == 1).mean(axis=0)
+    assert abs(win.sum() - 1) < 1e-9 and win[0] > 0.6 and abs(win[1] - win[2]) < 0.05
+    assert (np.diff(a.leg_total, axis=2) > 0).all()  # cumulative time grows leg after leg
+    assert np.allclose(a.leg_total[:, :, -1], a.total)
+
+
+def test_relay_needs_a_known_format():
+    spec = RelaySpec("SR", "6", [("1", ["BTAAA1x", "BTAAA2y"])])
+    assert simulate_relay(_ratings(), _relay_params(), spec, n=10) is None

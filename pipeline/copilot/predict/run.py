@@ -20,6 +20,7 @@ import polars as pl
 
 from ..collect.warehouse import current_season
 from ..export.site import OUT, ROOT, race_label  # noqa: F401 (ROOT re-exported)
+from . import relay
 from .backtest import reference_rows, report, run
 from .contracts import AthleteForecast, RaceForecast
 from .data import History, load_history
@@ -138,6 +139,21 @@ def predict_upcoming(now: datetime | None = None, out: Path = OUT) -> dict[str, 
     return {"upcoming": todo.height, "written": written, "no_field_yet": skipped}
 
 
+def _relay_backtest(h: History, n: int) -> dict:
+    """Same protocol for relays; the baseline is the nation's relay results over 365 days."""
+    rh = relay.load_relays()
+    seasons = rh.races["season"].unique().to_list()
+
+    def scored(which: list[str]) -> dict:
+        others = [s for s in seasons if s not in which]
+        return report(relay.run_relays(h, rh, which, n=n), relay.TARGETS,
+                      relay.relay_reference_rows(rh, others))
+
+    return {"baseline": "résultats de la nation en relais sur 365 jours, convertis en "
+                        "probabilités sur toutes les autres saisons de l'historique",
+            "tuning": scored(TUNING), "test": scored(TEST)}
+
+
 def backtest(out: Path = OUT, n: int = 4000) -> dict:
     """`make eval`: tuning season and test seasons, scored against the World Cup ranking."""
     h = load_history()
@@ -153,16 +169,17 @@ def backtest(out: Path = OUT, n: int = 4000) -> dict:
            "baseline": "classement Coupe du monde sur 365 jours, converti en probabilités "
                        "sur toutes les autres saisons de l'historique",
            "tuning": scored(TUNING), "test": scored(TEST),
+           "relay": _relay_backtest(h, n),
            "generated_at": datetime.now(UTC).isoformat(timespec="seconds")}
     _write_if_changed(out / "evals" / "predictions.json", res)
     return res
 
 
 def _fmt(rep: dict) -> str:
-    lines = [f"{rep['n_races']} courses, {rep['n_rows']} athlètes-courses"]
+    lines = [f"{rep['n_races']} courses, {rep['n_rows']} lignes"]
     for t, v in rep["targets"].items():
         a = v["all"]
-        lines.append(f"  {t:7s} Brier modèle {a['model']['brier']:.4f} · classement CM "
+        lines.append(f"  {t:7s} Brier modèle {a['model']['brier']:.4f} · référence "
                      f"{a['baseline']['brier']:.4f} · gain {a['brier_skill']:+.1%}"
                      f" · log-loss {a['model']['log_loss']:.4f} vs {a['baseline']['log_loss']:.4f}")
     return "\n".join(lines)
@@ -171,3 +188,5 @@ def _fmt(rep: dict) -> str:
 def print_backtest(res: dict) -> None:
     print("Réglage", res["tuning_seasons"], "\n" + _fmt(res["tuning"]))
     print("Test", res["test_seasons"], "\n" + _fmt(res["test"]))
+    print("Relais, réglage", res["tuning_seasons"], "\n" + _fmt(res["relay"]["tuning"]))
+    print("Relais, test", res["test_seasons"], "\n" + _fmt(res["relay"]["test"]))

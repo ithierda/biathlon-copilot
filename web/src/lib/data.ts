@@ -118,16 +118,18 @@ export interface ForecastIndex {
 }
 
 interface Scores { brier: number; log_loss: number }
-interface Group { model: Scores; baseline: Scores; n: number; brier_skill: number }
+export interface Group { model: Scores; baseline: Scores; n: number; brier_skill: number }
 interface CalBin { from: number; to: number; n: number; predicted: number; observed: number }
-export interface BacktestReport {
+export interface BacktestReport<T extends string = 'win' | 'podium' | 'top10'> {
   n_races: number; n_rows: number;
-  targets: Record<'win' | 'podium' | 'top10', Record<string, Group> & {
+  targets: Record<T, Record<string, Group> & {
     calibration: { model: CalBin[]; baseline: CalBin[] } }>;
 }
+type RelayReport = BacktestReport<'win' | 'podium' | 'top6'>;
 export interface Evals {
   model_version: string; tuning_seasons: string[]; test_seasons: string[]; baseline: string;
   tuning: BacktestReport; test: BacktestReport; generated_at: string;
+  relay?: { baseline: string; tuning: RelayReport; test: RelayReport };
 }
 
 // ---- Athlete sheets (`copilot export`, pipeline/copilot/export/athletes.py) ----

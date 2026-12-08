@@ -4,6 +4,28 @@ Chaque choix structurant : le contexte, les options envisagées, la décision et
 
 ---
 
+## D21 · Relais : un modèle évalué avant d'être publié (2026-12-08)
+
+**Constat.** Un relais n'est pas quatre courses individuelles bout à bout : trois pioches par tir
+avant l'anneau de pénalité, un tir plus rapide et moins précis, des paquets au premier relais.
+
+**Décision.** `predict/relay.py` simule chaque relayeur à partir de ses notes individuelles (D13)
+et n'apprend des relais passés que ce qui leur est propre : le tir balle par balle avec pioches,
+un décalage de la réussite au tir et sa dispersion (réglés pour retrouver les pioches et les
+anneaux observés), un temps de ski typique par format et par relais, le resserrement des écarts.
+Il faut au moins 12 relais passés pour apprendre ces règles ; en dessous, pas de pronostic.
+
+**Évaluation.** Même protocole que D13 et D20, avec les compositions réellement alignées. La
+référence naïve : le rang de chaque nation d'après ses relais des 365 derniers jours. Sur le test
+(23 relais, 501 équipes), score de Brier : −33 % pour la victoire, −23 % pour le podium, −26 %
+pour le top 6. Sur la saison de réglage (20 relais) : +8 % pour la victoire (le modèle est
+derrière), −14 % et −14 % pour le podium et le top 6. Avec une vingtaine de courses par jeu,
+l'écart est encourageant, pas établi ; le site le dit.
+
+**Pas fait.** Publier un pronostic de relais : les compositions ne sont connues que la veille,
+il faut décider quoi afficher avant (composition probable ou rien). Tactique, aspiration dans un
+relais et équipes doublées ne sont pas modélisées.
+
 ## D20 · Backtest : la référence naïve apprend sur toutes les autres saisons (2026-12-08)
 
 **Constat.** La référence (classement Coupe du monde converti en probabilités) n'apprenait que sur

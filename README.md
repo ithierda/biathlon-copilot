@@ -96,7 +96,9 @@ Chiffres au 8 décembre 2026 (58 courses). Ils bougent à chaque course : la pag
 
 Le classement CM est converti en probabilités d'après toutes les autres saisons de l'historique, pour que l'adversaire soit aussi bien réglé que possible (D20). Le modèle le bat dans **chaque discipline**, et surtout en poursuite (−19 % pour la victoire), parce que le classement CM ignore les écarts au départ. En sprint et en individuel, l'avance est mince (−3 à −7 %).
 
-**Limites assumées** : les relais n'ont pas encore de pronostic, et le modèle ignore chutes, abandons, fartage et tactique du dernier tour.
+**Relais** : chaque relais est simulé relayeur par relayeur à partir des mêmes notes individuelles, avec les règles de tir du relais (trois pioches, puis l'anneau de pénalité). Sur les 23 relais de test, l'erreur baisse de −33 % pour la victoire, −23 % pour le podium et −26 % pour le top 6 par rapport aux résultats récents de chaque nation. C'est peu de courses, et sur la saison de réglage le modèle était un peu derrière pour la victoire : l'écart est encourageant, pas encore établi (D21).
+
+**Limites assumées** : les relais sont évalués mais pas encore publiés en pronostic (les compositions ne sont connues que la veille), et le modèle ignore chutes, abandons, fartage et tactique du dernier tour.
 
 ---
 

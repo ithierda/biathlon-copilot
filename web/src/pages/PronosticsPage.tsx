@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { Evals, ForecastIndex, useJson } from '../lib/data';
+import { Evals, ForecastIndex, Group, useJson } from '../lib/data';
 import { clock, displayName, pct, season, shortDay } from '../lib/format';
 import { Bar, Go, Head, PageHead, Who } from '../components/ui';
 
@@ -83,6 +83,7 @@ export function PronosticsPage() {
 }
 
 const TARGET_FR = { win: 'Victoire', podium: 'Podium', top10: 'Top 10' } as const;
+const RELAY_FR = { win: 'Victoire', podium: 'Podium', top6: 'Top 6' } as const;
 
 export function Scorecard() {
   const { data } = useJson<Evals>('evals/predictions.json');
@@ -97,29 +98,46 @@ export function Scorecard() {
         de la Coupe du monde des 12 derniers mois. Les réglages ont été choisis
         sur {data.tuning_seasons.map(season).join(', ')} uniquement.
       </p>
-      <div className="table-wrap">
-        <table className="t t--narrow" style={{ maxWidth: 760 }}>
-          <thead>
-            <tr><th>Question posée</th><th className="num">Erreur du modèle</th><th className="num">Erreur du classement CM</th><th className="num">Écart</th></tr>
-          </thead>
-          <tbody>
-            {(Object.keys(TARGET_FR) as (keyof typeof TARGET_FR)[]).map(k => {
-              const g = t.targets[k].all;
-              return (
-                <tr key={k}>
-                  <td><b>{TARGET_FR[k]}</b></td>
-                  <td className="num mono">{g.model.brier.toFixed(4).replace('.', ',')}</td>
-                  <td className="num mono muted">{g.baseline.brier.toFixed(4).replace('.', ',')}</td>
-                  <td className="num gain">{g.brier_skill > 0 ? '−' : '+'}{Math.abs(Math.round(g.brier_skill * 100))} %</td>
-                </tr>
-              );
-            })}
-          </tbody>
-        </table>
-      </div>
+      <ScoreTable rows={(Object.keys(TARGET_FR) as (keyof typeof TARGET_FR)[])
+        .map(k => [TARGET_FR[k], t.targets[k].all])} baseline="Erreur du classement CM" />
       <p className="note">Erreur : score de Brier, de 0 (parfait) à 1. Plus bas, c'est mieux.</p>
       <Calibration bins={t.targets.podium.calibration.model} />
+      {data.relay && (
+        <>
+          <p className="lede" style={{ padding: '22px 0 6px' }}>
+            Même exercice pour les relais, avec les compositions réellement alignées
+            : {data.relay.test.n_races} relais rejoués, comparés aux résultats de chaque nation
+            en relais sur les 12 derniers mois. C'est peu de courses : l'écart est
+            encourageant, pas encore établi.
+          </p>
+          <ScoreTable rows={(Object.keys(RELAY_FR) as (keyof typeof RELAY_FR)[])
+            .map(k => [RELAY_FR[k], data.relay!.test.targets[k].all])}
+            baseline="Erreur des résultats récents" />
+        </>
+      )}
     </section>
+  );
+}
+
+function ScoreTable({ rows, baseline }: { rows: [string, Group][]; baseline: string }) {
+  return (
+    <div className="table-wrap">
+      <table className="t t--narrow" style={{ maxWidth: 760 }}>
+        <thead>
+          <tr><th>Question posée</th><th className="num">Erreur du modèle</th><th className="num">{baseline}</th><th className="num">Écart</th></tr>
+        </thead>
+        <tbody>
+          {rows.map(([label, g]) => (
+            <tr key={label}>
+              <td><b>{label}</b></td>
+              <td className="num mono">{g.model.brier.toFixed(4).replace('.', ',')}</td>
+              <td className="num mono muted">{g.baseline.brier.toFixed(4).replace('.', ',')}</td>
+              <td className="num gain">{g.brier_skill > 0 ? '−' : '+'}{Math.abs(Math.round(g.brier_skill * 100))} %</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
   );
 }
 
