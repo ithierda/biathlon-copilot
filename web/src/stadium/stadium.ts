@@ -1,6 +1,7 @@
 // The stadium itself, generated in its own frame (see site.ts): shooting range with its 30 lanes
 // and 150 targets, penalty loop, start/finish straight, grandstand and crowd, floodlights.
 import * as THREE from 'three';
+import type { Footprint } from './walk';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { ribbon, groomedTexture } from './landscape';
 import { FIRE_Z, LANES, LANE_W, PENALTY, RANGE_HALF, STAND_Z, Site, TARGET_Z, TRACK_Z, laneX, penaltyLoop, rng } from './site';
@@ -12,11 +13,14 @@ const TARGET_Y = 1.01;
 /** Collects coloured boxes and merges them into one mesh: one draw call for hundreds of parts. */
 class Kit {
   private parts: THREE.BufferGeometry[] = [];
+  /** Boxes that stand on the ground and are tall enough to stop someone on foot: x, z, width, depth, turn. */
+  readonly solids: number[][] = [];
   /** A box standing on height `y`, centred on (x, z). */
   box(x: number, y: number, z: number, w: number, h: number, d: number, color: number, turn = 0) {
     const g = new THREE.BoxGeometry(w, h, d);
     if (turn) g.rotateY(turn);
     g.translate(x, y + h / 2, z);
+    if (y < 1.2 && y + h > 1) this.solids.push([x, z, w, d, turn]);
     const c = new THREE.Color(color), n = g.getAttribute('position').count, a = new Float32Array(n * 3);
     for (let i = 0; i < n; i++) { a[i * 3] = c.r; a[i * 3 + 1] = c.g; a[i * 3 + 2] = c.b; }
     g.setAttribute('color', new THREE.BufferAttribute(a, 3));
@@ -111,6 +115,8 @@ export type Stadium = {
   screen: (title: string, sub: string, hits?: boolean[]) => void;
   setNight: (on: boolean) => void;
   dispose: () => void;
+  /** Walls, stands and cabins, for the visitor on foot. */
+  footprints: Footprint[];
 };
 
 export function buildStadium(site: Site): Stadium {
@@ -328,8 +334,12 @@ export function buildStadium(site: Site): Stadium {
     lampMat.emissiveIntensity = on ? 6 : 0;
   };
   setNight(false);
+  const footprints = [k, lamps].flatMap(kit => kit.solids.map(([x, z, w, d, turn]) => {
+    const [cx, cz] = site.frame.world(x, z), [ex, ez] = site.frame.world(x + Math.cos(turn), z - Math.sin(turn));
+    return { cx, cz, ux: ex - cx, uz: ez - cz, hl: w / 2, hw: d / 2 };
+  }));
   return {
-    group, screen, setNight,
+    group, screen, setNight, footprints,
     shoot: (n, hits) => {
       for (let t = 0; t < 5; t++) targets.setColorAt((n - 1) * 5 + t, hits?.[t] ? white : black);
       targets.instanceColor!.needsUpdate = true;

@@ -106,6 +106,15 @@ refaite, stries dans le sens de la piste (elles étaient en travers), traces de 
 classique. Limites : les sapins lointains ne portent pas d'ombre ; les ombres de contact n'existent que sur
 la zone du relief fin. Captures 17 et 18.
 
+**À pied (9 décembre 2026).** Nouveau point de vue « Se promener » : on est posé à 1,70 m au-dessus de la
+neige, là où « Suivre la piste » s'est arrêté (sinon derrière les tireurs). Z Q S D ou les flèches pour marcher
+(touches lues par leur place sur le clavier, donc W A S D ailleurs qu'en France), Maj pour courir, glisser pour
+regarder (le monde suit la main, comme dans une visite en photos de rue), boutons « Avancer » et « Reculer »
+pour les écrans tactiles. On ne traverse ni les chalets, ni les sapins (leurs branches à hauteur de tête),
+ni les tribunes, cabines et murs du stade (`web/src/stadium/walk.ts`, testé). Limites : on peut monter sur
+les objets bas du pas de tir ; pas de saut ni d'escalier dans les tribunes ; la promenade s'arrête au bord
+du relief détaillé (3,2 km de côté). Capture 19.
+
 ## D24 · Carte de la saison et survol en relief des sites (proposition, 2026-12-08)
 
 **Statut.** Prototype sur `/carte`, pas encore dans le menu : à valider avant d'aller plus loin.

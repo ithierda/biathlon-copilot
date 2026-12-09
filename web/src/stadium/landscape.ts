@@ -3,6 +3,7 @@
 import * as THREE from 'three';
 import { Field, PAD, Site, XZ, finishRun, lap, rng } from './site';
 import { TIMBER_BASE, firTexture, snowGrain, timberTexture } from './textures';
+import type { Footprint } from './walk';
 
 const SNOW = new THREE.Color(0.93, 0.95, 0.99);
 const ROCK = new THREE.Color(0.42, 0.43, 0.46);
@@ -257,8 +258,9 @@ const DARK_WOOD = [0.42, 0.29, 0.19], PLASTER = [0.97, 0.95, 0.9];
 
 /** Every mapped building as a chalet: rendered ground floor, timber above, balconies, a thick snowy roof,
  *  windows with shutters that light up at night. */
-export function village(site: Site): { walls: THREE.Object3D; windows: THREE.Mesh } {
+export function village(site: Site): { walls: THREE.Object3D; windows: THREE.Mesh; footprints: Footprint[] } {
   const rand = rng(7), pos: number[] = [], col: number[] = [], uvs: number[] = [], snow: number[] = [], win: number[] = [], wcol: number[] = [];
+  const footprints: Footprint[] = [];
   // a flat face of 3 or 4 corners, each [x, y, z, u, v]
   const face = (k: number[], ...c: number[][]) => {
     for (const i of c.length === 4 ? [0, 1, 2, 0, 2, 3] : [0, 1, 2]) { pos.push(c[i][0], c[i][1], c[i][2]); uvs.push(c[i][3], c[i][4]); col.push(...k); }
@@ -330,6 +332,7 @@ export function village(site: Site): { walls: THREE.Object3D; windows: THREE.Mes
     };
     const close = Math.hypot(cx - site.frame.ox, cz - site.frame.oz) < 1100;   // the fine joinery only where it can be seen
     const front = rand() < 0.5 ? 1 : -1;
+    footprints.push({ cx, cz, ux, uz, hl, hw });
     if (close && gabled && floors > 1 && hl > 3.5) {
       for (let f = 1; f < floors; f++) {
         const y = ground + f * 2.8 + 0.85;
@@ -374,7 +377,7 @@ export function village(site: Site): { walls: THREE.Object3D; windows: THREE.Mes
   wgeo.setAttribute('position', new THREE.Float32BufferAttribute(win, 3));
   wgeo.setAttribute('color', new THREE.Float32BufferAttribute(wcol, 3));
   const windows = new THREE.Mesh(wgeo, new THREE.MeshBasicMaterial({ color: 0x1d2530, side: THREE.DoubleSide }));
-  return { walls, windows };
+  return { walls, windows, footprints };
 }
 
 // ---- forest ----
@@ -415,7 +418,7 @@ export function forest(site: Site, course: THREE.CatmullRomCurve3): THREE.Object
   const branch = finishRun(site);
   for (let i = 1; i < branch.length; i++) for (let k = 0; k < 8; k++)
     keepOff.push(new THREE.Vector3(branch[i - 1][0] + ((branch[i][0] - branch[i - 1][0]) * k) / 8, 0, branch[i - 1][1] + ((branch[i][1] - branch[i - 1][1]) * k) / 8));
-  const close: THREE.Matrix4[] = [], near: THREE.Matrix4[] = [], away: THREE.Matrix4[] = [];
+  const close: THREE.Matrix4[] = [], near: THREE.Matrix4[] = [], away: THREE.Matrix4[] = [], trunks: number[] = [];
   const q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0), s = new THREE.Vector3(), p = new THREE.Vector3();
   const plant = (step: number, from: number, to: number, into: THREE.Matrix4[], scale: number) => {
     for (let z = -half + 20; z < half - 20; z += step) for (let x = -half + 20; x < half - 20; x += step) {
@@ -445,6 +448,8 @@ export function forest(site: Site, course: THREE.CatmullRomCurve3): THREE.Object
       q.setFromAxisAngle(up, turn * Math.PI * 2);
       s.set(wide, h, wide);
       (thinned ? away : d < 420 ? close : near).push(new THREE.Matrix4().compose(p, q, s));
+      // what stops someone on foot: the boughs at head height, not the whole crown
+      if (!thinned) trunks.push(px, pz, Math.max(0.15 * wide * (1 - 1.7 / h), 0.5));
     }
   } else {
     plant(8, 0, 420, close, 1);
@@ -465,6 +470,7 @@ export function forest(site: Site, course: THREE.CatmullRomCurve3): THREE.Object
     mesh.frustumCulled = false;
     group.add(mesh);
   }
+  group.userData.trunks = new Float32Array(trunks);
   return group;
 }
 

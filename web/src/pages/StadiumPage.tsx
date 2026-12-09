@@ -7,6 +7,7 @@ import { LANES, Site, loadSite } from '../stadium/site';
 const VIEWS: { id: View; label: string }[] = [
   { id: 'overview', label: "Vue d'ensemble" },
   { id: 'follow', label: 'Suivre la piste' },
+  { id: 'walk', label: 'Se promener' },
   { id: 'range', label: 'Pas de tir' },
   { id: 'lane', label: 'Dans un couloir' },
   { id: 'penalty', label: 'Anneau de pénalité' },
@@ -28,6 +29,7 @@ export function StadiumPage() {
   const [playing, setPlaying] = useState(true);
   const [speed, setSpeed] = useState(SPEEDS[1].ms);
   const timers = useRef<number[]>([]);
+  const step = useRef(0);   // the on-screen walk buttons, for touch screens
 
   useEffect(() => { loadSite('le-grand-bornand').then(setSite, () => setFailed(true)); }, []);
   useEffect(() => () => timers.current.forEach(clearTimeout), []);
@@ -77,7 +79,7 @@ export function StadiumPage() {
         title="Le Grand-Bornand, le stade en 3D" when="stade Sylvie-Becaert"
         note="Relief réel, boucle officielle de 3,3 km, pas de tir à 30 couloirs, anneau de pénalité et tribunes : promenez-vous." />
       <div className={`stage${night ? ' is-night' : ''}`}>
-        {site ? <StadiumScene site={site} night={night} view={view} lane={lane} ride={{ playing, speed }} onPick={pick} onFps={onFps} stadiumRef={stadium} />
+        {site ? <StadiumScene site={site} night={night} view={view} lane={lane} ride={{ playing, speed }} step={step} onPick={pick} onFps={onFps} stadiumRef={stadium} />
           : <div className="skeleton stage__wait" />}
         <div className="stage__top">
           <div className="stage__title">
@@ -108,6 +110,16 @@ export function StadiumPage() {
             <span ref={where} className="stage__verdict stage__where" role="status" />
           </div>
         )}
+        {view === 'walk' && (
+          <div className="stage__lane">
+            {([[1, 'Avancer'], [-1, 'Reculer']] as const).map(([dir, label]) => (
+              <button key={dir} type="button" className="chip"
+                onPointerDown={() => { step.current = dir; }} onPointerUp={() => { step.current = 0; }}
+                onPointerLeave={() => { step.current = 0; }} onPointerCancel={() => { step.current = 0; }}>{label}</button>
+            ))}
+            <span className="stage__verdict stage__where">Z Q S D ou flèches · Maj pour courir · glisser pour regarder</span>
+          </div>
+        )}
         <div className="stage__views" role="group" aria-label="Points de vue">
           {VIEWS.map(v => (
             <button key={v.id} type="button" className={`chip${view === v.id ? ' is-on' : ''}`} onClick={() => go(v.id)}>{v.label}</button>
@@ -118,7 +130,9 @@ export function StadiumPage() {
       <p className="note">
         Glissez pour tourner, molette pour zoomer, clic droit (ou deux doigts) pour vous déplacer.
         Cliquez sur un couloir du pas de tir pour prendre la place du tireur. « Suivre la piste » parcourt toute la boucle :
-        mettez en pause pour regarder autour de vous.
+        mettez en pause pour regarder autour de vous. « Se promener » vous pose à pied là où vous êtes sur la piste :
+        Z Q S D ou les flèches pour marcher, Maj pour courir, glisser pour regarder ; on ne traverse ni les chalets ni les
+        arbres.
       </p>
       <p className="note">
         Le relief, les arbres, les routes et les bâtiments du village sont réels : relief mesuré par laser (IGN, LiDAR HD,
