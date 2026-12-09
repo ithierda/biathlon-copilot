@@ -6,18 +6,18 @@
  "json_valid": 1.0,
  "verified_first_try": 0.7083,
  "llm_text_published": 0.7917,
- "invented_number": 0.3871,
- "athlete_not_in_race": 0.0,
- "latency_ms_p50": 20462,
- "latency_ms_p95": 27010,
- "tokens_per_s": 3.7,
+ "invented_number": 0.3226,
+ "athlete_not_in_race": 0.0645,
+ "latency_ms_p50": 19432,
+ "latency_ms_p95": 26176,
+ "tokens_per_s": 4.0,
  "examples": [
   {
    "name": "WIERER Dorothea",
    "rank": 1,
    "angle": "tir_gagnant",
    "title": "La précision d'abord",
-   "text": "Dorothea Wierer a remporté la première place de la course en individuel 15 km. Elle a réalisé un temps de ski de 13e position. Ses deux fautes au tir lui ont coûté environ 120 secondes, ce qui a permis de construire une victoire finale de 0,3 secondes.",
+   "text": "Dorothea Wierer a remporté la première place de la course en individuel 15 km femmes. Elle a réalisé un temps de ski de 13e place et a commis deux fautes au tir (une au couché et une au debout). Le coût de ces deux fautes s'est élevé à environ 120 secondes, ce qui a permis à l'athlète italienne de gagner la course.",
    "fallback": false
   },
   {
@@ -25,7 +25,7 @@
    "rank": 4,
    "angle": "tir_couteux",
    "title": "Des fautes qui pèsent",
-   "text": "Lou Jeanmonnot s'est classée quatrième de la course en individuel 15 km femmes. Son temps de ski était le sixième du jour, mais les deux fautes au tir ont eu un impact significatif sur son résultat, entraînant un coût de 120 secondes et une possible première place sans ces erreurs.",
+   "text": "Lou Jeanmonnot a pris la 4e place. Son temps de ski était de 6e meilleur, mais les deux fautes au tir, coûtant environ 120 secondes, ont eu un impact significatif sur son résultat. Sans ces fautes, elle aurait pu terminer en tête de la course.",
    "fallback": false
   },
   {
@@ -33,7 +33,7 @@
    "rank": 6,
    "angle": "tir_couteux",
    "title": "Le tir coûte cher",
-   "text": "Maya Cloetens s'est classée sixième de la course. Son temps de ski était de 38e place, et elle a commis une faute au tir, ce qui lui a coûté environ 60 secondes. Sans cette faute, son temps au total aurait été nettement plus rapide, et elle aurait pu terminer en tête.",
+   "text": "Maya Cloetens s'est classée sixième de la course. Son temps au ski était de 38e position. Un faute au tir, avec un coût de 60 secondes, a impacté significativement son résultat, qui aurait pu être meilleur sans ces erreurs.",
    "fallback": false
   },
   {
@@ -52,8 +52,8 @@
    "attempt": 1,
    "issues": [
     "nombre absent des faits : 13",
-    "nombre absent des faits : 57",
-    "nombre absent des faits : 78"
+    "nombre absent des faits : 30",
+    "nombre absent des faits : 57"
    ]
   },
   {
@@ -62,7 +62,7 @@
    "attempt": 2,
    "issues": [
     "nombre absent des faits : 57",
-    "nombre absent des faits : 70"
+    "nombre absent des faits : 700"
    ]
   },
   {
@@ -70,8 +70,9 @@
    "ibu_id": "BTFIN20812199401",
    "attempt": 1,
    "issues": [
-    "nombre absent des faits : 19",
-    "nombre absent des faits : 47.53"
+    "nombre absent des faits : 23",
+    "nombre absent des faits : 48",
+    "nombre absent des faits : 88"
    ]
   },
   {
@@ -79,9 +80,8 @@
    "ibu_id": "BTFIN20812199401",
    "attempt": 2,
    "issues": [
-    "nombre absent des faits : 18",
-    "nombre absent des faits : 53",
-    "nombre absent des faits : 760"
+    "nombre absent des faits : 23",
+    "nombre absent des faits : 48"
    ]
   },
   {
@@ -89,9 +89,7 @@
    "ibu_id": "BTNOR11806199901",
    "attempt": 1,
    "issues": [
-    "nombre absent des faits : 21",
-    "nombre absent des faits : 32",
-    "nombre absent des faits : 83"
+    "nombre absent des faits : 22.5"
    ]
   },
   {
@@ -100,8 +98,8 @@
    "attempt": 2,
    "issues": [
     "nombre absent des faits : 23",
-    "nombre absent des faits : 47",
-    "nombre absent des faits : 88"
+    "nombre absent des faits : 29",
+    "nombre absent des faits : 32"
    ]
   },
   {
@@ -112,6 +110,7 @@
     "nombre absent des faits : 17",
     "nombre absent des faits : 2",
     "nombre absent des faits : 25",
+    "nombre absent des faits : 38",
     "nombre absent des faits : 50"
    ]
   },
@@ -129,8 +128,10 @@
    "ibu_id": "BTFRA11608199201",
    "attempt": 1,
    "issues": [
-    "nombre absent des faits : 34",
-    "nombre absent des faits : 53"
+    "nombre absent des faits : 23",
+    "nombre absent des faits : 33",
+    "nombre absent des faits : 36",
+    "nombre absent des faits : 48"
    ]
   },
   {
@@ -138,7 +139,19 @@
    "ibu_id": "BTFRA11608199201",
    "attempt": 2,
    "issues": [
-    "nombre absent des faits : 6"
+    "nombre absent des faits : 13",
+    "nombre absent des faits : 23",
+    "nombre absent des faits : 34",
+    "nombre absent des faits : 6",
+    "nombre absent des faits : 7"
+   ]
+  },
+  {
+   "race_id": "BT2526SWRLCP01SMPU",
+   "ibu_id": "BTITA10504200001",
+   "attempt": 1,
+   "issues": [
+    "athlète absent de la course : FILLON MAILLET"
    ]
   },
   {
@@ -146,21 +159,9 @@
    "ibu_id": "BTNZL12505200201",
    "attempt": 1,
    "issues": [
-    "nombre absent des faits : 33",
-    "nombre absent des faits : 43"
-   ]
-  },
-  {
-   "race_id": "BT2526SWRLCP03SWMS",
-   "ibu_id": "BTNOR20103200301",
-   "attempt": 1,
-   "issues": [
-    "nombre absent des faits : 13",
-    "nombre absent des faits : 33",
-    "nombre absent des faits : 46",
-    "nombre absent des faits : 6"
+    "athlète absent de la course : FILLON MAILLET"
    ]
   }
  ],
- "generated_at": "2026-12-08T09:38:25+00:00"
+ "generated_at": "2026-12-08T15:44:39+00:00"
 }
