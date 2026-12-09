@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { Evals, ForecastIndex, Group, useJson } from '../lib/data';
+import { Evals, ForecastIndex, Group, LiveEval, useJson } from '../lib/data';
 import { clock, displayName, pct, season, shortDay, teamName } from '../lib/format';
 import { Bar, Go, Head, PageHead, Who } from '../components/ui';
 
@@ -54,6 +54,7 @@ export function PronosticsPage() {
       </section>
 
       <Scorecard />
+      <LiveScorecard />
       <NarratorBench />
       <NarratorBench file="evals/debrief.json" title="Qui écrit les débriefs ?" what="débriefs d'athlètes" />
 
@@ -223,6 +224,69 @@ export function NarratorBench({ file = 'evals/narrator.json', title = 'Qui écri
         </table>
       </div>
       <p className="note">« Chiffres inventés » : part des réponses où le vérificateur a trouvé un nombre absent de la fiche. Ces textes ne sont jamais publiés : le modèle a une seconde chance, puis un texte de secours sans LLM prend le relais.</p>
+    </section>
+  );
+}
+
+const signedPct = (x: number) => {
+  const v = Math.round(x * 100);
+  return v === 0 ? '=' : `${v < 0 ? '−' : '+'}${Math.abs(v)} %`;
+};
+
+/** How good the win probability is during the race (`copilot replay --eval`). */
+function LiveScorecard() {
+  const { data } = useJson<LiveEval>('evals/live.json');
+  if (!data) return null;
+  const shown = data.stages.filter(s => [0, 0.2, 0.4, 0.6, 0.8].includes(s.progress));
+  const n2 = (x: number) => x.toFixed(2).replace('.', ',');
+  return (
+    <section>
+      <Head title="Et pendant la course ?" aside={`${data.n_races} courses rejouées, saisons ${data.seasons.map(season).join(' et ')}`} />
+      <p className="lede" style={{ padding: '16px 0 6px' }}>
+        Sur chaque page de course, le modèle rejoue la course et recalcule les chances de victoire à chaque passage
+        au tir, avec ce qui était connu à cet instant. Plus la course avance, plus il doit voir juste : l'erreur
+        ci-dessous est comparée à celle du pronostic d'avant-course, gardé tel quel.
+      </p>
+      <div className="table-wrap">
+        <table className="t t--narrow" style={{ maxWidth: 760 }}>
+          <thead>
+            <tr><th>Moment de la course</th><th className="num">Erreur en direct</th><th className="num">Erreur sans suivi</th><th className="num">Écart</th></tr>
+          </thead>
+          <tbody>
+            {shown.map(s => (
+              <tr key={s.progress}>
+                <td><b>{s.progress === 0 ? 'Au départ' : `${Math.round(s.progress * 100)} % des passages`}</b></td>
+                <td className="num mono">{n2(s.brier_live)}</td>
+                <td className="num mono muted">{n2(s.brier_frozen)}</td>
+                <td className="num gain">{signedPct(s.brier_live / s.brier_frozen - 1)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p className="note">Erreur : score de Brier de la victoire, additionné sur tous les athlètes d'une course (0 = parfait), moyenne des courses. Les instants où le vainqueur a déjà franchi la ligne ne comptent pas.</p>
+      <div className="table-wrap">
+        <table className="t t--narrow" style={{ maxWidth: 760 }}>
+          <thead>
+            <tr><th>Chances annoncées en course</th><th className="num">Annoncé en moyenne</th><th className="num">Victoires observées</th><th className="num">Cas</th></tr>
+          </thead>
+          <tbody>
+            {data.calibration.filter(c => c.from >= 0.05).map(c => (
+              <tr key={c.from}>
+                <td><b>de {Math.round(c.from * 100)} à {Math.round(c.to * 100)} %</b></td>
+                <td className="num mono">{Math.round(c.predicted * 100)} %</td>
+                <td className="num mono">{Math.round(c.observed * 100)} %</td>
+                <td className="num mono muted">{c.n.toLocaleString('fr-FR')}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p className="note">
+        Bien calibré, un athlète annoncé à 70 % doit gagner environ 7 fois sur 10. Le modèle reste trop sûr de lui
+        quand il annonce plus de 65 % ; ce défaut est affiché tel quel, pas corrigé à la main.
+        En tout début de course, les premiers temps de ski brouillent légèrement le pronostic au lieu de l'affiner.
+      </p>
     </section>
   );
 }

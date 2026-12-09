@@ -4,6 +4,49 @@ Chaque choix structurant : le contexte, les options envisagées, la décision et
 
 ---
 
+## D26 · La course rejouée : chances de victoire à chaque passage (2026-12-09)
+
+**Contexte.** Le pronostic s'arrête au départ. L'idée : suivre les chances de chacun pendant
+la course. Un vrai direct demanderait un serveur qui lit le chronométrage à la seconde, ce que
+GitHub Actions ne permet pas (gratuit, mais par lots). On rejoue donc la course une fois finie,
+à partir des pointages et des tirs collectés (`live_bouts`), en ne montrant à chaque instant
+que ce qui était connu à cet instant.
+
+**Options.** (a) refaire tourner le modèle d'avant-course sans rien savoir de la course ;
+(b) simulation conditionnelle : le temps déjà couru et les fautes déjà faites sont fixés, la
+suite est tirée au sort par le même modèle ; (c) un modèle appris directement sur
+« situation à mi-course → vainqueur ».
+
+**Décision.** (b), dans `pipeline/copilot/predict/live.py`, commande `copilot replay`.
+- À chaque passage au tir (arrivée, sortie) et à l'arrivée, on relance 2000 simulations de la
+  fin de course. Les tours de pénalité sont comptés une seule fois ; à l'individuel, les
+  minutes de pénalité s'ajoutent au temps.
+- Les conditions du jour sont lues sur les temps déjà faits : le rapport médian entre temps
+  observé et temps attendu, sur les athlètes déjà chronométrés, ralentit ou accélère la suite
+  de la course de tout le monde, y compris ceux pas encore partis (départs échelonnés).
+- Deux réglages essayés sur 2024-25 seulement, puis abandonnés : une « forme du jour »
+  personnelle tirée des premières boucles (0 ; 0,3 ; 0,6 ; 0,85 : 0 est le meilleur) et un
+  bruit supplémentaire par boucle restante (0 ; 0,03 ; 0,06 ; 0,1 : 0 est le meilleur).
+- Site : section « La course rejouée » sur la page de chaque course individuelle (courbes,
+  lecture, curseur, classement des chances à l'instant choisi) et bloc « Et pendant la
+  course ? » sur la page Pronostics. Le bot ne rejoue que les courses pas encore rejouées.
+
+**Pourquoi.** (b) réutilise le modèle déjà évalué, et chaque chiffre s'explique (« 2 fautes
+couché = 2 tours de 23 s »). (c) demanderait bien plus de courses que les quelques centaines
+disponibles.
+
+**Résultat sur les saisons de test** (58 courses, 2025-26 et 2026-27 ; score de Brier de la
+victoire, comparé au pronostic d'avant-course gardé tel quel) : −13 % en moyenne, −21 % à 60 %
+des passages, −64 % à 80 %. Calibration correcte sous 65 % ; au-dessus, trop sûr de lui
+(annoncé 74 %, observé 61 % ; annoncé 98 %, observé 86 %).
+
+**Limites assumées.** Pas de direct. En tout début de course (10 à 20 % des passages), les
+premiers temps brouillent un peu le pronostic (+0 à +1 %). Le défaut de calibration du haut
+de l'échelle est affiché, pas corrigé à la main. Relais non couverts. Seules les courses de la
+saison en cours sont rejouées sur le site.
+
+---
+
 ## D25 · Scène 3D d'un stade, où l'on se promène (2026-12-08)
 
 **Contexte.** Le survol de D24 a été jugé trop simple. Référence visée : un réel « Choose your

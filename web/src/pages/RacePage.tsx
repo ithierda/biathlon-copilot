@@ -3,6 +3,7 @@ import { allRaces, Calendar, RaceDetail, useJson } from '../lib/data';
 import { behind, clock, dayParis, displayName, distanceKm, fr1, raceTime, teamName, venue } from '../lib/format';
 import { TargetLegend, Targets } from '../components/Targets';
 import { RaceDebriefList } from '../components/Debriefs';
+import { RaceReplay } from '../components/Replay';
 import { RelayChart, RelayTable, relayFacts } from '../components/Relay';
 import { Trace, TraceLegend } from '../components/Trace';
 import { Go, Head, PageHead, Who } from '../components/ui';
@@ -74,6 +75,8 @@ export function RacePage() {
           </section>
         </div>
       )}
+
+      {!team && <RaceReplay raceId={data.id} />}
 
       {!team && <RaceDebriefList raceId={data.id} />}
 

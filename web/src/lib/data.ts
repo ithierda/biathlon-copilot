@@ -203,3 +203,19 @@ export interface DebriefItem {
   title: string; text: string; verified: boolean; model: string; fallback: boolean; attempts: number;
 }
 export interface RaceDebriefs { race_id: string; label: string; venue: string; start: string; items: DebriefItem[] }
+
+// ---- Race replay (`copilot replay`): win probability during a finished race ----
+export interface ReplayAthlete {
+  id: string; name: string; nat: string; rank: number | null; start: number; finish: number | null;
+  bouts: { arrive: number | null; leave: number | null; misses: number | null }[];
+}
+export interface Replay {
+  race_id: string; discipline: string; category: string; positions: string; start: string;
+  model_version: string; n_sims: number; athletes: ReplayAthlete[];
+  frames: { t: number; p: number[] }[];   // t: seconds from the race start; p: same order as athletes
+}
+export interface LiveEval {
+  seasons: string[]; rho: number; n_races: number; brier_live: number; brier_frozen: number;
+  stages: { progress: number; races: number; brier_live: number; brier_frozen: number }[];
+  calibration: { from: number; to: number; n: number; predicted: number; observed: number }[];
+}

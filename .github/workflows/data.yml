@@ -54,6 +54,7 @@ jobs:
         run: |
           uv run copilot predict
           uv run copilot backtest
+          uv run copilot replay   # only races not replayed yet (about 30 s each)
 
       # Batch LLM (D5): only forecasts whose facts changed are narrated, then verified.
       - name: Model cache

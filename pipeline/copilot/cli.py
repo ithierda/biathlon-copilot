@@ -47,6 +47,10 @@ def main() -> None:
     ed.add_argument("--engine", help="engine to score")
     ed.add_argument("--summary", action="store_true", help="merge results for the site")
     sub.add_parser("backtest", help="score the prediction model on past seasons (make eval)")
+    rp = sub.add_parser("replay", help="win probability during each finished race of the season")
+    rp.add_argument("--season", default=cur)
+    rp.add_argument("--force", action="store_true", help="recompute races already replayed")
+    rp.add_argument("--eval", action="store_true", help="score it on the test seasons (slow)")
     args = ap.parse_args()
 
     if args.cmd == "collect":
@@ -88,6 +92,17 @@ def main() -> None:
             print({k: v for k, v in r.items() if k not in ("examples", "issues")})
         if args.summary:
             print("Summary:", ev_.summary())
+    elif args.cmd == "replay":
+        from .predict import live
+        from .predict.run import OUT, TEST, _write_if_changed
+
+        print("Replay:", live.export_season(args.season, OUT, force=args.force, log=True))
+        if args.eval:
+            from .predict.data import load_history
+
+            res = live.score(load_history(), TEST, log=True)
+            _write_if_changed(OUT / "evals" / "live.json", {**res, "generated_at": None})
+            print({k: v for k, v in res.items() if k != "calibration"})
     elif args.cmd == "backtest":
         from .predict.run import backtest, print_backtest
 

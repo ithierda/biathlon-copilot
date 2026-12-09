@@ -353,3 +353,20 @@ tr.is-edited td { background: var(--area); }
   .maplist { max-height: 220px; }
   .mapbox__gl { height: 440px; }
 }
+
+/* ---------- race replay ---------- */
+.replay { display: grid; grid-template-columns: 1fr 320px; gap: 28px; padding-top: 14px; }
+.replay__bar { display: flex; gap: 14px; align-items: center; }
+.replay__bar input[type=range] { flex: 1; accent-color: var(--red); }
+.replay__clock { color: var(--moss); font-size: 0.85rem; white-space: nowrap; }
+.replay__chart { width: 100%; height: auto; display: block; margin-top: 10px; }
+.replay__grid { stroke: var(--rule); stroke-width: 1; }
+.replay__axis { fill: var(--moss); font: 11px var(--mono); }
+.replay__line { fill: none; stroke: var(--contour); stroke-width: 1; opacity: 0.6; }
+.replay__line.is-marked { stroke: var(--ink); stroke-width: 2; opacity: 1; }
+.replay__line.is-first { stroke-width: 2.6; }
+.replay__line.is-home { stroke: var(--red); }
+.replay__now { stroke: var(--red); stroke-width: 1.5; }
+.replay__news { margin: 6px 0 10px; padding: 8px 10px; background: var(--area); font-size: 0.9rem; }
+.replay__where { display: block; font-size: 0.78rem; color: var(--moss); }
+@media (max-width: 900px) { .replay { grid-template-columns: 1fr; } }
