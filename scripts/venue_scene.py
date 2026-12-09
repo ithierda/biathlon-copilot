@@ -20,6 +20,7 @@ The site then loads these two files and calls no third-party service.
 from __future__ import annotations
 
 import io
+import itertools
 import json
 import math
 import re
@@ -205,7 +206,7 @@ def osm(frame: Frame, half: float) -> dict[str, list]:
 def nearest(p, line) -> tuple[float, float, list[float]]:
     """Distance from a point to a polyline, how far along it the closest point is, and that point."""
     best, run = (1e9, 0.0, list(p)), 0.0
-    for (ax, az), (bx, bz) in zip(line, line[1:]):
+    for (ax, az), (bx, bz) in itertools.pairwise(line):
         dx, dz = bx - ax, bz - az
         length = math.hypot(dx, dz) or 1e-9
         t = max(0.0, min(1.0, ((p[0] - ax) * dx + (p[1] - az) * dz) / length ** 2))
@@ -219,7 +220,7 @@ def nearest(p, line) -> tuple[float, float, list[float]]:
 
 def within(p, ring) -> bool:
     odd = False
-    for (ax, az), (bx, bz) in zip(ring, ring[1:]):
+    for (ax, az), (bx, bz) in itertools.pairwise(ring):
         if (az > p[1]) != (bz > p[1]) and p[0] < ax + (bx - ax) * (p[1] - az) / (bz - az):
             odd = not odd
     return odd
@@ -232,7 +233,7 @@ def fitted(line: list, snaps: list, trails: list, buildings: list, clear: float 
         trail = min(trails, key=lambda t: nearest(snap["near"], t)[0])
         (_, s0, q0), (_, s1, q1) = nearest(line[snap["from"]], trail), nearest(line[snap["to"]], trail)
         marks, run = [], 0.0
-        for a, b in zip(trail, trail[1:]):
+        for a, b in itertools.pairwise(trail):
             marks.append((run, a))
             run += math.hypot(b[0] - a[0], b[1] - a[1])
         marks.append((run, trail[-1]))
@@ -240,7 +241,7 @@ def fitted(line: list, snaps: list, trails: list, buildings: list, clear: float 
         line = line[:snap["from"]] + [q0] + (between if s0 < s1 else between[::-1]) + [q1] + line[snap["to"] + 1:]
     # a point every 6 m or so, except at both ends where the stadium takes over
     dense = line[:2]
-    for a, b in zip(line[1:-3], line[2:-2]):
+    for a, b in itertools.pairwise(line[1:-2]):
         cuts = max(1, math.ceil(math.hypot(b[0] - a[0], b[1] - a[1]) / 6))
         dense += [[a[0] + (b[0] - a[0]) * k / cuts, a[1] + (b[1] - a[1]) * k / cuts] for k in range(1, cuts + 1)]
     dense += line[-2:]
