@@ -13,3 +13,7 @@ export const VENUES: Record<string, { lat: number; lon: number; stadium: string 
   'Oestersund': { lat: 63.19121, lon: 14.66022, stadium: 'Östersunds skidstadion' },
   'Oslo Holmenkollen': { lat: 59.96497, lon: 10.67251, stadium: 'Holmenkollen nasjonalanlegg' },
 };
+
+/** Stages whose stadium can be visited in 3D (/stade), keyed by the stage name the IBU uses. */
+const IN_3D = new Set(['Le Grand Bornand']);
+export const stadium3d = (stage: string): string | null => (IN_3D.has(stage) ? '/stade' : null);

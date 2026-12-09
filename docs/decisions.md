@@ -158,6 +158,12 @@ ni les tribunes, cabines et murs du stade (`web/src/stadium/walk.ts`, testé). L
 les objets bas du pas de tir ; pas de saut ni d'escalier dans les tribunes ; la promenade s'arrête au bord
 du relief détaillé (3,2 km de côté). Capture 19.
 
+**Accès (9 décembre 2026).** Choix de l'utilisateur : pas d'entrée dans le menu principal. On arrive au stade
+depuis l'accueil (« Le stade en 3D » à côté du programme de la semaine, quand l'étape a une scène) et depuis la
+carte (bouton « Visiter le stade en 3D » et lien sur l'étape) ; la carte est elle-même reliée depuis l'accueil
+(« La carte », à côté de « Tout le calendrier »). Les étapes qui ont une scène sont listées dans
+`web/src/lib/venues.ts` (`stadium3d`), aujourd'hui Le Grand-Bornand seul.
+
 ## D24 · Carte de la saison et survol en relief des sites (proposition, 2026-12-08)
 
 **Statut.** Prototype sur `/carte`, pas encore dans le menu : à valider avant d'aller plus loin.

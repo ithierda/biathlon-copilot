@@ -4,7 +4,7 @@ import maplibregl, { Map as GlMap, Marker } from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import { Calendar, Stage, useJson } from '../lib/data';
 import { clock, dayParis, season, shortDay, venue } from '../lib/format';
-import { VENUES } from '../lib/venues';
+import { VENUES, stadium3d } from '../lib/venues';
 import { Go, Head, PageHead } from '../components/ui';
 
 // Free services, no key: OpenFreeMap for the base map, public elevation tiles for the relief.
@@ -143,6 +143,7 @@ export function MapPage() {
             <div className="mapbox__bar">
               <button type="button" className={`chip${!relief ? ' is-on' : ''}`} onClick={() => setRelief(false)}>À plat</button>
               <button type="button" className={`chip${relief ? ' is-on' : ''}`} onClick={() => setRelief(true)}>Survol en relief</button>
+              {stadium3d(sel.stage.name) && <Link to={stadium3d(sel.stage.name)!} className="chip">Visiter le stade en 3D</Link>}
             </div>
           )}
         </div>
@@ -151,7 +152,8 @@ export function MapPage() {
       {sel ? (
         <section>
           <Head title={`${sel.n}. ${venue(sel.stage.name)}`}
-            aside={`${sel.stadium}${sel.stage.altitude ? `, ${sel.stage.altitude} m` : ''}`} />
+            aside={<>{sel.stadium}{sel.stage.altitude ? `, ${sel.stage.altitude} m` : ''}
+              {stadium3d(sel.stage.name) && <>{' · '}<Go to={stadium3d(sel.stage.name)!}>Le stade en 3D</Go></>}</>} />
           <div className="table-wrap">
             <table className="t t--roomy">
               <tbody>

@@ -8,6 +8,7 @@ import {
 import { SeasonProfile } from '../components/SeasonProfile';
 import { Trace, TraceLegend } from '../components/Trace';
 import { Bar, Go, Head, Who } from '../components/ui';
+import { stadium3d } from '../lib/venues';
 
 type R = Race & { stage: Stage };
 type Fav = ForecastIndex['races'][number];
@@ -49,7 +50,8 @@ export function Home() {
     <div className="stack">
       <section>
         <Head title={`Saison ${season(data.season)}`}
-          aside={<>{data.stages.length} étapes, {run} courue{run > 1 ? 's' : ''}{' · '}<Link to="/calendrier" className="go">Tout le calendrier<span aria-hidden="true">→</span></Link></>} />
+          aside={<>{data.stages.length} étapes, {run} courue{run > 1 ? 's' : ''}{' · '}<Link to="/calendrier" className="go">Tout le calendrier<span aria-hidden="true">→</span></Link>
+            {' · '}<Link to="/carte" className="go">La carte<span aria-hidden="true">→</span></Link></>} />
         <SeasonProfile stages={data.stages} current={current} today={today} />
       </section>
 
@@ -57,7 +59,8 @@ export function Home() {
         {next && <NextRace race={next} fav={favs.get(next.id)} now={now} />}
         <section className="split__main">
           <Head title={`${stage.start <= today && today <= stage.end ? 'Le programme de la semaine' : 'Le programme'} : ${venue(stage.name)}`}
-            aside={`${stageDates(stage.start, stage.end)}, heure de Paris`} />
+            aside={<>{stageDates(stage.start, stage.end)}, heure de Paris
+              {stadium3d(stage.name) && <>{' · '}<Link to={stadium3d(stage.name)!} className="go">Le stade en 3D<span aria-hidden="true">→</span></Link></>}</>} />
           <div className="toolbar">
             <div className="filters" role="group" aria-label="Filtrer les courses">
               {FILTERS.map(f => (
