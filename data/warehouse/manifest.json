@@ -1,18 +1,18 @@
 {
- "generated_at": "2026-12-10T01:07:52+00:00",
+ "generated_at": "2026-12-10T21:02:05+00:00",
  "rows": {
   "events": 51,
   "races": 347,
-  "results": 24233,
-  "bouts": 62315,
-  "analytics": 110276,
-  "conditions": 1152,
-  "courses": 288,
-  "extraction_log": 288,
+  "results": 24432,
+  "bouts": 62515,
+  "analytics": 111274,
+  "conditions": 1156,
+  "courses": 289,
+  "extraction_log": 289,
   "athletes": 539
  },
  "requests": {
-  "network": 18,
+  "network": 29,
   "cache": 140
  }
 }
