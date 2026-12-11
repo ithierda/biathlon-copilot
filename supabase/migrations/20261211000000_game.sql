@@ -373,6 +373,12 @@ grant execute on function public.set_pseudo(text), public.my_wallet(), public.pl
   public.create_league(text), public.join_league(text), public.join_challenge(uuid, boolean, integer),
   public.create_challenge(uuid, text, text, jsonb, boolean, integer), public.league_board(uuid),
   public.global_board(), public.is_member(uuid), public.paris_week() to authenticated;
-grant execute on function public.global_board() to anon;
+grant execute on function public.global_board(), public.is_member(uuid) to anon;
 grant execute on function public.settle_market(text, text), public.settle_challenge(uuid, boolean) to service_role;
 revoke insert, update, delete on all tables in schema public from anon, authenticated;
+-- Explicit table rights (new projects no longer grant them by default). Reads are then
+-- filtered row by row by the policies above; players write only through the functions.
+grant usage on schema public to anon, authenticated, service_role;
+grant select on all tables in schema public to anon, authenticated;
+grant all on all tables in schema public to service_role;
+grant usage, select on all sequences in schema public to service_role;
