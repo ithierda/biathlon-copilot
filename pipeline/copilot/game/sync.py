@@ -22,7 +22,7 @@ from .facts import Draws, happens, market_id
 
 class Supabase:
     def __init__(self, url: str, key: str):
-        self.base = url.rstrip("/") + "/rest/v1"
+        self.base = url.rstrip("/").removesuffix("/rest/v1") + "/rest/v1"
         self.s = requests.Session()
         self.s.headers.update({"apikey": key, "Content-Type": "application/json"})
         if key.startswith("eyJ"):   # legacy service_role JWT; new sb_secret_ keys go in apikey only

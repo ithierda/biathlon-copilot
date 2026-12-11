@@ -4,7 +4,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { displayName } from './format';
 
-const BASE = (import.meta.env.VITE_SUPABASE_URL as string | undefined)?.replace(/\/$/, '');
+const BASE = (import.meta.env.VITE_SUPABASE_URL as string | undefined)?.replace(/\/+$/, '').replace(/\/rest\/v1$/, '');
 const KEY = import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined;
 /** False until the Supabase project exists: the page then shows the odds, without betting. */
 export const gameReady = Boolean(BASE && KEY);
