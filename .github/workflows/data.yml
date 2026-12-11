@@ -72,6 +72,13 @@ jobs:
       - name: Debrief finished races (same LLM + verifier)
         run: uv run copilot debrief --engine "$NARRATOR_ENGINE" --max-races 2
 
+      # The game (D27): publish the odds, pay the finished races. Skipped without the secrets.
+      - name: Game (Supabase)
+        env:
+          SUPABASE_URL: ${{ vars.SUPABASE_URL }}
+          SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+        run: uv run copilot game
+
       - name: Export site data
         run: uv run copilot export
 

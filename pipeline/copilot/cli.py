@@ -47,6 +47,7 @@ def main() -> None:
     ed.add_argument("--engine", help="engine to score")
     ed.add_argument("--summary", action="store_true", help="merge results for the site")
     sub.add_parser("backtest", help="score the prediction model on past seasons (make eval)")
+    sub.add_parser("game", help="publish bets to Supabase and settle finished races (D27)")
     rp = sub.add_parser("replay", help="win probability during each finished race of the season")
     rp.add_argument("--season", default=cur)
     rp.add_argument("--force", action="store_true", help="recompute races already replayed")
@@ -92,6 +93,15 @@ def main() -> None:
             print({k: v for k, v in r.items() if k not in ("examples", "issues")})
         if args.summary:
             print("Summary:", ev_.summary())
+    elif args.cmd == "game":
+        from .game import sync
+        from .predict.run import OUT
+
+        db = sync.from_env()
+        if db is None:
+            print("Jeu : SUPABASE_URL / SUPABASE_SERVICE_KEY absents, rien à faire.")
+        else:
+            print("Jeu : courses publiées", sync.publish(db, OUT), "· réglé", sync.settle(db))
     elif args.cmd == "replay":
         from .predict import live
         from .predict.run import OUT, TEST, _write_if_changed

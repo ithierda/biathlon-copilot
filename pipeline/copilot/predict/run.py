@@ -21,6 +21,7 @@ import polars as pl
 
 from ..collect.warehouse import current_season
 from ..export.site import OUT, ROOT, race_label  # noqa: F401 (ROOT re-exported)
+from ..game.facts import Draws, suggest
 from . import relay
 from .backtest import reference_rows, report, run
 from .contracts import AthleteForecast, LegForecast, RaceForecast, RelayForecast, TeamForecast
@@ -76,7 +77,9 @@ def _dense_rank(values: list[float]) -> list[int]:
     return [int(x) for x in pl.Series(values).rank("min").to_list()]
 
 
-def forecast(h: History, race: dict, r: Ratings, n: int = N_SIMS) -> RaceForecast | None:
+def forecast(h: History, race: dict, r: Ratings, n: int = N_SIMS,
+             keep: dict | None = None) -> RaceForecast | None:
+    """`keep`, if given, receives the raw simulations (the game prices its bets from them)."""
     got = _field(h, race)
     if got is None or not r.can_predict(race["discipline"], race["category"]):
         return None
@@ -85,6 +88,8 @@ def forecast(h: History, race: dict, r: Ratings, n: int = N_SIMS) -> RaceForecas
                     list(zip(e["ibu_id"], e["gap_s"].to_list())))
     sim = simulate(r, spec, n=n, seed=zlib.crc32(race["race_id"].encode()))
     summ = sim.summary()
+    if keep is not None:
+        keep["sim"] = sim
     info = {x["ibu_id"]: x for x in e.iter_rows(named=True)}
     rat = [r.get(i) for i in sim.ids]
     ski_rank = _dense_rank([a.ski for a in rat])
@@ -158,6 +163,17 @@ def forecast_relay(h: History, rh: relay.RelayHistory, race: dict,
         model_version=RELAY_MODEL_VERSION, teams=teams)
 
 
+def game_markets(f: RaceForecast, sim) -> dict:
+    """The bets the game offers on this race (D27), priced from the same simulations."""
+    meta = {a.ibu_id: a for a in f.athletes}
+    d = Draws(ids=sim.ids, nats=[meta[i].nat for i in sim.ids], rank=sim.rank, misses=sim.misses,
+              total=sim.total, started=np.ones(len(sim.ids), bool))
+    return {"race_id": f.race_id, "label": f.label, "discipline": f.discipline, "category": f.category,
+            "start": f.start, "model_version": f.model_version,
+            "entries": [{"ibu_id": a.ibu_id, "name": a.name, "nat": a.nat} for a in f.athletes],
+            "markets": suggest(d, {a.ibu_id: a.name for a in f.athletes})}
+
+
 def predict_upcoming(now: datetime | None = None, out: Path = OUT) -> dict[str, int]:
     now = now or datetime.now(UTC)
     h = load_history()
@@ -169,11 +185,13 @@ def predict_upcoming(now: datetime | None = None, out: Path = OUT) -> dict[str, 
     written = skipped = 0
     for race in todo.iter_rows(named=True):
         r = fit(h.before(race["start"]), race["start"])  # same as the backtest; stable output
-        f = forecast(h, race, r)  # every lookup in `forecast` stops before the race start
+        kept: dict = {}
+        f = forecast(h, race, r, keep=kept)  # every lookup in `forecast` stops before the race start
         if f is None:
             skipped += 1
             continue
         written += _write_if_changed(pdir / f"{race['race_id']}.json", f.model_dump())
+        _write_if_changed(out / "markets" / f"{race['race_id']}.json", game_markets(f, kept["sim"]))
     rh = relay.load_relays()
     relays = rh.races.filter((pl.col("season") == season) & ~pl.col("final")
                              & (pl.col("start") > now)

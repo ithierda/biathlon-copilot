@@ -4,6 +4,55 @@ Chaque choix structurant : le contexte, les options envisagées, la décision et
 
 ---
 
+## D27 · Le jeu : paris en pièces virtuelles, ligues entre amis (2026-12-11)
+
+**Contexte.** Rendre le site plus ludique et partageable : chaque joueur reçoit des pièces
+chaque semaine et les mise sur les courses, seul ou contre ses amis. Le site n'avait jusqu'ici
+aucun serveur.
+
+**Cadre légal.** Pièces virtuelles seulement : elles ne s'achètent pas, ne se revendent pas,
+ne s'échangent contre aucun lot. Sans mise d'argent ni gain de valeur, ce n'est pas un jeu
+d'argent au sens de l'ANJ. Les règles affichées le disent.
+
+**Décisions (prises avec l'auteur).**
+- **Serveur** : Supabase, offre gratuite (Postgres, comptes, règles d'accès par ligne).
+  Le site reste statique ; il parle à Supabase avec la clé publique, et toutes les écritures
+  sensibles passent par des fonctions SQL qui vérifient solde, horaire et règles.
+- **Connexion** : lien envoyé par e-mail, sans mot de passe. Un pseudo est affiché, jamais
+  l'e-mail.
+- **Pièces** : 100 par semaine (le lundi, heure de Paris), cumulables, versées à la première
+  action de la semaine. Toute opération est une ligne d'un registre : le solde en est la somme.
+  Les classements se font au bénéfice (solde moins pièces reçues), pour ne pas favoriser
+  l'ancienneté.
+- **Paris suggérés, cotes du modèle** : le bot crée pour chaque course à venir des paris tirés
+  des simulations (victoire, podium, top 10, sans-faute, duels, podium d'une nation, écart à
+  l'arrivée…). Cote = (1 − marge) / probabilité, marge 8 %, bornée entre 1,05 et 50 ; pas de
+  pari sous 1 % ni au-dessus de 97 %. La cote est figée au moment de la mise. Fermeture au
+  départ de la course.
+- **Défis entre amis** (modèles à trous) : dans une ligue, un joueur compose un pari à partir
+  des mêmes types de faits que les paris suggérés, mise, et les autres se placent pour ou
+  contre. Pas de cote : le pot est partagé entre les gagnants au prorata des mises ; si un
+  camp est vide, tout le monde est remboursé.
+- **Règlement** : automatique, par le bot après les résultats officiels, à partir de l'entrepôt
+  (pas de saisie à la main, pas de litige). Athlète non partant : pari annulé et remboursé.
+- **Interface** : un espace « Jeu » au style plus ludique (solde, cartes de paris, ligues,
+  classements), relié aux pages techniques : chaque pari renvoie au pronostic, à la fiche
+  athlète et, après la course, à la course rejouée.
+
+**Pourquoi.** Les cotes du modèle mettent le travail de prédiction au cœur du jeu (« battre
+le modèle »). Les faits tranchés par les données évitent toute modération. Supabase gratuit
+garde le coût à 0 €.
+
+**Ce que l'auteur doit faire.** Créer le projet Supabase, renseigner l'adresse du site pour
+les liens de connexion, donner l'adresse du projet et la clé publique (pas secrète), et ranger
+la clé de service dans les secrets GitHub (`SUPABASE_SERVICE_KEY`) : elle ne passe jamais
+par le dépôt.
+
+**Limites assumées.** Offre gratuite : le projet Supabase se met en pause après une semaine
+sans activité. Pas de pari en direct. Relais non couverts au départ.
+
+---
+
 ## D26 · La course rejouée : chances de victoire à chaque passage (2026-12-09)
 
 **Contexte.** Le pronostic s'arrête au départ. L'idée : suivre les chances de chacun pendant

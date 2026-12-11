@@ -11,6 +11,7 @@ import { ForecastPage } from './pages/ForecastPage';
 import { EtSiPage, EtSiRace } from './pages/EtSiPage';
 import { AthletesPage } from './pages/AthletesPage';
 import { AthletePage } from './pages/AthletePage';
+import { GamePage } from './pages/GamePage';
 import './styles.css';
 
 // The map library is heavy: loaded only when the map page opens.
@@ -38,6 +39,7 @@ ReactDOM.createRoot(document.getElementById('root')!).render(
           <Route path="et-si/:id" element={<EtSiRace />} />
           <Route path="athletes" element={<AthletesPage />} />
           <Route path="athletes/:id" element={<AthletePage />} />
+          <Route path="jeu" element={<GamePage />} />
           {['chat', 'sous-le-capot'].map(p => (
             <Route key={p} path={p} element={<Soon page={p} />} />
           ))}
