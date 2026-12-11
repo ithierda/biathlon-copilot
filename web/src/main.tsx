@@ -1,6 +1,6 @@
 import React, { lazy, Suspense } from 'react';
 import ReactDOM from 'react-dom/client';
-import { BrowserRouter, Route, Routes } from 'react-router-dom';
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { Layout } from './components/Layout';
 import { Home } from './pages/Home';
 import { CalendarPage } from './pages/CalendarPage';
@@ -31,7 +31,8 @@ ReactDOM.createRoot(document.getElementById('root')!).render(
           <Route index element={<Home />} />
           <Route path="calendrier" element={<CalendarPage />} />
           <Route path="carte" element={<Suspense fallback={<div className="skeleton" />}><MapPage /></Suspense>} />
-          <Route path="stade" element={<Suspense fallback={<div className="skeleton" />}><StadiumPage /></Suspense>} />
+          <Route path="stade" element={<Navigate to="/stade/le-grand-bornand" replace />} />
+          <Route path="stade/:slug" element={<Suspense fallback={<div className="skeleton" />}><StadiumPage /></Suspense>} />
           <Route path="course/:id" element={<RacePage />} />
           <Route path="pronostics" element={<PronosticsPage />} />
           <Route path="pronostics/:id" element={<ForecastPage />} />

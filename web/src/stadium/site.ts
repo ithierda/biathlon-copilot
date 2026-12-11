@@ -16,8 +16,13 @@ export type SceneMeta = {
   /** `h`: measured height above ground (m), when known. */
   buildings: { ring: XZ[]; levels: number; h?: number }[];
   water: { line: XZ[]; river: boolean }[];
-  /** The competition loop traced on the organiser's map (scripts/courses/): the lap, and the branch to the finish. */
-  course?: { out: XZ[]; finish: XZ[] };
+  /** The competition loop traced on the organiser's map: the lap, and the branch to the finish.
+   *  `whole`: the lap already runs through the stadium (scripts/venues/), rather than starting where it leaves it. */
+  course?: { out: XZ[]; finish: XZ[]; whole?: boolean };
+  /** The surveyed range (scripts/venues/): firing line from lane 1 to lane 30, and a point on the target line. */
+  stadium?: { firing: [XZ, XZ]; targets: XZ };
+  /** What the scene is made of, in French, for the credits under the view (scripts/venues/). */
+  credits?: { relief: string; trees: string; course: string; stadium: string };
 };
 
 /** A grid of values read with bilinear interpolation: `n` columns over `size` metres, square and centred on the origin by default. */
@@ -89,10 +94,29 @@ export async function loadSite(slug: string): Promise<Site> {
   }
   const count = meta.trees ?? 0, tx = u16(count), tz = u16(count), th = new Uint8Array(raw, at, count), trees = new Float32Array(count * 3);
   for (let i = 0; i < count; i++) trees.set([tx[i] / 10 - meta.near.size / 2, tz[i] / 10 - meta.near.size / 2, th[i] / 5], i * 3);
-  const frame = stadiumFrame(meta.range[0], core ?? near);
+  const frame = meta.stadium ? surveyedFrame(meta.stadium, core ?? near) : stadiumFrame(meta.range[0], core ?? near);
   settle(near, far, frame);
   if (core) refine(core, near, frame);
   return { meta, near, far, forest, frame, core, trees, height: (x, z) => (core && core.inside(x, z) >= 0 ? core : near).at(x, z) };
+}
+
+/** Where the stadium sits, from the surveyed firing line: lane 1 on the right of a shooter facing the targets. */
+function surveyedFrame(s: NonNullable<SceneMeta['stadium']>, ground: Field): Frame {
+  const [[ax, az], [bx, bz]] = s.firing, len = Math.hypot(bx - ax, bz - az);
+  let ux = (bx - ax) / len, uz = (bz - az) / len;
+  const mx = (ax + bx) / 2, mz = (az + bz) / 2;
+  // our frame is right-handed (Z = rotate X by +90°); when the venue numbers its lanes the other way, the range is mirrored
+  if (-uz * (s.targets[0] - mx) + ux * (s.targets[1] - mz) < 0) { ux = -ux; uz = -uz; }
+  return frameAt(mx - FIRE_Z * -uz, mz - FIRE_Z * ux, ux, uz, ground);
+}
+
+function frameAt(ox: number, oz: number, ux: number, uz: number, ground: Field): Frame {
+  const vx = -uz, vz = ux;
+  const world = (X: number, Z: number): XZ => [ox + X * ux + Z * vx, oz + X * uz + Z * vz];
+  const local = (x: number, z: number): XZ => [(x - ox) * ux + (z - oz) * uz, (x - ox) * vx + (z - oz) * vz];
+  let sum = 0, count = 0;
+  for (let X = -90; X <= 90; X += 10) for (let Z = -70; Z <= -30; Z += 10) { sum += ground.at(...world(X, Z)); count++; }
+  return { ox, oz, y: sum / count, angle: Math.atan2(-uz, ux), world, local };
 }
 
 /** Where the stadium sits: along the mapped range's longest edge, targets on the uphill side. */
@@ -108,12 +132,7 @@ function stadiumFrame(ring: XZ[], ground: Field): Frame {
   if (ground.at(cx + vx * 60, cz + vz * 60) < ground.at(cx - vx * 60, cz - vz * 60)) { vx = -vx; vz = -vz; ux = -ux; uz = -uz; }
   const us = ring.map(p => p[0] * ux + p[1] * uz), vs = ring.map(p => p[0] * vx + p[1] * vz);
   const u0 = (Math.min(...us) + Math.max(...us)) / 2, v0 = Math.min(...vs) + 11 - FIRE_Z;   // the firing line runs just inside the mapped range's lower edge
-  const ox = u0 * ux + v0 * vx, oz = u0 * uz + v0 * vz;
-  const world = (X: number, Z: number): XZ => [ox + X * ux + Z * vx, oz + X * uz + Z * vz];
-  const local = (x: number, z: number): XZ => [(x - ox) * ux + (z - oz) * uz, (x - ox) * vx + (z - oz) * vz];
-  let sum = 0, count = 0;
-  for (let X = -90; X <= 90; X += 10) for (let Z = -70; Z <= -30; Z += 10) { sum += ground.at(...world(X, Z)); count++; }
-  return { ox, oz, y: sum / count, angle: Math.atan2(-uz, ux), world, local };
+  return frameAt(u0 * ux + v0 * vx, u0 * uz + v0 * vz, ux, uz, ground);
 }
 
 /** Flattens the ground under the stadium and eases the near relief into the far one at its border. */
@@ -147,6 +166,7 @@ const STADIUM_RUN: XZ[] = [[54, -20], [47, -31], [36, -34.5], [0, -34.5], [-42, 
 /** One lap of the competition loop, in world coordinates: the stadium run, then the traced course. */
 export function lap(site: Pick<Site, 'meta' | 'frame'>): XZ[] {
   const traced = site.meta.course?.out ?? [];
+  if (site.meta.course?.whole) return traced;
   return [...STADIUM_RUN.map(([X, Z]) => site.frame.world(X, Z)), ...traced.slice(1, -2)];
 }
 

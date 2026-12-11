@@ -1,5 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { useParams } from 'react-router-dom';
 import { PageHead } from '../components/ui';
+import { venue } from '../lib/format';
+import { sceneBySlug } from '../lib/venues';
 import { StadiumScene, Status, View } from '../stadium/Scene';
 import { Stadium } from '../stadium/stadium';
 import { LANES, Site, loadSite } from '../stadium/site';
@@ -17,6 +20,13 @@ const SPEEDS = [{ label: 'Allure de course', ms: 7 }, { label: '× 3', ms: 21 },
 const HIT_RATE = 0.85;   // roughly the World Cup average on a shooting bout
 
 export function StadiumPage() {
+  const { slug = '' } = useParams();
+  const scene = sceneBySlug(slug);
+  return scene ? <Venue key={slug} scene={scene} /> : <p className="empty">Ce stade n'a pas encore de scène en 3D.</p>;
+}
+
+function Venue({ scene }: { scene: NonNullable<ReturnType<typeof sceneBySlug>> }) {
+  const place = venue(scene.name), arena = scene.stadium;
   const [site, setSite] = useState<Site | null>(null);
   const [failed, setFailed] = useState(false);
   const [night, setNight] = useState(false);
@@ -31,7 +41,7 @@ export function StadiumPage() {
   const timers = useRef<number[]>([]);
   const step = useRef(0);   // the on-screen walk buttons, for touch screens
 
-  useEffect(() => { loadSite('le-grand-bornand').then(setSite, () => setFailed(true)); }, []);
+  useEffect(() => { loadSite(scene.slug).then(setSite, () => setFailed(true)); }, [scene.slug]);
   useEffect(() => () => timers.current.forEach(clearTimeout), []);
 
   const onFps = useCallback((n: number, info: Status) => {
@@ -50,14 +60,14 @@ export function StadiumPage() {
     timers.current.forEach(clearTimeout); timers.current = [];
     setHits(null);
     setView('lane');
-    stadium.current?.screen(`COULOIR ${n}`, 'Stade Sylvie-Becaert · 50 m');
-  }, []);
+    stadium.current?.screen(`COULOIR ${n}`, `${arena} · 50 m`);
+  }, [arena]);
   const go = (v: View) => {
     clear(lane);
     setView(v);
     if (v === 'follow') setPlaying(true);
-    if (v === 'lane') stadium.current?.screen(`COULOIR ${lane}`, 'Stade Sylvie-Becaert · 50 m');
-    else stadium.current?.screen('LE GRAND-BORNAND', 'Stade Sylvie-Becaert · 30 couloirs · 50 m');
+    if (v === 'lane') stadium.current?.screen(`COULOIR ${lane}`, `${arena} · 50 m`);
+    else stadium.current?.screen(place.toUpperCase(), `${arena} · 30 couloirs · 50 m`);
   };
   // five shots, one target at a time, like a real bout
   const fire = () => {
@@ -76,14 +86,14 @@ export function StadiumPage() {
   return (
     <div className="stack">
       <PageHead crumbs={[{ to: '/', label: 'Saison' }, { to: '/carte', label: 'Carte' }, { label: 'Stade en 3D' }]}
-        title="Le Grand-Bornand, le stade en 3D" when="stade Sylvie-Becaert"
-        note="Relief réel, boucle officielle de 3,3 km, pas de tir à 30 couloirs, anneau de pénalité et tribunes : promenez-vous." />
+        title={`${place}, le stade en 3D`} when={arena}
+        note="Relief réel, boucle officielle, pas de tir à 30 couloirs, anneau de pénalité et tribunes : promenez-vous." />
       <div className={`stage${night ? ' is-night' : ''}`}>
         {site ? <StadiumScene site={site} night={night} view={view} lane={lane} ride={{ playing, speed }} step={step} onPick={pick} onFps={onFps} stadiumRef={stadium} />
           : <div className="skeleton stage__wait" />}
         <div className="stage__top">
           <div className="stage__title">
-            <span className="stage__kicker">Haute-Savoie{site ? ` · ${Math.round(site.frame.y)} m` : ''}</span>
+            <span className="stage__kicker">{scene.region}{site ? ` · ${Math.round(site.frame.y)} m` : ''}</span>
             <b>{view === 'lane' ? `Couloir ${lane}` : VIEWS.find(v => v.id === view)?.label}</b>
           </div>
           <div className="stage__mode">
@@ -134,13 +144,20 @@ export function StadiumPage() {
         Z Q S D ou les flèches pour marcher, Maj pour courir, glisser pour regarder ; on ne traverse ni les chalets ni les
         arbres.
       </p>
-      <p className="note">
-        Le relief, les arbres, les routes et les bâtiments du village sont réels : relief mesuré par laser (IGN, LiDAR HD,
-        maille de 2 m autour de la boucle), un sapin par arbre mesuré près de la piste, hauteur réelle des bâtiments,
-        tracés © contributeurs OpenStreetMap. La boucle est celle de 3,3 km du plan de l'organisateur (édition 2021), relevée à la main, à quelques
-        mètres près. Le stade suit le plan officiel (pas de tir à 30 couloirs, cibles à 50 m, anneau de 150 m, tribunes) ;
-        les détails des installations provisoires sont reconstitués.
-      </p>
+      {site?.meta.credits ? (
+        <p className="note">
+          Le relief, les arbres, les routes et les bâtiments sont réels : {site.meta.credits.relief} ; {site.meta.credits.trees} ;
+          tracés © contributeurs OpenStreetMap. {site.meta.credits.course} {site.meta.credits.stadium}
+        </p>
+      ) : (
+        <p className="note">
+          Le relief, les arbres, les routes et les bâtiments du village sont réels : relief mesuré par laser (IGN, LiDAR HD,
+          maille de 2 m autour de la boucle), un sapin par arbre mesuré près de la piste, hauteur réelle des bâtiments,
+          tracés © contributeurs OpenStreetMap. La boucle est celle de 3,3 km du plan de l'organisateur (édition 2021), relevée à la main, à quelques
+          mètres près. Le stade suit le plan officiel (pas de tir à 30 couloirs, cibles à 50 m, anneau de 150 m, tribunes) ;
+          les détails des installations provisoires sont reconstitués.
+        </p>
+      )}
     </div>
   );
 }

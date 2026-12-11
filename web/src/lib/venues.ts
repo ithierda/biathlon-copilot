@@ -14,6 +14,13 @@ export const VENUES: Record<string, { lat: number; lon: number; stadium: string 
   'Oslo Holmenkollen': { lat: 59.96497, lon: 10.67251, stadium: 'Holmenkollen nasjonalanlegg' },
 };
 
-/** Stages whose stadium can be visited in 3D (/stade), keyed by the stage name the IBU uses. */
-const IN_3D = new Set(['Le Grand Bornand']);
-export const stadium3d = (stage: string): string | null => (IN_3D.has(stage) ? '/stade' : null);
+/** Stadiums that can be visited in 3D (/stade/<slug>, data in public/geo/scene/), keyed by the stage name the IBU uses.
+ *  `region`: shown above the view. */
+export const SCENES: Record<string, { slug: string; region: string }> = {
+  'Le Grand Bornand': { slug: 'le-grand-bornand', region: 'Haute-Savoie' },
+};
+export const stadium3d = (stage: string): string | null => (SCENES[stage] ? `/stade/${SCENES[stage].slug}` : null);
+export const sceneBySlug = (slug: string) => {
+  const name = Object.keys(SCENES).find(k => SCENES[k].slug === slug);
+  return name ? { name, ...SCENES[name], ...VENUES[name] } : null;
+};
