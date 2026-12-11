@@ -114,7 +114,8 @@ async function rest<T>(path: string, init: RequestInit = {}): Promise<T> {
   const t = await token();
   const r = await fetch(`${BASE}${path}`, {
     ...init,
-    headers: { apikey: KEY!, Authorization: `Bearer ${t ?? KEY}`, 'Content-Type': 'application/json', ...init.headers },
+    // New Supabase keys (sb_publishable_…) are not JWTs: send Authorization only for a signed-in player
+    headers: { apikey: KEY!, ...(t ? { Authorization: `Bearer ${t}` } : {}), 'Content-Type': 'application/json', ...init.headers },
   });
   const body = r.status === 204 ? null : await r.json().catch(() => null);
   if (!r.ok) throw new Error(frenchError(body?.message ?? body?.msg ?? r.statusText));

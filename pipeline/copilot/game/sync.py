@@ -24,8 +24,9 @@ class Supabase:
     def __init__(self, url: str, key: str):
         self.base = url.rstrip("/") + "/rest/v1"
         self.s = requests.Session()
-        self.s.headers.update({"apikey": key, "Authorization": f"Bearer {key}",
-                               "Content-Type": "application/json"})
+        self.s.headers.update({"apikey": key, "Content-Type": "application/json"})
+        if key.startswith("eyJ"):   # legacy service_role JWT; new sb_secret_ keys go in apikey only
+            self.s.headers["Authorization"] = f"Bearer {key}"
 
     def upsert(self, table: str, rows: list[dict], on: str) -> None:
         if not rows:
