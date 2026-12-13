@@ -30,7 +30,7 @@ export const SCENES: Record<string, { slug: string; region: string }> = {
   'Kontiolahti': { slug: 'kontiolahti', region: 'Carélie du Nord, Finlande' },
 };
 /** Venues whose scene files are built (public/geo/scene/); the others wait for their survey. */
-const BUILT = new Set(['le-grand-bornand', 'hochfilzen', 'ruhpolding', 'antholz-anterselva', 'otepaa', 'oberhof', 'oestersund', 'oslo-holmenkollen', 'nove-mesto-na-morave']);
+const BUILT = new Set(['le-grand-bornand', 'hochfilzen', 'ruhpolding', 'antholz-anterselva', 'otepaa', 'oberhof', 'oestersund', 'oslo-holmenkollen', 'nove-mesto-na-morave', 'pokljuka', 'kontiolahti']);
 export const stadium3d = (stage: string): string | null =>
   (SCENES[stage] && BUILT.has(SCENES[stage].slug) ? `/stade/${SCENES[stage].slug}` : null);
 export const sceneBySlug = (slug: string) => {

@@ -213,6 +213,18 @@ carte (bouton « Visiter le stade en 3D » et lien sur l'étape) ; la carte est 
 (« La carte », à côté de « Tout le calendrier »). Les étapes qui ont une scène sont listées dans
 `web/src/lib/venues.ts` (`stadium3d`), aujourd'hui Le Grand-Bornand seul.
 
+**Tous les stades de la saison (13 décembre 2026).** Les onze étapes ont leur scène (`/stade/<stade>`). Pour chaque
+stade, un relevé dans `scripts/venues/<stade>.json` : plan officiel du parcours (dossiers des organisateurs,
+souvent en vecteur, recalé sur les pistes OpenStreetMap), ligne de tir et cibles relevées sur vues aériennes,
+sources de relief testées. Le générateur lit n'importe quel service national gratuit et sans compte : Tyrol
+(Hochfilzen), Bavière (Ruhpolding, relief seul), Bolzano (Antholz, 2,5 m), ČÚZK (Nové Město), Estonie (Otepää),
+Norvège (Holmenkollen), Slovénie (Pokljuka, nuages de points du relevé 2023-2025), Finlande (Kontiolahti, miroir
+Funet, arbres du relevé laser de 2012). Sans relief fin ouvert (Thuringe hors service au moment du relevé,
+Suède sur compte), relief public d'une dizaine de mètres et forêts d'OpenStreetMap peuplées d'arbres au hasard.
+Limites : le stade lui-même reste le modèle réglementaire (tribunes, anneau à gauche du couloir 1) posé sur le
+vrai pas de tir ; le côté du couloir 1 n'est documenté pour aucun stade ; à Antholz il n'y a pas de sprint en
+2027, la boucle est celle de 3 km ; pas de tremplin à Holmenkollen. Captures 20 à 23.
+
 ## D24 · Carte de la saison et survol en relief des sites (proposition, 2026-12-08)
 
 **Statut.** Prototype sur `/carte`, pas encore dans le menu : à valider avant d'aller plus loin.

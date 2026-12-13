@@ -57,7 +57,7 @@ CUZK = ("https://ags.cuzk.gov.cz/arcgis2/rest/services/{m}/ImageServer/exportIma
         "&bboxSR=4326&imageSR=4326&size={{w}},{{h}}&format=tiff&pixelType=F32&noDataInterpretation=esriNoDataMatchAny"
         "&interpolation=RSP_BilinearInterpolation&f=image")
 FUNET = "https://mirrors.nic.funet.fi/index/geodata/mml/dem2m/2008_latest/{s}.tif"
-FUNET_LAZ = "https://mirrors.nic.funet.fi/index/geodata/mml/laserkeilaus/2008_latest/2012/P531/1/{q}.laz"
+FUNET_LAZ = "https://mirrors.nic.funet.fi/index/geodata/mml/laserkeilaus/2008_latest/2012/{q}.laz"
 CLSS = "https://assets.flycom.si/clss/raw/04-jesenice/zls/{k}/{K}_{{e}}_{{n}}.{ext}"
 # Fine relief per venue: "ign" (France), a service spec for raster(), or nothing (public tiles, trees from the
 # mapped forests). `credit`: what the page says about it, in French.
@@ -86,7 +86,8 @@ RELIEF: dict[str, dict] = {
     "kontiolahti": {
         "terrain": {"files": [FUNET.format(s="P5/P53/P5313G"), FUNET.format(s="P5/P53/P5331A")], "crs": 3067},
         "canopy": {"points": True, "surface": True, "crs": 3067,
-                   "files": [FUNET_LAZ.format(q=q) for q in ("P5313G1", "P5313G2", "P5313G3", "P5313G4")]},
+                   "files": [FUNET_LAZ.format(q=f"P531/1/P5313G{k}") for k in range(1, 5)]
+                   + [FUNET_LAZ.format(q=f"P533/1/P5331A{k}") for k in range(1, 5)]},
         "credit": "relief et arbres mesurés par laser (Maanmittauslaitos, modèle de 2 m et relevé de 2012, CC BY 4.0, via le miroir Funet de CSC)"},
     "pokljuka": {
         "terrain": {"tiles": CLSS.format(k="dmr", K="DMR", ext="laz"), "crs": 3794, "res": 0.5},
