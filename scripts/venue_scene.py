@@ -42,6 +42,62 @@ IGN = ("https://data.geopf.fr/wms-r/wms?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap
 FAR = {"size": 16000.0, "n": 161, "zoom": 11}     # 100 m grid for the mountains on the horizon
 ROADS = {"primary", "secondary", "tertiary", "unclassified", "residential", "service"}
 
+TIROL = ("https://gis.tirol.gv.at/arcgis/services/Service_Public/terrain/MapServer/WCSServer?SERVICE=WCS&VERSION=1.0.0"
+         "&REQUEST=GetCoverage&COVERAGE={cov}&CRS=EPSG:4326&RESPONSE_CRS=EPSG:4326&FORMAT=GeoTIFF"
+         "&BBOX={{minx}},{{miny}},{{maxx}},{{maxy}}&WIDTH={{w}}&HEIGHT={{h}}")
+NORWAY = ("https://wcs.geonorge.no/skwms1/wcs.hoyde-{m}-nhm-25833?service=WCS&version=1.0.0&request=GetCoverage"
+          "&coverage=nhm_{m}_topo_25833&crs=EPSG:25833&format=GeoTIFF"
+          "&bbox={{minx}},{{miny}},{{maxx}},{{maxy}}&width={{w}}&height={{h}}")
+BOLZANO = ("https://geoservices9.civis.bz.it/geoserver/ows?service=WCS&version=2.0.1&request=GetCoverage"
+           "&coverageId=p_bz-Elevation__Digital{m}Model-2.5m&format=image/tiff"
+           "&subset=E({{minx}},{{maxx}})&subset=N({{miny}},{{maxy}})")
+ESTONIA = ("https://teenus.maaamet.ee/ows/wcs-{s}?SERVICE=WCS&VERSION=2.0.1&REQUEST=GetCoverage&COVERAGEID={c}"
+           "&FORMAT=image/tiff&SUBSET=x({{minx}},{{maxx}})&SUBSET=y({{miny}},{{maxy}})")
+CUZK = ("https://ags.cuzk.gov.cz/arcgis2/rest/services/{m}/ImageServer/exportImage?bbox={{minx}},{{miny}},{{maxx}},{{maxy}}"
+        "&bboxSR=4326&imageSR=4326&size={{w}},{{h}}&format=tiff&pixelType=F32&noDataInterpretation=esriNoDataMatchAny"
+        "&interpolation=RSP_BilinearInterpolation&f=image")
+FUNET = "https://mirrors.nic.funet.fi/index/geodata/mml/dem2m/2008_latest/{s}.tif"
+FUNET_LAZ = "https://mirrors.nic.funet.fi/index/geodata/mml/laserkeilaus/2008_latest/2012/P531/1/{q}.laz"
+CLSS = "https://assets.flycom.si/clss/raw/04-jesenice/zls/{k}/{K}_{{e}}_{{n}}.{ext}"
+# Fine relief per venue: "ign" (France), a service spec for raster(), or nothing (public tiles, trees from the
+# mapped forests). `credit`: what the page says about it, in French.
+RELIEF: dict[str, dict] = {
+    "le-grand-bornand": {"terrain": "ign", "canopy": "ign",
+                         "credit": "relief mesuré par laser (IGN, LiDAR HD, maille de 2 m autour de la boucle)"},
+    "oslo-holmenkollen": {
+        "terrain": {"url": NORWAY.format(m="dtm"), "crs": 25833, "res": 1.0, "fmt": "tiff"},
+        "canopy": {"url": NORWAY.format(m="dom"), "crs": 25833, "res": 1.0, "fmt": "tiff", "surface": True},
+        "credit": "relief et surface mesurés par laser (Kartverket, hoydedata.no, CC BY 4.0, maille de 2 m autour de la boucle)"},
+    "ruhpolding": {
+        "terrain": {"tiles": "https://download1.bayernwolke.de/a/dgm/dgm1/{e}_{n}.tif", "crs": 25832, "res": 1.0},
+        "credit": "relief mesuré par laser (Bayerische Vermessungsverwaltung, DGM1, CC BY 4.0, maille de 2 m autour de la boucle)"},
+    "antholz-anterselva": {
+        "terrain": {"url": BOLZANO.format(m="Terrain"), "crs": 25832, "res": 2.5, "fmt": "tiff"},
+        "canopy": {"url": BOLZANO.format(m="Elevation"), "crs": 25832, "res": 2.5, "fmt": "tiff", "surface": True},
+        "credit": "relief et surface mesurés par laser (Provincia autonoma di Bolzano, CC0, maille de 2,5 m)"},
+    "otepaa": {
+        "terrain": {"url": ESTONIA.format(s="dtm", c="dtm-1"), "crs": 3301, "res": 1.0, "fmt": "tiff"},
+        "canopy": {"url": ESTONIA.format(s="dsm", c="ndsm-5"), "crs": 3301, "res": 5.0, "fmt": "tiff"},
+        "credit": "relief et hauteur des arbres mesurés par laser (Maa- ja Ruumiamet, licence ouverte, maille de 2 m autour de la boucle)"},
+    "nove-mesto-na-morave": {
+        "terrain": {"url": CUZK.format(m="dmr5g"), "crs": 4326, "res": 2.0, "fmt": "tiff"},
+        "canopy": {"url": CUZK.format(m="dmp1g"), "crs": 4326, "res": 2.0, "fmt": "tiff", "surface": True},
+        "credit": "relief et surface mesurés par laser (ČÚZK, DMR 5G et DMP 1G, CC BY 4.0, maille de 2 m)"},
+    "kontiolahti": {
+        "terrain": {"files": [FUNET.format(s="P5/P53/P5313G"), FUNET.format(s="P5/P53/P5331A")], "crs": 3067},
+        "canopy": {"points": True, "surface": True, "crs": 3067,
+                   "files": [FUNET_LAZ.format(q=q) for q in ("P5313G1", "P5313G2", "P5313G3", "P5313G4")]},
+        "credit": "relief et arbres mesurés par laser (Maanmittauslaitos, modèle de 2 m et relevé de 2012, CC BY 4.0, via le miroir Funet de CSC)"},
+    "pokljuka": {
+        "terrain": {"tiles": CLSS.format(k="dmr", K="DMR", ext="laz"), "crs": 3794, "res": 0.5},
+        "canopy": {"tiles": CLSS.format(k="ndmp", K="nDMP", ext="tif"), "crs": 3794, "res": 0.5},
+        "credit": "relief et hauteur des arbres mesurés par laser (GURS, relevé CLSS 2023-2025, CC BY 4.0, maille de 2 m autour de la boucle)"},
+    "hochfilzen": {
+        "terrain": {"url": TIROL.format(cov=9), "crs": 4326, "res": 1.0, "fmt": "tiff"},
+        "canopy": {"url": TIROL.format(cov=10), "crs": 4326, "res": 1.0, "fmt": "tiff", "surface": True},
+        "credit": "relief et surface mesurés par laser (Land Tirol, tiris, CC BY 4.0, maille de 2 m autour de la boucle)"},
+}
+
 
 def slug(name: str) -> str:
     plain = unicodedata.normalize("NFKD", name).encode("ascii", "ignore").decode()
@@ -68,6 +124,10 @@ def heights(frame: Frame, size: float, n: int, zoom: int) -> np.ndarray:
     half = size / 2
     xs = np.linspace(-half, half, n)
     gx, gz = np.meshgrid(xs, xs)
+    return sample_tiles(frame, gx, gz, zoom)
+
+
+def sample_tiles(frame: Frame, gx: np.ndarray, gz: np.ndarray, zoom: int) -> np.ndarray:
     lon, lat = frame.lonlat(gx, gz)
     scale = 256 * 2 ** zoom
     px = (lon + 180) / 360 * scale
@@ -111,6 +171,190 @@ def ign(frame: Frame, layer: str, x0: float, z0: float, nx: int, nz: int, step: 
     return out
 
 
+def raster(spec: dict, frame: Frame, x0: float, z0: float, nx: int, nz: int, step: float) -> np.ndarray:
+    """Any elevation service (WMS GetMap, WCS GetCoverage, ArcGIS exportImage) sampled at the nodes of a grid.
+    `spec`: url (with {minx} {miny} {maxx} {maxy} {w} {h}), crs (EPSG code of the request), res (m per pixel),
+    fmt ("bil" = raw little-endian float32, or "tiff"), max (largest side per request), axis ("yx" when the
+    service wants latitude first in EPSG:4326 bboxes)."""
+    out = np.full((nz, nx), np.nan, dtype=np.float32)
+    crs, res, cap = spec["crs"], spec["res"], spec.get("max", 2000)
+    chunk = max(16, int(cap * res / step) - 8)
+    if crs != 4326:
+        from pyproj import Transformer          # only for venues whose service needs a projected grid
+        to = Transformer.from_crs(4326, crs, always_xy=True).transform
+    for j in range(0, nz, chunk):
+        for i in range(0, nx, chunk):
+            w, h = min(chunk, nx - i), min(chunk, nz - j)
+            gx, gz = np.meshgrid(x0 + (i + np.arange(w)) * step, z0 + (j + np.arange(h)) * step)
+            lon, lat = frame.lonlat(gx, gz)
+            px, py = (lon, lat) if crs == 4326 else to(lon, lat)
+            r = res if crs != 4326 else res / 111_000
+            minx, maxx = px.min() - 2 * r, px.max() + 2 * r
+            miny, maxy = py.min() - 2 * r, py.max() + 2 * r
+            if crs != 4326:     # on the service's own pixel grid, for services that return their native pixels
+                minx, miny = math.floor(minx / r) * r, math.floor(miny / r) * r
+                maxx, maxy = math.ceil(maxx / r) * r, math.ceil(maxy / r) * r
+            pw, ph = (int(math.ceil((maxx - minx) / r)), int(math.ceil((maxy - miny) / r)))
+            box = dict(minx=minx, miny=miny, maxx=maxx, maxy=maxy) if spec.get("axis") != "yx" else \
+                dict(minx=miny, miny=minx, maxx=maxy, maxy=maxx)
+            url = spec["url"].format(**box, w=pw, h=ph)
+            req = urllib.request.Request(url, headers={"User-Agent": AGENT})
+            with urllib.request.urlopen(req, timeout=300) as resp:
+                raw = resp.read()
+            if spec["fmt"] == "bil":
+                if len(raw) != pw * ph * 4:
+                    raise RuntimeError(f"{url[:120]}: {raw[:300]!r}")
+                img = np.frombuffer(raw, "<f4").reshape(ph, pw)
+            else:
+                import tifffile
+                try:
+                    img = tifffile.imread(io.BytesIO(raw)).astype(np.float32)
+                except Exception as e:
+                    raise RuntimeError(f"{url[:120]}: {raw[:300]!r}") from e
+                img = img[..., 0] if img.ndim == 3 else img
+                ph, pw = img.shape
+            img = np.where((img < -1000) | (img > 9000), np.nan, img)
+            # pixel centres: the request covers the outer edges of the pixels
+            u = (px - minx) / (maxx - minx) * pw - 0.5
+            v = (maxy - py) / (maxy - miny) * ph - 0.5
+            u0 = np.clip(np.floor(u).astype(int), 0, pw - 2)
+            v0 = np.clip(np.floor(v).astype(int), 0, ph - 2)
+            fu, fv = np.clip(u - u0, 0, 1), np.clip(v - v0, 0, 1)
+            out[j:j + h, i:i + w] = (img[v0, u0] * (1 - fu) * (1 - fv) + img[v0, u0 + 1] * fu * (1 - fv)
+                                     + img[v0 + 1, u0] * (1 - fu) * fv + img[v0 + 1, u0 + 1] * fu * fv)
+    return out
+
+
+SHEETS: dict[str, bytes] = {}    # downloaded once per run: the core and near grids share their sheets
+
+
+def km_tiles(spec: dict, frame: Frame, x0: float, z0: float, nx: int, nz: int, step: float) -> np.ndarray:
+    """GeoTIFF sheets of 1 km in a projected grid, named by their south-west corner in km ({e}_{n}),
+    mosaicked then sampled at the nodes of a grid. `res`: metres per pixel of a sheet."""
+    import tifffile
+    from pyproj import Transformer
+    to = Transformer.from_crs(4326, spec["crs"], always_xy=True).transform
+    gx, gz = np.meshgrid(x0 + np.arange(nx) * step, z0 + np.arange(nz) * step)
+    px, py = to(*frame.lonlat(gx, gz))
+    e0, e1 = int(px.min() // 1000), int(px.max() // 1000)
+    n0, n1 = int(py.min() // 1000), int(py.max() // 1000)
+    k = int(round(1000 / spec["res"]))
+    mosaic = np.full(((n1 - n0 + 1) * k, (e1 - e0 + 1) * k), np.nan, dtype=np.float32)
+    for e in range(e0, e1 + 1):
+        for n in range(n0, n1 + 1):
+            req = urllib.request.Request(spec["tiles"].format(e=e, n=n), headers={"User-Agent": AGENT})
+            try:
+                raw = SHEETS.get(req.full_url)
+                if raw is None:
+                    with urllib.request.urlopen(req, timeout=300) as r:
+                        raw = SHEETS[req.full_url] = r.read()
+            except urllib.error.HTTPError:
+                continue                      # a sheet with no data (outside the region)
+            if spec["tiles"].endswith(".laz"):    # a regular grid of points, one per pixel centre
+                import laspy
+                las = laspy.read(io.BytesIO(raw))
+                img = np.full((k, k), np.nan, dtype=np.float32)
+                i = np.clip(((np.asarray(las.x) - e * 1000) / spec["res"]).astype(int), 0, k - 1)
+                j = np.clip((((n + 1) * 1000 - np.asarray(las.y)) / spec["res"]).astype(int), 0, k - 1)
+                img[j, i] = np.asarray(las.z)
+            else:
+                img = tifffile.imread(io.BytesIO(raw)).astype(np.float32)
+            img = img[..., 0] if img.ndim == 3 else img
+            row = (n1 - n) * k
+            mosaic[row:row + k, (e - e0) * k:(e - e0 + 1) * k] = img[:k, :k]
+    mosaic = np.where((mosaic < -1000) | (mosaic > 9000), np.nan, mosaic)
+    u = (px - e0 * 1000) / spec["res"] - 0.5
+    v = ((n1 + 1) * 1000 - py) / spec["res"] - 0.5
+    u0 = np.clip(np.floor(u).astype(int), 0, mosaic.shape[1] - 2)
+    v0 = np.clip(np.floor(v).astype(int), 0, mosaic.shape[0] - 2)
+    fu, fv = np.clip(u - u0, 0, 1), np.clip(v - v0, 0, 1)
+    return (mosaic[v0, u0] * (1 - fu) * (1 - fv) + mosaic[v0, u0 + 1] * fu * (1 - fv)
+            + mosaic[v0 + 1, u0] * (1 - fu) * fv + mosaic[v0 + 1, u0 + 1] * fu * fv)
+
+
+def geotiffs(spec: dict, frame: Frame, x0: float, z0: float, nx: int, nz: int, step: float) -> np.ndarray:
+    """A list of georeferenced GeoTIFF sheets (`files`, in projection `crs`), each placed by its own tie point."""
+    import tifffile
+    from pyproj import Transformer
+    to = Transformer.from_crs(4326, spec["crs"], always_xy=True).transform
+    gx, gz = np.meshgrid(x0 + np.arange(nx) * step, z0 + np.arange(nz) * step)
+    px, py = to(*frame.lonlat(gx, gz))
+    out = np.full((nz, nx), np.nan, dtype=np.float32)
+    for url in spec["files"]:
+        req = urllib.request.Request(url, headers={"User-Agent": AGENT})
+        with urllib.request.urlopen(req, timeout=600) as r:
+            tif = tifffile.TiffFile(io.BytesIO(r.read()))
+        page = tif.pages[0]
+        img = page.asarray().astype(np.float32)
+        tx, ty = page.tags["ModelTiepointTag"].value[3:5]
+        sx, sy = page.tags["ModelPixelScaleTag"].value[:2]
+        img = np.where((img < -1000) | (img > 9000), np.nan, img)
+        u, v = (px - tx) / sx - 0.5, (ty - py) / sy - 0.5
+        hit = (u >= 0) & (v >= 0) & (u < img.shape[1] - 1) & (v < img.shape[0] - 1)
+        u0, v0 = np.floor(u[hit]).astype(int), np.floor(v[hit]).astype(int)
+        fu, fv = u[hit] - u0, v[hit] - v0
+        out[hit] = (img[v0, u0] * (1 - fu) * (1 - fv) + img[v0, u0 + 1] * fu * (1 - fv)
+                    + img[v0 + 1, u0] * (1 - fu) * fv + img[v0 + 1, u0 + 1] * fu * fv)
+    return out
+
+
+def points(spec: dict, frame: Frame, x0: float, z0: float, nx: int, nz: int, step: float) -> np.ndarray:
+    """Highest laser return per node of a grid, from LAZ point clouds (`files`, in projection `crs`)."""
+    import laspy
+    from pyproj import Transformer
+    back = Transformer.from_crs(spec["crs"], 4326, always_xy=True).transform
+    top = np.full((nz, nx), np.nan, dtype=np.float32)
+    for url in spec["files"]:
+        req = urllib.request.Request(url, headers={"User-Agent": AGENT})
+        with urllib.request.urlopen(req, timeout=600) as r:
+            las = laspy.read(io.BytesIO(r.read()))
+        keep = np.asarray(las.classification) != 7              # not noise
+        x, z = frame.xz(*back(np.asarray(las.x)[keep], np.asarray(las.y)[keep]))
+        i, j = np.round((x - x0) / step).astype(int), np.round((z - z0) / step).astype(int)
+        ok = (i >= 0) & (j >= 0) & (i < nx) & (j < nz)
+        flat = np.full(nx * nz, -np.inf, dtype=np.float32)
+        np.maximum.at(flat, j[ok] * nx + i[ok], np.asarray(las.z)[keep][ok].astype(np.float32))
+        flat = flat.reshape(nz, nx)
+        top = np.where(np.isfinite(flat), np.fmax(top, flat), top)
+    filled = spread(np.nan_to_num(top, nan=-1e4), 1)            # sparse returns: the highest within a metre
+    return np.where(np.isnan(top), np.where(filled > -1e3, filled, np.nan), top)
+
+
+def ground(frame: Frame, relief: dict | None, kind: str, x0: float, z0: float, nx: int, nz: int, step: float,
+           zoom: int = 15) -> np.ndarray:
+    """`kind` "terrain": ground altitude; "canopy": height above ground (or None-able surface minus terrain).
+    From the venue's LiDAR service when it has one, else (terrain only) from the public elevation tiles."""
+    spec = (relief or {}).get(kind)
+    if spec == "ign":
+        return ign(frame, "MNT" if kind == "terrain" else "MNH", x0, z0, nx, nz, step)
+    if spec:
+        read = lambda sp: (km_tiles if "tiles" in sp else points if sp.get("points") else geotiffs if "files" in sp
+                           else raster)(
+            sp, frame, x0, z0, nx, nz, step)
+        a = read(spec)
+        if kind == "canopy" and spec.get("surface"):     # a surface model: subtract the ground
+            a = a - read(relief["terrain"])
+        bad = np.isnan(a)
+        if kind == "terrain" and bad.any():   # beyond the fine data's sheets: the public tiles
+            return np.where(bad, tiles(frame, x0, z0, nx, nz, step, zoom), a)
+        if kind == "canopy":
+            return np.clip(np.nan_to_num(a, nan=0), 0, 60)
+        if bad.mean() > 0.02:
+            raise RuntimeError(f"{kind}: no data on {bad.mean():.0%} of the area")
+        if bad.any():
+            a[bad] = 0 if kind == "canopy" else np.nanmean(a)
+        return np.maximum(a, 0) if kind == "canopy" else a
+    if kind == "canopy":
+        raise LookupError("no canopy model")
+    return tiles(frame, x0, z0, nx, nz, step, zoom)
+
+
+def tiles(frame: Frame, x0: float, z0: float, nx: int, nz: int, step: float, zoom: int) -> np.ndarray:
+    """Public elevation tiles (terrarium) sampled on any grid."""
+    gx, gz = np.meshgrid(x0 + np.arange(nx) * step, z0 + np.arange(nz) * step)
+    return sample_tiles(frame, gx, gz, zoom)
+
+
 def spread(a: np.ndarray, r: int, op=np.maximum) -> np.ndarray:
     """Running maximum (or `op`) over a (2r+1)² window."""
     for axis in (0, 1):
@@ -121,12 +365,44 @@ def spread(a: np.ndarray, r: int, op=np.maximum) -> np.ndarray:
     return a
 
 
-def canopy(frame: Frame, buildings: list, box: tuple[float, float, float, float]) -> tuple[np.ndarray, np.ndarray, list]:
+def woods(forests: list, n: int, half: float, seed: int) -> np.ndarray:
+    """Where no canopy model exists: a height-above-ground raster made up from the mapped forests,
+    one crown every 6 m or so, 14 to 30 m tall, taller in patches like a real stand."""
+    img = Image.new("L", (n, n), 0)
+    draw = ImageDraw.Draw(img)
+    for ring in forests:
+        if len(ring) > 3:
+            draw.polygon([(x + half, z + half) for x, z in ring], fill=255)
+    inside = np.asarray(img) > 0
+    rng = np.random.default_rng(seed)
+    g = np.arange(3, n - 3, 6.0)
+    px, pz = (a.ravel() + rng.uniform(-1.5, 1.5, a.size) for a in np.meshgrid(g, g))
+    ii, jj = px.astype(int), pz.astype(int)
+    keep = inside[jj, ii] & (rng.random(ii.size) < 0.85)
+    ii, jj = ii[keep], jj[keep]
+    patch = np.asarray(Image.fromarray(rng.random((n // 100 + 2, n // 100 + 2)).astype(np.float32))
+                       .resize((n, n), Image.BICUBIC))
+    top = 14 + 16 * np.clip(patch[jj, ii], 0, 1) * rng.uniform(0.7, 1.0, ii.size)
+    h = np.zeros((n, n), dtype=np.float32)
+    for dj in (-1, 0, 1):
+        for di in (-1, 0, 1):
+            h[jj + dj, ii + di] = np.maximum(h[jj + dj, ii + di], top * (1 if di == dj == 0 else 0.6))
+    return h, inside
+
+
+def canopy(frame: Frame, relief: dict | None, feats: dict, box: tuple[float, float, float, float],
+           seed: int = 7) -> tuple[np.ndarray, bytes, list, bool]:
     """From the 1 m height-above-ground raster: forest cover on the near grid, one point per tree top
-    (every tree near the loop, the tallest per 12 m cell further out), and the buildings' heights."""
+    (every tree near the loop, the tallest per 12 m cell further out), and the buildings' heights.
+    Without a canopy model, the raster is made up from the forests mapped in OpenStreetMap."""
     size, half = NEAR["size"], NEAR["size"] / 2
     n = int(size)
-    h = ign(frame, "MNH", -half + 0.5, -half + 0.5, n, n, 1.0)        # cell (j, i) covers 1 m² from the NW corner
+    buildings = feats["buildings"]
+    try:
+        h = ground(frame, relief, "canopy", -half + 0.5, -half + 0.5, n, n, 1.0)   # cell (j, i) covers 1 m² from the NW corner
+        measured = True
+    except LookupError:
+        (h, mapped), measured = woods(feats["forests"], n, half, seed), False
     img = Image.new("L", (n, n), 0)
     draw = ImageDraw.Draw(img)
     for b in buildings:
@@ -136,11 +412,11 @@ def canopy(frame: Frame, buildings: list, box: tuple[float, float, float, float]
         i0, j0 = int(max(0, min(xs))), int(max(0, min(zs)))
         i1, j1 = int(min(n, max(xs) + 1)), int(min(n, max(zs) + 1))
         cells = h[j0:j1, i0:i1][np.asarray(img)[j0:j1, i0:i1] > 0]
-        if cells.size > 3:
+        if measured and cells.size > 3 and np.percentile(cells, 75) > 2:
             b["h"] = round(float(np.percentile(cells, 75)), 1)
     built = spread(np.asarray(img), 3) > 0
     high = np.where(built, 0, h)
-    cover = (high > 4).astype(np.float32)[:n - n % 10].reshape(n // 10, 10, n // 10, 10).mean(axis=(1, 3))
+    cover = ((high > 4) if measured else (mapped & ~built)).astype(np.float32)[:n - n % 10].reshape(n // 10, 10, n // 10, 10).mean(axis=(1, 3))
     cover = np.pad(cover, ((0, 1), (0, 1)), mode="edge")              # 320 cells → 321 nodes
     soft = spread(high, 1, np.add) / 9
     jj, ii = np.nonzero((soft >= spread(soft, 2)) & (soft > 4))
@@ -156,7 +432,7 @@ def canopy(frame: Frame, buildings: list, box: tuple[float, float, float, float]
     x, z, top = x[keep], z[keep], top[keep]
     trees = (np.round((x + half) * 10).astype("<u2").tobytes() + np.round((z + half) * 10).astype("<u2").tobytes()
              + np.round(top * 5).astype(np.uint8).tobytes())
-    return (cover * 255).astype(np.uint8), trees, [int(x.size), int(close.sum())]
+    return (cover * 255).astype(np.uint8), trees, [int(x.size), int(close.sum())], measured
 
 
 def osm(frame: Frame, half: float) -> dict[str, list]:
@@ -273,6 +549,22 @@ def fitted(line: list, snaps: list, trails: list, buildings: list, clear: float 
     return [[round(x, 1), round(z, 1)] for x, z in dense]
 
 
+def surveyed(name: str, frame: Frame, feats: dict) -> dict:
+    """A venue researched in scripts/venues/<slug>.json: the lap through the stadium, traced in longitude and
+    latitude on the organiser's map, and the firing line."""
+    path = ROOT / "scripts" / "venues" / f"{slug(name)}.json"
+    if not path.exists():
+        return {}
+    v = json.loads(path.read_text())
+    xz = lambda p: [round(c, 1) for c in frame.xz(p[0], p[1])]
+    st, c = v["stadium"], v["course"]
+    out = fitted([xz(p) for p in c["loop"]], [], feats["trails"], feats["buildings"])
+    length = sum(math.dist(a, b) for a, b in zip(out, out[1:]))
+    return {"course": {"out": out, "finish": [xz(p) for p in c.get("finish", [])], "whole": True},
+            "stadium": {"firing": [xz(p) for p in st["firing_line"]], "targets": xz(st["targets"])},
+            "edition": v.get("edition", ""), "official_m": c.get("official_m"), "traced_m": round(length)}
+
+
 def course(name: str, feats: dict) -> dict:
     """The competition loop traced by hand on the organiser's map (scripts/courses/), in metres,
     fitted to the mapped ski trails and kept clear of the buildings."""
@@ -308,20 +600,37 @@ def main() -> None:
     lat, lon = venues()[name]
     frame = Frame(lat, lon)
     half = NEAR["size"] / 2
+    relief = RELIEF.get(slug(name))
     far = heights(frame, FAR["size"], FAR["n"], FAR["zoom"])
     feats = osm(frame, half)
-    traced = course(name, feats)
-    feats.pop("forests")
-    # the fine grid covers the loop and the mapped range, on bounds that fall on the near grid's lines
-    pts = [p for line in traced.get("course", {}).values() for p in line] + [p for ring in feats["range"] for p in ring]
+    survey = surveyed(name, frame, feats)
+    traced = {"course": survey["course"], "stadium": survey["stadium"]} if survey else course(name, feats)
+    # the fine grid covers the loop and the range, on bounds that fall on the near grid's lines
+    lines = [v for v in traced.get("course", {}).values() if isinstance(v, list)]
+    pts = [p for line in lines for p in line] + [p for ring in feats["range"] for p in ring] \
+        + traced.get("stadium", {}).get("firing", [])
     lo = [max(-half + 300, math.floor((min(p[k] for p in pts) - CORE_MARGIN) / 10) * 10) for k in (0, 1)]
     hi = [min(half - 300, math.ceil((max(p[k] for p in pts) + CORE_MARGIN) / 10) * 10) for k in (0, 1)]
     nx, nz = (int((hi[k] - lo[k]) / CORE_STEP) + 1 for k in (0, 1))
-    core = ign(frame, "MNT", lo[0], lo[1], nx, nz, CORE_STEP)
+    core = ground(frame, relief, "terrain", lo[0], lo[1], nx, nz, CORE_STEP)
     # the near grid is the mean of the 2 m ground over each 10 m cell, so nothing aliases
-    fine = ign(frame, "MNT", -half - 4, -half - 4, NEAR["n"] * 5, NEAR["n"] * 5, 2.0)
+    fine = ground(frame, relief, "terrain", -half - 4, -half - 4, NEAR["n"] * 5, NEAR["n"] * 5, 2.0, zoom=14)
     near = fine.reshape(NEAR["n"], 5, NEAR["n"], 5).mean(axis=(1, 3))
-    forest, trees, count = canopy(frame, feats["buildings"], (lo[0], hi[0], lo[1], hi[1]))
+    forest, trees, count, measured = canopy(frame, relief, feats, (lo[0], hi[0], lo[1], hi[1]), seed=len(name))
+    feats.pop("forests")
+    credits = {}
+    if survey:
+        km = lambda m: f"{m / 1000:.1f}".replace(".", ",")
+        credits = {
+            "relief": (relief or {}).get("credit", "relief issu des modèles d'altitude publics (maille d'une dizaine de mètres)"),
+            "trees": ("un arbre par arbre mesuré près de la piste, hauteur réelle des bâtiments" if measured
+                      else "forêts d'après OpenStreetMap, arbres placés au hasard à l'intérieur"),
+            "course": (f"La boucle de {km(survey['official_m'] or survey['traced_m'])} km suit le plan de l'organisateur"
+                       f"{' (' + survey['edition'] + ')' if survey['edition'] else ''}, relevée à la main sur les pistes"
+                       " cartographiées, à quelques mètres près."),
+            "stadium": ("Le pas de tir est placé d'après le plan et les vues aériennes ; tribunes, anneau de pénalité et"
+                        " installations provisoires sont reconstitués selon le règlement."),
+        }
     near_b, near_base = packed(near)
     far_b, far_base = packed(far)
     core_base = float(np.floor(core.min()))
@@ -332,7 +641,7 @@ def main() -> None:
             "near": {"size": NEAR["size"], "n": NEAR["n"], "base": near_base},
             "far": {"size": FAR["size"], "n": FAR["n"], "base": far_base},
             "core": {"x0": lo[0], "z0": lo[1], "step": CORE_STEP, "nx": nx, "nz": nz, "base": core_base},
-            "trees": count[0], **feats, **traced}
+            "trees": count[0], **feats, **traced, **({"credits": credits} if credits else {})}
     (OUT / f"{slug(name)}.json").write_text(json.dumps(meta, ensure_ascii=False, separators=(",", ":")))
     print(f"{name}: relief {near.min():.0f}-{near.max():.0f} m (far up to {far.max():.0f} m), "
           f"core {nx}×{nz} at {CORE_STEP:g} m, forest {forest.mean() / 2.55:.0f} %, "
