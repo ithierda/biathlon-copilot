@@ -187,6 +187,14 @@ def season_profiles(vectors: np.ndarray, meta: pl.DataFrame, season: str) -> dic
             if part.height >= MIN_RACES}
 
 
+def season_means(values: np.ndarray, meta: pl.DataFrame) -> np.ndarray:
+    """Replace each race row by the mean row of that athlete's season."""
+    _, group = np.unique((meta["ibu_id"] + meta["season"]).to_numpy(), return_inverse=True)
+    total = np.zeros((group.max() + 1, values.shape[1]))
+    np.add.at(total, group, values)
+    return (total / np.bincount(group)[:, None])[group]
+
+
 def retrieval_ranks(vectors: np.ndarray, meta: pl.DataFrame, gallery: str, query: str
                     ) -> tuple[np.ndarray, np.ndarray]:
     """(rank of the right athlete, number of candidates), one entry per athlete asked.

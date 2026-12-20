@@ -4,19 +4,19 @@
 (tour de ski, cinq tirs, tour de ski…). Question : un petit transformer entraîné sans étiquettes sur ces
 suites apprend-il un **profil d'athlète** plus utile que des méthodes simples ?
 
-**État : étapes 1 à 3 sur 6 terminées** (références, autoencodeur, transformer).
+**État : étapes 1 à 4 sur 6 terminées** (références, autoencodeur, transformer, embedding).
 
 | Étape | Contenu | État |
 |---|---|---|
 | 1 | Séquences, découpage, références simples | ✅ |
 | 2 | Autoencodeur | ✅ |
 | 3 | Mini-transformer causal | ✅ |
-| 4 | Embedding d'athlète (contrastif) | à faire |
+| 4 | Embedding d'athlète (contrastif) | ✅ |
 | 5 | Évaluation complète | à faire |
 | 6 | Fiche de révision, intégration éventuelle au site | à faire |
 
 ```bash
-make research        # environ 6 min sur un Mac M1 ; écrit research/results/
+make research        # environ 11 min sur un Mac M1 ; écrit research/results/
 ```
 
 ## Données
@@ -180,6 +180,54 @@ les prédictions d'avant ne bougent pas.
 On cache le niveau de tir, et on prend l'état moyen du réseau comme profil. Après blanchiment, il retrouve
 **45 %** des athlètes au premier rang, autant que les 8 mesures faites à la main (44 %), alors qu'il n'a jamais
 été entraîné pour cela. Sans blanchiment : 9 %. Ce profil compte 64 nombres contre 8.
+
+## Étape 4 : l'embedding d'athlète
+
+**Principe.** On apprend un vecteur de 32 nombres par course, tel que deux groupes de courses du même athlète
+soient proches et ceux d'athlètes différents éloignés. C'est la perte de CLIP (InfoNCE), avec deux groupes de
+courses à la place d'une image et de sa légende.
+
+**Un lot** : 64 athlètes du même sexe, chacun avec deux groupes de 4 courses sans course commune. Pour chaque
+athlète, il faut retrouver son second groupe parmi les 64 ; les 63 autres sont les exemples négatifs.
+
+**Réglages.** Température 0,1 (0,05 et 0,2 essayées sur la validation, écarts faibles). 600 pas, 3 graines,
+meilleur pas choisi sur la validation. Le niveau de tir passé est toujours caché au réseau.
+
+**Le bon adversaire.** Cette perte utilise l'identité des athlètes, pas les méthodes des étapes 1 à 3. On la
+compare donc aussi à l'analyse discriminante linéaire (LDA), qui utilise la même information.
+
+### Résultats sur le test (190 athlètes, environ 117 candidats)
+
+| Méthode | 1er rang | 5 premiers | MRR |
+|---|---|---|---|
+| 8 mesures brutes | 44 % | 72 % | 0,568 |
+| États du transformer (étape 3) | 45 % | 66 % | 0,558 |
+| LDA, 8 mesures | 47 % | 75 % | 0,598 |
+| LDA, mesures + états | 52 % | 77 % | 0,634 |
+| Contrastif, 8 mesures | 50 % | 78 % | 0,630 |
+| Contrastif, séquences, sans pré-entraînement | 50 % | 81 % | 0,636 |
+| Contrastif, séquences, pré-entraîné | 48 % | 80 % | 0,623 |
+| **Contrastif, séquences + 8 mesures** | **54 %** | **80 %** | **0,655** |
+
+![Reconnaissance](results/step4_recognise.png)
+
+**Lecture.**
+- **Contre les 8 mesures brutes, le gain est net** : +0,087 de MRR, intervalle à 95 % de +0,047 à +0,129.
+- **Contre la meilleure LDA, il n'est pas démontré** : +0,021, intervalle de −0,009 à +0,051. L'essentiel du
+  progrès vient de l'usage de l'identité et des états du transformer, pas de la perte contrastive elle-même.
+- **Le pré-entraînement n'aide pas ici** : partir de zéro fait aussi bien.
+- **Les séquences seules valent les 8 mesures**, mais les deux se complètent.
+
+### Sans exemples négatifs, tout s'effondre
+
+Si l'on rapproche les paires sans rien éloigner, le réseau place toutes les courses au même point : le cosinus
+moyen entre deux courses au hasard vaut 0,9998 (0,05 avec négatifs), et le premier rang tombe à 30 %.
+
+### Précautions
+- Un premier calcul donnait le contrastif très loin devant (+0,22 de MRR). La LDA y était mal réglée
+  (régularisation fixée à la main) ; une fois celle-ci estimée, l'écart disparaît presque.
+- 172 des 190 athlètes étaient déjà dans les saisons d'entraînement. Sur les 18 nouveaux, le premier rang tombe à
+  30 % : le modèle se généralise moins bien, mais 18 athlètes ne suffisent pas pour un chiffre fiable.
 
 ## Limites
 

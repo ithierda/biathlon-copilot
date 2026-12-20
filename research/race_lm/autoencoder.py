@@ -23,7 +23,7 @@ import torch
 from sklearn.decomposition import PCA
 from torch import nn
 
-from .baselines import FEATURES, PAIRS, RESULTS, mrr, retrieval_ranks, scaled_vectors
+from .baselines import FEATURES, PAIRS, RESULTS, mrr, retrieval_ranks, scaled_vectors, season_means
 from .sequences import build
 
 DIMS = (2, 3, 4, 6)
@@ -121,15 +121,6 @@ def whiten(codes: np.ndarray, train_rows: np.ndarray) -> np.ndarray:
 SPACES = ("profile", "averaged_codes", "averaged_codes_whitened", "rebuilt_races")
 
 
-def season_means(values: np.ndarray) -> np.ndarray:
-    """Replace each race row by the mean row of that athlete's season."""
-    meta = _DATA["meta"]
-    _, group = np.unique((meta["ibu_id"] + meta["season"]).to_numpy(), return_inverse=True)
-    total = np.zeros((group.max() + 1, values.shape[1]))
-    np.add.at(total, group, values)
-    return (total / np.bincount(group)[:, None])[group]
-
-
 Map = Callable[[np.ndarray], np.ndarray]
 
 
@@ -149,8 +140,8 @@ def evaluate(encode: Map, decode: Map) -> dict:
     x, split = _DATA["x"], _DATA["split"]
     codes = encode(x)
     rebuilt = decode(codes)
-    vectors = {"profile": decode(encode(season_means(x))),
-               "averaged_codes": decode(season_means(codes)),
+    vectors = {"profile": decode(encode(season_means(x, _DATA["meta"]))),
+               "averaged_codes": decode(season_means(codes, _DATA["meta"])),
                "averaged_codes_whitened": whiten(codes, split == "train"),
                "rebuilt_races": rebuilt}
     return {"mse": {s: float(((rebuilt - x)[split == s] ** 2).mean()) for s in ("val", "test")},

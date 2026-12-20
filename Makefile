@@ -27,10 +27,11 @@ export:           ## warehouse -> web/public/data/*.json
 web:              ## local dev server on http://127.0.0.1:5173
 	npm --prefix web run dev -- --host 127.0.0.1
 
-research:         ## deep learning study: baselines, autoencoders, transformer (about 6 min)
+research:         ## deep learning study: baselines, autoencoders, transformer, embedding (about 11 min)
 	uv run --group research python -m research.race_lm.baselines
 	uv run --group research python -m research.race_lm.autoencoder
 	uv run --group research python -m research.race_lm.next_event
+	uv run --group research python -m research.race_lm.athlete
 
 check:            ## data-quality report
 	uv run python scripts/check_warehouse.py

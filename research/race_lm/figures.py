@@ -216,3 +216,33 @@ def _attention_map(report: dict, out: Path) -> None:
     fig.colorbar(image, ax=axes, shrink=0.6, label="Poids d'attention moyen")
     fig.savefig(out)
     plt.close(fig)
+
+
+def step4(report: dict, results: Path) -> None:
+    """Share of athletes found first, test season; grey = no training on identity."""
+    names = {
+        "hand_8": ("8 mesures brutes", MUTED),
+        "gpt_states": ("États du transformer (étape 3)", MUTED),
+        "lda_hand": ("LDA sur les 8 mesures", ORANGE),
+        "lda_both": ("LDA sur mesures + états", ORANGE),
+        "measures": ("Contrastif : 8 mesures", BLUE),
+        "scratch": ("Contrastif : séquences, sans pré-entraînement", BLUE),
+        "pretrained": ("Contrastif : séquences, pré-entraîné", BLUE),
+        "both": ("Contrastif : séquences + 8 mesures", BLUE),
+    }
+    fig, ax = plt.subplots(figsize=(8.5, 3.8))
+    for y, (name, (_, color)) in enumerate(names.items()):
+        top1 = 100 * report["scores"][name]["top1_test"]
+        ax.barh(y, top1, height=0.62, color=color)
+        ax.text(top1 + 0.8, y, f"{top1:.0f} %", va="center", color=INK, fontsize=9)
+    ax.set_yticks(range(len(names)), [label for label, _ in names.values()])
+    ax.invert_yaxis()
+    ax.tick_params(axis="y", length=0)
+    ax.set_xlabel("Athlètes retrouvés au premier rang, d'une saison à l'autre (%)")
+    ax.grid(axis="x", color=GRID, lw=0.8)
+    ax.set_axisbelow(True)
+    handles = [plt.Rectangle((0, 0), 1, 1, color=c) for c in (MUTED, ORANGE, BLUE)]
+    ax.legend(handles, ["Sans identité", "Linéaire, avec identité", "Contrastif, avec identité"],
+              frameon=False, loc="upper center", bbox_to_anchor=(0.3, 1.15), ncols=3)
+    fig.savefig(results / "step4_recognise.png")
+    plt.close(fig)
