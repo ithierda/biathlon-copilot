@@ -23,7 +23,7 @@ import torch
 from sklearn.decomposition import PCA
 from torch import nn
 
-from .baselines import FEATURES, PAIRS, RESULTS, retrieval_ranks, scaled_vectors
+from .baselines import FEATURES, PAIRS, RESULTS, mrr, retrieval_ranks, scaled_vectors
 from .sequences import build
 
 DIMS = (2, 3, 4, 6)
@@ -177,10 +177,6 @@ def run(job: tuple) -> tuple[tuple, list[dict]]:
 def run_pca(code: int) -> dict:
     pca = PCA(code).fit(_DATA["x"][_DATA["split"] == "train"])
     return evaluate(pca.transform, pca.inverse_transform)
-
-
-def mrr(ranks) -> float:
-    return float((1 / np.asarray(ranks)).mean())
 
 
 def summary(runs: list[dict]) -> dict:

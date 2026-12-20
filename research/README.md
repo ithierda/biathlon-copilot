@@ -4,19 +4,19 @@
 (tour de ski, cinq tirs, tour de ski…). Question : un petit transformer entraîné sans étiquettes sur ces
 suites apprend-il un **profil d'athlète** plus utile que des méthodes simples ?
 
-**État : étapes 1 et 2 sur 6 terminées** (références, autoencodeur). Le transformer reste à faire.
+**État : étapes 1 à 3 sur 6 terminées** (références, autoencodeur, transformer).
 
 | Étape | Contenu | État |
 |---|---|---|
 | 1 | Séquences, découpage, références simples | ✅ |
 | 2 | Autoencodeur | ✅ |
-| 3 | Mini-transformer causal | à faire |
+| 3 | Mini-transformer causal | ✅ |
 | 4 | Embedding d'athlète (contrastif) | à faire |
 | 5 | Évaluation complète | à faire |
 | 6 | Fiche de révision, intégration éventuelle au site | à faire |
 
 ```bash
-make research        # environ 3 min sur un Mac M1 ; écrit research/results/
+make research        # environ 6 min sur un Mac M1 ; écrit research/results/
 ```
 
 ## Données
@@ -122,6 +122,64 @@ variantes sont dans `results/step2.json`. Le protocole a été corrigé après a
 
 **Contrôle.** Sans fonction d'activation, l'autoencodeur retrouve l'erreur de l'ACP (0,276 à 4 dimensions) :
 la boucle d'entraînement est saine.
+
+## Étape 3 : le mini-transformer
+
+**Principe.** Un GPT miniature lit la course événement par événement et prédit le suivant : touché ou
+manqué, et durée. Il reçoit au départ la discipline, le sexe et le niveau de tir passé de l'athlète.
+
+**Réseau.** 2 couches, 4 têtes, vecteurs de 64 nombres, 104 066 paramètres. L'attention est écrite à la main
+(`transformer.py`) et un test vérifie qu'elle donne le même résultat que celle de PyTorch. 3 graines.
+
+**Pertes.** Entropie croisée binaire pour le tir ; Huber pour la durée (poids 0,3), moins sensible qu'une
+erreur quadratique aux tirs très lents. Le poids 0,3 n'a pas été optimisé ; seul 0 a aussi été essayé.
+
+### Résultats sur le test
+
+| Prochain tir | Log-loss | AUC |
+|---|---|---|
+| Niveau de l'athlète | 0,4497 | 0,607 |
+| Arbres (étape 1) | 0,4491 | 0,611 |
+| Arbres, passé détaillé | 0,4495 | 0,609 |
+| Transformer, tir + durées | 0,4495 | 0,610 |
+| **Transformer, tir seul** | **0,4489** | **0,612** |
+
+| Durée du prochain événement (erreur moyenne) | Tour de ski | Tir |
+|---|---|---|
+| Médiane du plateau | 3,20 % | 18,7 % |
+| Moyenne de l'athlète depuis le départ | 1,95 % | 16,4 % |
+| Arbres, passé détaillé | 1,86 % | 14,6 % |
+| Transformer sans mémoire | 3,18 % | 15,4 % |
+| **Transformer** | **1,86 %** | **14,4 %** |
+
+![Scores du transformer](results/step3_scores.png)
+
+**Lecture.**
+- **Tir : match nul.** Le meilleur transformer bat le niveau de l'athlète, mais pas les arbres de façon
+  significative. Comme prévu à l'étape 1, il reste très peu à apprendre.
+- **Durées : la mémoire compte.** Privé du passé de la course, le modèle fait 3,18 % d'erreur au lieu de
+  1,86 % sur le ski. Il égale les arbres au ski et les bat légèrement sur le rythme de tir (−0,2 point,
+  intervalle à 95 % : −0,25 à −0,17), sans qu'on lui ait préparé de variables.
+
+### Ce que le modèle regarde
+
+![Attention](results/step3_attention.png)
+
+Dans la couche 1, pour prédire un tour de ski, il regarde les tours précédents ; pour un premier tir, les
+premiers tirs précédents. Personne ne lui a donné cette règle. Un poids d'attention montre où le modèle lit, pas
+pourquoi il décide : c'est un indice, pas une explication.
+
+### Le masque causal, démontré
+
+Sans masque, l'AUC du tir passe de 0,61 à **1,000** : chaque position voit l'événement qu'elle doit prédire et
+le recopie. Le score est parfait et le modèle inutilisable. Un test modifie la fin d'une course et vérifie que
+les prédictions d'avant ne bougent pas.
+
+### Aperçu de l'étape 4
+
+On cache le niveau de tir, et on prend l'état moyen du réseau comme profil. Après blanchiment, il retrouve
+**45 %** des athlètes au premier rang, autant que les 8 mesures faites à la main (44 %), alors qu'il n'a jamais
+été entraîné pour cela. Sans blanchiment : 9 %. Ce profil compte 64 nombres contre 8.
 
 ## Limites
 

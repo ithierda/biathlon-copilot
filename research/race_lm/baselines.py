@@ -99,6 +99,12 @@ def race_bootstrap(diff: np.ndarray, race: np.ndarray, draws: int = 2000) -> lis
     return [float(v) for v in np.percentile(means, [2.5, 97.5])]
 
 
+def boosting(leaves: int, rounds: int) -> HistGradientBoostingClassifier:
+    return HistGradientBoostingClassifier(
+        learning_rate=0.03, max_leaf_nodes=leaves, max_iter=rounds, min_samples_leaf=200,
+        early_stopping=False, random_state=SEED)
+
+
 def next_shot(seqs: Sequences) -> dict:
     split = seqs.meta["split"].to_numpy()
     tables = {k: shot_table(seqs, prior_rates(seqs, k)) for k in PRIOR_STRENGTH}
@@ -116,11 +122,6 @@ def next_shot(seqs: Sequences) -> dict:
 
     logistic = make_pipeline(StandardScaler(), LogisticRegression(max_iter=1000))
     logistic.fit(x[train], y[train])
-
-    def boosting(leaves, rounds):
-        return HistGradientBoostingClassifier(
-            learning_rate=0.03, max_leaf_nodes=leaves, max_iter=rounds, min_samples_leaf=200,
-            early_stopping=False, random_state=SEED)
 
     grid = [(leaves, rounds) for leaves in (4, 8, 16) for rounds in (50, 100, 200, 400)]
     fitted = {g: boosting(*g).fit(x[train], y[train]) for g in grid}
@@ -205,6 +206,10 @@ def retrieval_ranks(vectors: np.ndarray, meta: pl.DataFrame, gallery: str, query
         ranks.append(1 + int((distance < distance[rivals.index(athlete)]).sum()))
         sizes.append(len(rivals))
     return np.array(ranks), np.array(sizes)
+
+
+def mrr(ranks) -> float:
+    return float((1 / np.asarray(ranks)).mean())
 
 
 def retrieval(vectors: np.ndarray, meta: pl.DataFrame, gallery: str, query: str) -> dict:

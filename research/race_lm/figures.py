@@ -156,3 +156,63 @@ def step2(report: dict, results: Path) -> None:
     fig.tight_layout()
     fig.savefig(results / "step2_autoencoder.png")
     plt.close(fig)
+
+
+def step3(report: dict, results: Path) -> None:
+    _next_event_scores(report, results / "step3_scores.png")
+    _attention_map(report, results / "step3_attention.png")
+
+
+def _next_event_scores(report: dict, out: Path) -> None:
+    hit, duration = report["next_shot"], report["next_duration"]["ski_lap_2_and_later"]
+    panels = (
+        ("Prochain tir : log-loss, écart × 1000\navec le niveau de l'athlète",
+         {"trees": "Arbres (étape 1)", "trees_rich": "Arbres, passé détaillé",
+          "gpt": "Transformer, tir + durées", "gpt_hits_only": "Transformer, tir seul"},
+         lambda n: (1000 * hit[n]["minus_athlete_rate"]["mean"],
+                    [1000 * v for v in hit[n]["minus_athlete_rate"]["ci95"]])),
+        ("Prochain tour de ski : erreur en %,\nécart avec les arbres",
+         {"mean_so_far": "Moyenne des tours passés", "trees_rich": "Arbres, passé détaillé",
+          "gpt_memoryless": "Transformer sans mémoire", "gpt": "Transformer"},
+         lambda n: (duration[n]["minus_trees_pct"]["mean"],
+                    duration[n]["minus_trees_pct"]["ci95"])),
+    )
+    fig, axes = plt.subplots(1, 2, figsize=(10.5, 3.1))
+    for ax, (title, names, score) in zip(axes, panels, strict=True):
+        for y, name in enumerate(names):
+            mid, interval = score(name)
+            ax.plot(interval, [y, y], color=BLUE, lw=2, solid_capstyle="round")
+            ax.plot(mid, y, "o", color=BLUE, ms=8)
+        ax.axvline(0, color=AXIS, lw=1, zorder=0)
+        ax.set_yticks(range(len(names)), names.values())
+        ax.set_ylim(len(names) - 0.5, -0.5)
+        ax.tick_params(axis="y", length=0)
+        ax.grid(axis="x", color=GRID, lw=0.8)
+        ax.set_axisbelow(True)
+        ax.set_title(title, fontsize=10.5)
+        ax.set_xlabel("← mieux")
+    fig.tight_layout(w_pad=2)
+    fig.savefig(out)
+    plt.close(fig)
+
+
+def _attention_map(report: dict, out: Path) -> None:
+    from matplotlib.colors import LinearSegmentedColormap
+
+    weights = np.array(report["attention"])
+    blues = LinearSegmentedColormap.from_list("blues", ["#ffffff", "#84b9f3", BLUE, "#0e3d7e"])
+    read = ["départ", *(["ski", *"12345"] * 4)]             # what each position has just read
+    predicted = [*(["ski", *"12345"] * 4), "ski"]           # what it has to predict
+    fig, axes = plt.subplots(1, len(weights), figsize=(11, 5.6))
+    for i, (ax, w) in enumerate(zip(axes, weights, strict=True)):
+        shown = np.where(np.tril(np.ones_like(w)) > 0, w, np.nan)
+        image = ax.imshow(shown, cmap=blues, vmin=0, vmax=0.5)
+        ax.set_title(f"Couche {i + 1}", fontsize=10.5)
+        ax.set_xticks(range(25), read, rotation=90, fontsize=7)
+        ax.set_yticks(range(25), predicted, fontsize=7)
+        ax.set_xlabel("Événement regardé")
+        ax.tick_params(length=0)
+    axes[0].set_ylabel("Événement à prédire")
+    fig.colorbar(image, ax=axes, shrink=0.6, label="Poids d'attention moyen")
+    fig.savefig(out)
+    plt.close(fig)
