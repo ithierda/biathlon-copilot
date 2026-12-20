@@ -33,13 +33,14 @@ from .baselines import (
 )
 from .contrastive import embed, make_encoder, unit
 from .next_event import MODELS, predict
-from .sequences import build
+from .sequences import ROOT, build
 from .transformer import Config, RaceGPT, tensors
 
 SEASON = "2526"                 # test season: no network was trained on it
 KS = range(2, 9)
 GROUPS = 4                      # for the description only, see `clustering`
 NEIGHBOURS = 5
+SITE_FILE = ROOT / "web" / "public" / "data" / "similar.json"
 
 
 def centred(x: np.ndarray, gender: np.ndarray) -> np.ndarray:
@@ -186,6 +187,26 @@ def calibration(y: np.ndarray, p: np.ndarray, race: np.ndarray, bins: int = 10) 
             "race_surprise_std_luck": float(np.sqrt((luck ** 2).mean()))}
 
 
+def for_site(people: list[dict], z: np.ndarray, close: np.ndarray, votes: np.ndarray,
+             points: np.ndarray) -> dict:
+    """What the page "Athlètes similaires" shows: ranks and neighbours, no vectors."""
+    ski, _, first_p, first_s, tempo_p, tempo_s, hit_p, hit_s = z.T
+    # Lower is better for all five: ski, first shot, tempo, prone, standing.
+    qualities = np.stack([ski, first_p + first_s, tempo_p + tempo_s, -hit_p, -hit_s], 1)
+    gender = np.array([p["category"] for p in people])
+    ranks = np.empty(qualities.shape, int)
+    for g in np.unique(gender):
+        rows = gender == g
+        ranks[rows] = qualities[rows].argsort(0).argsort(0) + 1
+    return {"season": SEASON, "athletes": [
+        {"id": p["id"], "name": p["name"], "nat": p["nat"],
+         "gender": "W" if p["category"] == "SW" else "M", "races": p["races"],
+         "ranks": ranks[i].tolist(), "x": float(points[i, 0]), "y": float(points[i, 1]),
+         "near": [{"id": people[j]["id"], "votes": int(v)}
+                  for j, v in zip(close[i], votes[i], strict=True)]}
+        for i, p in enumerate(people)]}
+
+
 def main() -> None:
     seqs = build()
     meta = seqs.meta
@@ -224,6 +245,11 @@ def main() -> None:
     close = [nearest(p, gender) for p in profiles]
     overlap = [len(set(a) & set(b)) / NEIGHBOURS for i in range(3) for j in range(i)
                for a, b in zip(close[i], close[j], strict=True)]
+    # The neighbours that count: mean similarity over the 3 networks, and how many agree.
+    ensemble = np.hstack(profiles) / np.sqrt(len(profiles))
+    chosen_close = nearest(ensemble, gender)
+    votes = np.array([[sum(j in c[i] for c in close) for j in row]
+                      for i, row in enumerate(chosen_close)])
     flat = centred(x, gender)
     labels = KMeans(GROUPS, n_init=20, random_state=0).fit(flat)
     groups = []
@@ -263,18 +289,22 @@ def main() -> None:
     chances = {"trees": trees.predict_proba(table[te])[:, 1],
                "gpt": predict(model.eval(), data)[0][seq, t][te]}
 
-    everyone = [{"name": names[i], "nat": str(nation[i]), "category": str(gender[i]),
+    everyone = [{"id": people[i], "name": names[i], "nat": str(nation[i]), "category": str(gender[i]),
                  "races": races[people[i]], "measures": z[i].round(2).tolist(),
-                 "neighbours": [names[j] for j in close[0][i]]} for i in range(len(people))]
+                 "neighbours": [names[j] for j in chosen_close[i]]} for i in range(len(people))]
+    points = TSNE(perplexity=20, init="pca", random_state=0).fit_transform(
+        centred(ensemble, gender))
     report = {
-        "season": SEASON, "athletes": len(people), 
+        "season": SEASON, "athletes": len(people),
         "clustering": clustering(load("measures", 0), races_of, gender),
-        "groups": groups, "content": content(x, sequences_only, measures, gender, nation),
+        "groups": groups, "content": content(ensemble, sequences_only, measures, gender, nation),
         "neighbour_overlap_between_seeds": float(np.mean(overlap)), "failures": failures,
         "calibration": {n: calibration(y[te], p, race) for n, p in chances.items()},
-        "map": TSNE(perplexity=20, init="pca", random_state=0).fit_transform(flat)
-               .round(2).tolist(), "people": everyone}
+        "map": points.round(2).tolist(), "people": everyone}
     (RESULTS / "step5.json").write_text(json.dumps(report, ensure_ascii=False) + "\n")
+
+    site = for_site(everyone, z, chosen_close, votes, points.round(1))
+    SITE_FILE.write_text(json.dumps(site, ensure_ascii=False, separators=(",", ":")) + "\n")
 
     from .figures import step5
     step5(report, RESULTS)

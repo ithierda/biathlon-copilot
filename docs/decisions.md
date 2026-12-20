@@ -4,6 +4,20 @@ Chaque choix structurant : le contexte, les options envisagées, la décision et
 
 ---
 
+## D29 · Une page « Qui ressemble à qui ? », sans familles d'athlètes (2026-12-20)
+
+**Contexte.** L'embedding d'athlète (D28) retrouve 54 % des athlètes d'une saison à l'autre, et ses voisins
+sont assez stables (81 % communs d'un entraînement à l'autre).
+
+**Options.** (a) Rien sur le site ; (b) des familles nommées (« sprinteurs », « tireurs »…) ; (c) les plus proches
+voisins de chaque athlète.
+
+**Décision (prise avec l'auteur).** (c). Le test contre des athlètes fictifs ne montre pas de familles : les
+afficher inventerait une structure. La page indique combien des 3 réseaux sont d'accord.
+
+**Cadre.** `similar.json` est figé sur 2025-26 et produit à la main (`research/race_lm/evaluate.py`). Le site et le
+cron ne dépendent toujours pas de PyTorch.
+
 ## D28 · Un mini-transformer sur les séquences de course, dans `research/` (2026-12-20)
 
 **Contexte.** Le projet n'avait aucun réseau de neurones entraîné par l'auteur. But : des profils

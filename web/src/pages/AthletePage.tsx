@@ -1,13 +1,14 @@
 import { Link, useParams } from 'react-router-dom';
-import { AthleteRelay, AthleteSheet, Measure, RelaySide, ShootingSide, useJson } from '../lib/data';
+import { AthleteRelay, AthleteSheet, Measure, RelaySide, ShootingSide, Similar, useJson } from '../lib/data';
 import { behind, dayParis, displayName, fr1, NAT_FR, ord, season, signed, venue } from '../lib/format';
 import { AthleteDebrief } from '../components/Debriefs';
 import { TargetLegend, Targets } from '../components/Targets';
-import { Head, PageHead } from '../components/ui';
+import { Go, Head, PageHead } from '../components/ui';
 
 export function AthletePage() {
   const { id = '' } = useParams();
   const { data: a, error } = useJson<AthleteSheet>(`athletes/${id}.json`);
+  const { data: similar } = useJson<Similar>('similar.json');
   if (error) return <p className="empty">Pas de fiche pour cet athlète cette saison. <Link to="/athletes">Tous les athlètes</Link></p>;
   if (!a) return <div className="skeleton" />;
   const f = a.gender === 'W';
@@ -58,6 +59,9 @@ export function AthletePage() {
           {a.known_races < 4 ? ' ; peu de courses connues, donc estimation encore proche de celle d\'un débutant' : ''}.
           Ski et pas de tir : écart avec le milieu du plateau, négatif = plus rapide.
         </p>
+        {similar?.athletes.some(s => s.id === a.id) && (
+          <p style={{ paddingTop: 14 }}><Go to={`/athletes/similaires?a=${a.id}`}>Les athlètes au profil le plus proche</Go></p>
+        )}
       </section>
 
       <div className="split">

@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { AthleteIndex, AthleteLine, useJson } from '../lib/data';
 import { displayName, season } from '../lib/format';
-import { Head, PageHead, Who } from '../components/ui';
+import { Go, Head, PageHead, Who } from '../components/ui';
 
 type Key = 'wc_rank' | 'points' | 'races' | 'best' | 'podiums' | 'ski_rank' | 'hit_prone' | 'hit_standing';
 // Which way is "best first" for each column.
@@ -44,6 +44,7 @@ export function AthletesPage() {
         Le rang à ski et la réussite au tir sont les niveaux estimés par le modèle de pronostic,
         à partir des courses passées.
       </p>
+      <p><Go to="/athletes/similaires">Qui ressemble à qui ?</Go></p>
       <section>
         <Head title={gender === 'W' ? 'Femmes' : 'Hommes'} aside={`${rows.length} sur ${total} athlètes`} />
         <div className="toolbar">

@@ -1,10 +1,24 @@
 # Lire une course de biathlon comme une phrase
 
 Étude de deep learning sur les données de Biathlon Copilot. Une course est une suite d'événements
-(tour de ski, cinq tirs, tour de ski…). Question : un petit transformer entraîné sans étiquettes sur ces
-suites apprend-il un **profil d'athlète** plus utile que des méthodes simples ?
+(tour de ski, cinq tirs, tour de ski…). Question : un petit transformer entraîné sur ces suites
+apprend-il un **profil d'athlète** plus utile que des méthodes simples ?
 
-**État : étapes 1 à 5 sur 6 terminées** (références, autoencodeur, transformer, embedding, évaluation).
+## En bref
+
+| Question | Réponse |
+|---|---|
+| Prédit-il mieux le prochain tir ? | Non : AUC de 0,612 contre 0,611 pour des arbres de décision |
+| Prédit-il mieux les durées ? | À égalité au ski, un peu mieux au tir (14,4 % d'erreur contre 14,6 %) |
+| Reconnaît-il un athlète d'une saison à l'autre ? | Oui : 54 % au premier rang parmi 117, contre 44 % avec 8 mesures faites à la main |
+| Fait-il mieux qu'une méthode linéaire bien réglée ? | Pas démontré : 54 % contre 52 % (LDA sur les états du transformer et les mesures) |
+| Y a-t-il des familles d'athlètes ? | Rien ne le montre : un continuum l'explique aussi bien |
+
+**Conclusion.** Pour prédire, des arbres suffisent. L'intérêt du transformer est la représentation qu'il apprend,
+utilisée par la page « Qui ressemble à qui ? » du site (`/athletes/similaires`).
+
+**Pour lire le code**, dans l'ordre : `sequences.py`, `baselines.py`, `autoencoder.py`, `transformer.py`,
+`next_event.py`, `contrastive.py`, `athlete.py`, `evaluate.py`.
 
 | Étape | Contenu | État |
 |---|---|---|
@@ -13,7 +27,7 @@ suites apprend-il un **profil d'athlète** plus utile que des méthodes simples 
 | 3 | Mini-transformer causal | ✅ |
 | 4 | Embedding d'athlète (contrastif) | ✅ |
 | 5 | Évaluation complète | ✅ |
-| 6 | Fiche de révision, intégration éventuelle au site | à faire |
+| 6 | Page « Qui ressemble à qui ? » du site | ✅ |
 
 ```bash
 make research        # environ 12 min sur un Mac M1 ; écrit research/results/
@@ -264,12 +278,12 @@ Découpés malgré tout en 4 zones, pour décrire la carte (écarts-types par ra
 
 Carte t-SNE : les voisinages y sont lisibles, pas les distances ni la taille des amas.
 
-- **Les voisins se ressemblent par le ski et le rythme, peu par la réussite.** L'écart entre voisins vaut 39 % de
-  l'écart entre athlètes au hasard pour le ski, 43 à 48 % pour le rythme, mais 81 à 83 % pour la réussite.
+- **Les voisins se ressemblent par le ski et le rythme, peu par la réussite.** L'écart entre voisins vaut 38 % de
+  l'écart entre athlètes au hasard pour le ski, 42 à 49 % pour le rythme, mais 80 à 83 % pour la réussite.
   C'est logique : à l'étape 2, la réussite ne dépendait de l'athlète qu'à 16-19 %.
 - **Le réseau qui n'a vu que les séquences a retrouvé les mesures.** Une simple régression les relit dans ses
   vecteurs : R² de 0,91 à 0,96 pour ski et rythme, 0,76 et 0,81 pour la réussite, 0,52 pour la baisse à ski.
-- **Voisins de même nation** : 8,0 %, contre 3,5 % au hasard. L'effet est réel, sa cause n'est pas établie
+- **Voisins de même nation** : 8,4 %, contre 3,5 % au hasard. L'effet est réel, sa cause n'est pas établie
   (entraînement commun ou niveau de ski proche).
 - **Les voisins sont assez stables** : 81 % des 5 plus proches sont les mêmes d'une graine à l'autre.
 
@@ -288,11 +302,21 @@ Pires cas : Stefansson et Zawol, vers le 50e rang, avec les 3 graines.
   quadratique, contre 1,2 si seul le hasard jouait. Il manque ce qui est commun à une course, sans doute le vent
   et les conditions. C'est la piste d'amélioration principale, plus qu'un réseau plus gros.
 
+## Étape 6 : la page du site
+
+Pour chaque athlète de 2025-26, les 5 plus proches selon la moyenne des 3 réseaux, et combien de réseaux sont
+d'accord (3 sur 3 dans 72 % des cas). La page montre des rangs et des voisins, jamais de « familles », et dit
+ce qu'elle ne sait pas. `evaluate.py` écrit `web/public/data/similar.json` ; le fichier est figé, la mise à
+jour automatique du site ne le touche pas.
+
 ## Limites
 
 - Seuls les athlètes ayant terminé tous leurs tirs sont gardés : les abandons manquent.
 - La médiane de la course n'est connue qu'à la fin. C'est sans effet sur les profils, mais l'épreuve A
   n'est pas un vrai pronostic en direct.
-- La régression et les arbres connaissent le niveau passé de l'athlète. Pour une comparaison juste, le
-  transformer devra le recevoir aussi.
+- Le vent et les conditions manquent, alors qu'ils expliquent sans doute les écarts par course (étape 5).
+- Les données sont petites (6 858 séquences d'entraînement) : ces résultats ne disent rien d'un modèle plus gros
+  avec plus de données.
+- Les saisons de test ont été regardées à chaque étape. Les réglages sont choisis sur la validation, mais deux
+  protocoles ont été corrigés après un premier résultat (étapes 2 et 4).
 - Reconnaître un athlète mesure la stabilité d'un profil, pas son intérêt sportif.
