@@ -4,6 +4,24 @@ Chaque choix structurant : le contexte, les options envisagées, la décision et
 
 ---
 
+## D28 · Un mini-transformer sur les séquences de course, dans `research/` (2026-12-20)
+
+**Contexte.** Le projet n'avait aucun réseau de neurones entraîné par l'auteur. But : des profils
+d'athlètes appris sans étiquettes, et un projet technique défendable de bout en bout.
+
+**Options.** (a) Autoencodeur et clustering de moyennes par athlète ; (b) petit transformer causal
+entraîné de zéro sur les séquences tours + tirs, puis embedding d'athlète ; (c) distillation d'un
+petit LLM rédacteur.
+
+**Décision (prise avec l'auteur).** (b), par étapes courtes, évalué contre des méthodes simples. (c) reste
+une suite possible. Le k-means seul est écarté : sur les profils moyens, la silhouette (0,13 à 0,25)
+ne se distingue pas de celle d'un nuage gaussien de même covariance.
+
+**Cadre.** Code dans `research/`, dépendances dans un groupe optionnel : ni le site ni la collecte n'en
+dépendent. Données gelées au 20 décembre 2026. Détail et résultats : `research/README.md`.
+
+---
+
 ## D27 · Le jeu : paris en pièces virtuelles, ligues entre amis (2026-12-11)
 
 **Contexte.** Rendre le site plus ludique et partageable : chaque joueur reçoit des pièces

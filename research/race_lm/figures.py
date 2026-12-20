@@ -1,0 +1,129 @@
+"""Figures of the study (static PNG, light background, labels in French like the docs)."""
+
+from __future__ import annotations
+
+from pathlib import Path
+
+import matplotlib
+
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt
+import numpy as np
+import polars as pl
+
+INK, MUTED, GRID, AXIS = "#191919", "#666666", "#e7e7e7", "#c2c2c2"
+BLUE, ORANGE = "#257de0", "#f47230"
+plt.rcParams.update({
+    "font.size": 10, "text.color": INK, "axes.labelcolor": MUTED, "xtick.color": MUTED,
+    "ytick.color": INK, "axes.edgecolor": AXIS, "axes.spines.top": False,
+    "axes.spines.right": False, "axes.titlelocation": "left", "axes.titlesize": 12,
+    "axes.titleweight": "bold", "savefig.dpi": 160, "savefig.bbox": "tight",
+})
+
+
+def french(value: float, digits: int) -> str:
+    return f"{value:.{digits}f}".replace(".", ",").replace("-", "−")
+
+
+def next_shot(report: dict, out: Path) -> None:
+    names = {"position": "Moyenne couché / debout", "athlete_rate": "Niveau de l'athlète",
+             "logistic": "Régression logistique", "boosting": "Arbres (boosting)"}
+    scores = report["next_shot"]["test_scores"]
+    fig, ax = plt.subplots(figsize=(7.5, 2.8))
+    for y, key in enumerate(names):
+        s = scores[key]
+        low, high = (1000 * v for v in s["ci95"])
+        mid = 1000 * s["log_loss_minus_athlete_rate"]
+        ax.plot([low, high], [y, y], color=BLUE, lw=2, solid_capstyle="round")
+        ax.plot(mid, y, "o", color=BLUE, ms=8)
+        ax.text(1.02, y, f"AUC {french(s['auc'], 3)}", transform=ax.get_yaxis_transform(),
+                va="center", color=MUTED)
+    ax.axvline(0, color=AXIS, lw=1, zorder=0)
+    ax.set_yticks(range(len(names)), names.values())
+    ax.set_ylim(len(names) - 0.5, -0.5)
+    ax.tick_params(axis="y", length=0)
+    ax.grid(axis="x", color=GRID, lw=0.8)
+    ax.set_axisbelow(True)
+    ax.set_xlabel("Écart de log-loss avec le niveau de l'athlète, × 1000 (à gauche = mieux)")
+    ax.set_title("Prédire le prochain tir")
+    fig.savefig(out)
+    plt.close(fig)
+
+
+def recognise(report: dict, out: Path) -> None:
+    scores = report["recognise_athlete"]["scores"]
+    names = {"ski_only": "Vitesse à ski seule", "pca_2": "ACP, 2 dimensions",
+             "pca_3": "ACP, 3 dimensions", "pca_4": "ACP, 4 dimensions",
+             "pca_6": "ACP, 6 dimensions", "all_8_features": "Les 8 mesures"}
+    fig, ax = plt.subplots(figsize=(7.5, 3.2))
+    values = [100 * scores[k]["test"]["top1"] for k in names]
+    ax.barh(range(len(names)), values, height=0.55, color=BLUE)
+    for y, v in enumerate(values):
+        ax.text(v + 0.8, y, f"{v:.0f} %", va="center")
+    chance = 100 * scores["pca_2"]["test"]["chance_top1"]
+    ax.axvline(chance, color=INK, lw=1)
+    ax.text(chance + 0.6, len(names) - 0.42, f"hasard : {french(chance, 1)} %", color=MUTED,
+            va="center", fontsize=9)
+    ax.set_yticks(range(len(names)), names.values())
+    ax.set_ylim(len(names) - 0.2, -0.6)
+    ax.tick_params(axis="y", length=0)
+    ax.set_xlim(0, max(values) * 1.15)
+    ax.set_xlabel("Athlètes retrouvés au premier rang, de 2024-25 à 2025-26 (%)")
+    ax.set_title("Reconnaître un athlète d'une saison à l'autre")
+    fig.savefig(out)
+    plt.close(fig)
+
+
+def athlete_map(report: dict, codes: np.ndarray, meta: pl.DataFrame, out: Path) -> None:
+    rows = meta.with_row_index("row").filter(pl.col("season") == "2526")
+    people = [(part["name"][0], part["category"][0], part.height,
+               codes[part["row"].to_numpy(), :2].mean(0))
+              for _, part in rows.group_by("ibu_id", maintain_order=True) if part.height >= 10]
+    points = np.stack([p[3] for p in people])
+    fig, ax = plt.subplots(figsize=(7.5, 5.5))
+    for category, color, label in (("SW", BLUE, "Femmes"), ("SM", ORANGE, "Hommes")):
+        at = [i for i, p in enumerate(people) if p[1] == category]
+        ax.scatter(*points[at].T, s=52, color=color, edgecolor="white", lw=1, label=label)
+    explained = report["recognise_athlete"]["pca_explained"]
+    # Wording read from the loadings in step1.json; check it if the data change.
+    ax.set_xlabel("← tire vite, skie vite          tire lentement, skie lentement →\n"
+                  f"Axe 1 ({100 * explained[0]:.0f} % de la variance)")
+    ax.set_ylabel(f"Axe 2 ({100 * explained[1]:.0f} %)\n"
+                  "← plutôt skieur          plutôt tireur rapide →")
+    ax.tick_params(axis="y", colors=MUTED)
+    ax.grid(color=GRID, lw=0.8)
+    ax.set_axisbelow(True)
+    ax.legend(frameon=False, loc="upper left", bbox_to_anchor=(0, 1.0), ncols=2)
+    ax.margins(0.1)
+    ax.set_title("Profils moyens 2025-26 (ACP, au moins 10 courses)")
+    label_outliers(ax, points, [p[0].title() for p in people])
+    fig.savefig(out)
+    plt.close(fig)
+
+
+def label_outliers(ax, points: np.ndarray, names: list[str], count: int = 12) -> None:
+    """Name the points furthest from the middle, only where the text covers nothing."""
+    fig = ax.figure
+    fig.canvas.draw()
+    pixels = ax.transData.transform(points)
+    taken = [ax.get_legend().get_window_extent()]
+    z = (points - points.mean(0)) / points.std(0)
+    for i in np.argsort(-np.linalg.norm(z, axis=1)):
+        for shift, align in ((7, "left"), (-7, "right")):
+            text = ax.annotate(names[i], points[i], xytext=(shift, 0), fontsize=8,
+                               textcoords="offset points", va="center", ha=align)
+            box = text.get_window_extent()
+            covered = any(box.padded(4).contains(*xy) for j, xy in enumerate(pixels) if j != i)
+            inside = ax.bbox.contains(box.x0, box.y0) and ax.bbox.contains(box.x1, box.y1)
+            if inside and not covered and not any(box.overlaps(t) for t in taken):
+                taken.append(box)
+                break
+            text.remove()
+        if len(taken) > count:
+            return
+
+
+def step1(report: dict, codes: np.ndarray, meta: pl.DataFrame, results: Path) -> None:
+    next_shot(report, results / "step1_next_shot.png")
+    recognise(report, results / "step1_recognise.png")
+    athlete_map(report, codes, meta, results / "step1_map.png")
