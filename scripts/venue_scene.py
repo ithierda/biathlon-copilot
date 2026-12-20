@@ -181,7 +181,7 @@ def raster(spec: dict, frame: Frame, x0: float, z0: float, nx: int, nz: int, ste
     crs, res, cap = spec["crs"], spec["res"], spec.get("max", 2000)
     chunk = max(16, int(cap * res / step) - 8)
     if crs != 4326:
-        from pyproj import Transformer          # only for venues whose service needs a projected grid
+        from pyproj import Transformer  # only for venues whose service needs a projected grid
         to = Transformer.from_crs(4326, crs, always_xy=True).transform
     for j in range(0, nz, chunk):
         for i in range(0, nx, chunk):
@@ -195,9 +195,9 @@ def raster(spec: dict, frame: Frame, x0: float, z0: float, nx: int, nz: int, ste
             if crs != 4326:     # on the service's own pixel grid, for services that return their native pixels
                 minx, miny = math.floor(minx / r) * r, math.floor(miny / r) * r
                 maxx, maxy = math.ceil(maxx / r) * r, math.ceil(maxy / r) * r
-            pw, ph = (int(math.ceil((maxx - minx) / r)), int(math.ceil((maxy - miny) / r)))
-            box = dict(minx=minx, miny=miny, maxx=maxx, maxy=maxy) if spec.get("axis") != "yx" else \
-                dict(minx=miny, miny=minx, maxx=maxy, maxy=maxx)
+            pw, ph = (math.ceil((maxx - minx) / r), math.ceil((maxy - miny) / r))
+            box = {"minx": minx, "miny": miny, "maxx": maxx, "maxy": maxy} if spec.get("axis") != "yx" else \
+                {"minx": miny, "miny": minx, "maxx": maxy, "maxy": maxx}
             url = spec["url"].format(**box, w=pw, h=ph)
             req = urllib.request.Request(url, headers={"User-Agent": AGENT})
             with urllib.request.urlopen(req, timeout=300) as resp:
@@ -239,7 +239,7 @@ def km_tiles(spec: dict, frame: Frame, x0: float, z0: float, nx: int, nz: int, s
     px, py = to(*frame.lonlat(gx, gz))
     e0, e1 = int(px.min() // 1000), int(px.max() // 1000)
     n0, n1 = int(py.min() // 1000), int(py.max() // 1000)
-    k = int(round(1000 / spec["res"]))
+    k = round(1000 / spec["res"])
     mosaic = np.full(((n1 - n0 + 1) * k, (e1 - e0 + 1) * k), np.nan, dtype=np.float32)
     for e in range(e0, e1 + 1):
         for n in range(n0, n1 + 1):
@@ -560,7 +560,7 @@ def surveyed(name: str, frame: Frame, feats: dict) -> dict:
     xz = lambda p: [round(c, 1) for c in frame.xz(p[0], p[1])]
     st, c = v["stadium"], v["course"]
     out = fitted([xz(p) for p in c["loop"]], [], feats["trails"], feats["buildings"])
-    length = sum(math.dist(a, b) for a, b in zip(out, out[1:]))
+    length = sum(math.dist(a, b) for a, b in itertools.pairwise(out))
     return {"course": {"out": out, "finish": [xz(p) for p in c.get("finish", [])], "whole": True},
             "stadium": {"firing": [xz(p) for p in st["firing_line"]], "targets": xz(st["targets"])},
             "edition": v.get("edition", ""), "official_m": c.get("official_m"), "traced_m": round(length)}
