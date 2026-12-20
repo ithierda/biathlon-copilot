@@ -127,3 +127,32 @@ def step1(report: dict, codes: np.ndarray, meta: pl.DataFrame, results: Path) ->
     next_shot(report, results / "step1_next_shot.png")
     recognise(report, results / "step1_recognise.png")
     athlete_map(report, codes, meta, results / "step1_map.png")
+
+
+def step2(report: dict, results: Path) -> None:
+    dims = report["dims"]
+    ks = [int(k) for k in dims]
+    models = {"pca": ("ACP", INK), "ae": ("Autoencodeur", BLUE),
+              "dae": ("Autoencodeur débruiteur", ORANGE)}
+    panels = (
+        ("Erreur de reconstruction (plus bas = mieux)", lambda r: r["mse"]["test"]),
+        ("Athlètes retrouvés au premier rang (%)", lambda r: 100 * r["profile"]["top1_test"]),
+    )
+    fig, axes = plt.subplots(1, 2, figsize=(9.5, 3.6))
+    for ax, (title, score) in zip(axes, panels, strict=True):
+        for name, (label, color) in models.items():
+            ax.plot(ks, [score(m[name]) for m in dims.values()], "o-", color=color, lw=2, ms=7,
+                    mec="white", label=label)
+        ax.set_title(title, fontsize=10.5)
+        ax.set_xticks(ks)
+        ax.set_xlabel("Dimensions du code")
+        ax.set_ylim(0)
+        ax.tick_params(axis="y", colors=MUTED)
+        ax.grid(axis="y", color=GRID, lw=0.8)
+        ax.set_axisbelow(True)
+    handles, labels = axes[0].get_legend_handles_labels()
+    fig.legend(handles, labels, frameon=False, loc="lower center", ncols=3,
+               bbox_to_anchor=(0.5, -0.09))
+    fig.tight_layout()
+    fig.savefig(results / "step2_autoencoder.png")
+    plt.close(fig)

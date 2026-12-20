@@ -4,19 +4,19 @@
 (tour de ski, cinq tirs, tour de ski…). Question : un petit transformer entraîné sans étiquettes sur ces
 suites apprend-il un **profil d'athlète** plus utile que des méthodes simples ?
 
-**État : étape 1 sur 6 terminée** (données et références). Aucun réseau n'est encore entraîné.
+**État : étapes 1 et 2 sur 6 terminées** (références, autoencodeur). Le transformer reste à faire.
 
 | Étape | Contenu | État |
 |---|---|---|
 | 1 | Séquences, découpage, références simples | ✅ |
-| 2 | Autoencodeur | à faire |
+| 2 | Autoencodeur | ✅ |
 | 3 | Mini-transformer causal | à faire |
 | 4 | Embedding d'athlète (contrastif) | à faire |
 | 5 | Évaluation complète | à faire |
 | 6 | Fiche de révision, intégration éventuelle au site | à faire |
 
 ```bash
-make research        # environ 30 s sur un Mac M1 ; écrit research/results/
+make research        # environ 3 min sur un Mac M1 ; écrit research/results/
 ```
 
 ## Données
@@ -40,7 +40,7 @@ médian de 0,45 %. Les fautes sont identiques à l'API sur 99,98 % des 46 356 pa
 **Découpage par date**, jamais au hasard : entraînement 2022-24 (6 858 séquences), validation 2024-25
 (3 507), test 2025-27 (4 692). Un découpage au hasard laisserait le modèle voir le futur d'un athlète.
 
-## Deux épreuves, et les scores à battre
+## Étape 1 : deux épreuves, et les scores à battre
 
 ### A. Prédire le prochain tir
 
@@ -83,6 +83,45 @@ place à prendre pour un embedding appris.
 ![Carte des profils](results/step1_map.png)
 
 La carte montre un nuage continu, sans familles séparées.
+
+## Étape 2 : l'autoencodeur
+
+**Question.** À nombre de dimensions égal, un autoencodeur non linéaire décrit-il mieux un athlète que l'ACP ?
+
+**Réseau.** 8 mesures → 64 neurones → code de 2 à 6 nombres → 64 neurones → 8 mesures. 1 400 à 1 900
+paramètres, 5 graines par réglage. La version « débruiteur » reçoit une entrée bruitée et doit rendre l'entrée propre.
+
+| Dimensions | Erreur ACP | Erreur autoencodeur | Erreur débruiteur | 1er rang ACP | 1er rang autoencodeur | 1er rang débruiteur |
+|---|---|---|---|---|---|---|
+| 2 | 0,537 | **0,467** | 0,470 | 8 % | 10 % | 10 % |
+| 3 | 0,405 | **0,321** | 0,336 | 15 % | 18 % | 18 % |
+| 4 | 0,276 | **0,213** | 0,236 | 23 % | 24 % | 25 % |
+| 6 | 0,101 | **0,054** | 0,081 | **36 %** | 28 % | 36 % |
+
+![Autoencodeur contre ACP](results/step2_autoencoder.png)
+
+**Résultat.** L'autoencodeur **reconstruit mieux** (13 à 47 % d'erreur en moins), mais **ne reconnaît pas
+mieux les athlètes**. Aucun écart en sa faveur n'est significatif, et à 6 dimensions la version simple fait
+moins bien. Les 8 mesures brutes (44 %) restent devant.
+
+**Pourquoi.** Reconstruire une course, c'est aussi reconstruire son hasard. Part de chaque mesure qui vient de
+l'athlète plutôt que de la course (entraînement) :
+
+| Ski | 1er tir couché / debout | Rythme couché / debout | Baisse de vitesse | Réussite couché / debout |
+|---|---|---|---|---|
+| 69 % | 51 / 53 % | 51 / 49 % | 24 % | 16 / 19 % |
+
+La réussite sur une course est surtout du bruit, mais la perte de reconstruction lui donne autant de poids
+qu'à la vitesse à ski. Il faut une perte qui récompense ce qui **se répète d'une course à l'autre** : c'est
+l'apprentissage contrastif de l'étape 4.
+
+**Un piège évité.** Une première mesure donnait l'autoencodeur gagnant (30 % contre 23 % à 4 dimensions). Elle
+moyennait les courses après décodage. Or la moyenne de points d'une surface courbe sort de cette surface :
+le profil portait plus de 4 nombres. La mesure retenue moyenne d'abord les courses, puis encode. Les autres
+variantes sont dans `results/step2.json`. Le protocole a été corrigé après avoir vu ces premiers résultats.
+
+**Contrôle.** Sans fonction d'activation, l'autoencodeur retrouve l'erreur de l'ACP (0,276 à 4 dimensions) :
+la boucle d'entraînement est saine.
 
 ## Limites
 

@@ -152,6 +152,7 @@ def next_shot(seqs: Sequences) -> dict:
 
 # --- Task B: recognise an athlete ------------------------------------------------------
 
+PAIRS = {"val": ("2324", "2425"), "test": ("2425", "2526")}     # (known season, asked season)
 FEATURES = ("ski", "ski_fade", "first_shot_P", "first_shot_S", "tempo_P", "tempo_S",
             "hit_P", "hit_S")
 
@@ -185,8 +186,11 @@ def season_profiles(vectors: np.ndarray, meta: pl.DataFrame, season: str) -> dic
             if part.height >= MIN_RACES}
 
 
-def retrieval(vectors: np.ndarray, meta: pl.DataFrame, gallery: str, query: str) -> dict:
-    """Rank last season's profiles by distance to this season's; where is the same athlete?
+def retrieval_ranks(vectors: np.ndarray, meta: pl.DataFrame, gallery: str, query: str
+                    ) -> tuple[np.ndarray, np.ndarray]:
+    """(rank of the right athlete, number of candidates), one entry per athlete asked.
+
+    Rank last season's profiles by distance to this season's; where is the same athlete?
 
     Candidates share the athlete's gender: telling men from women is not the question.
     """
@@ -200,7 +204,11 @@ def retrieval(vectors: np.ndarray, meta: pl.DataFrame, gallery: str, query: str)
         distance = np.linalg.norm(np.stack([known[a] for a in rivals]) - profile, axis=1)
         ranks.append(1 + int((distance < distance[rivals.index(athlete)]).sum()))
         sizes.append(len(rivals))
-    ranks, sizes = np.array(ranks), np.array(sizes)
+    return np.array(ranks), np.array(sizes)
+
+
+def retrieval(vectors: np.ndarray, meta: pl.DataFrame, gallery: str, query: str) -> dict:
+    ranks, sizes = retrieval_ranks(vectors, meta, gallery, query)
     return {"athletes": len(ranks), "candidates": float(sizes.mean()),
             "top1": float((ranks == 1).mean()), "top5": float((ranks <= 5).mean()),
             "mrr": float((1 / ranks).mean()),
@@ -208,17 +216,22 @@ def retrieval(vectors: np.ndarray, meta: pl.DataFrame, gallery: str, query: str)
             "chance_top5": float((np.minimum(5, sizes) / sizes).mean())}
 
 
-def recognise(seqs: Sequences) -> tuple[dict, np.ndarray, PCA]:
+def scaled_vectors(seqs: Sequences) -> np.ndarray:
+    """Race vectors with gaps filled and unit variance, both learnt on the training split."""
     raw = race_vectors(seqs)
     train = (seqs.meta["split"] == "train").to_numpy()
     raw = np.where(np.isnan(raw), np.nanmedian(raw[train], 0), raw)
-    scaled = StandardScaler().fit(raw[train]).transform(raw)
+    return StandardScaler().fit(raw[train]).transform(raw)
+
+
+def recognise(seqs: Sequences) -> tuple[dict, np.ndarray, PCA]:
+    scaled = scaled_vectors(seqs)
+    train = (seqs.meta["split"] == "train").to_numpy()
     pca = PCA().fit(scaled[train])
     codes = pca.transform(scaled)
     spaces = {"ski_only": scaled[:, :1], "all_8_features": scaled,
               **{f"pca_{k}": codes[:, :k] for k in (2, 3, 4, 6)}}
-    pairs = {"val": ("2324", "2425"), "test": ("2425", "2526")}
-    scores = {name: {s: retrieval(v, seqs.meta, *p) for s, p in pairs.items()}
+    scores = {name: {s: retrieval(v, seqs.meta, *p) for s, p in PAIRS.items()}
               for name, v in spaces.items()}
     return ({"scores": scores,
              "pca_explained": [float(v) for v in pca.explained_variance_ratio_],
