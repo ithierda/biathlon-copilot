@@ -11,6 +11,7 @@ import { ForecastPage } from './pages/ForecastPage';
 import { EtSiPage, EtSiRace } from './pages/EtSiPage';
 import { AthletesPage } from './pages/AthletesPage';
 import { AthletePage } from './pages/AthletePage';
+import { SimilarPage } from './pages/SimilarPage';
 import { GamePage } from './pages/GamePage';
 import './styles.css';
 
@@ -39,6 +40,7 @@ ReactDOM.createRoot(document.getElementById('root')!).render(
           <Route path="et-si" element={<EtSiPage />} />
           <Route path="et-si/:id" element={<EtSiRace />} />
           <Route path="athletes" element={<AthletesPage />} />
+          <Route path="athletes/similaires" element={<SimilarPage />} />
           <Route path="athletes/:id" element={<AthletePage />} />
           <Route path="jeu" element={<GamePage />} />
           {['chat', 'sous-le-capot'].map(p => (

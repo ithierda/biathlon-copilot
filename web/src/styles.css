@@ -277,6 +277,24 @@ tr.is-edited td { background: var(--area); }
   .search { flex: 1; }
 }
 
+/* ---------- similar athletes ---------- */
+.search select { font: 500 15px var(--sans); color: var(--ink); background: var(--sheet); border: 1px solid var(--contour); border-radius: 0; padding: 8px 10px; min-height: 40px; max-width: 100%; }
+.search select:focus-visible { outline: 2px solid var(--red); outline-offset: 1px; }
+.simmap { display: block; width: 100%; height: auto; max-height: 560px; margin-top: 14px; }
+.simmap circle { fill: var(--contour); cursor: pointer; }
+.simmap circle:hover { fill: var(--ink); }
+.simmap .is-near circle { fill: var(--ink); }
+.simmap .is-me circle { fill: var(--red); }
+.simmap text { font: 700 11px var(--mono); fill: var(--on-ink); text-anchor: middle; pointer-events: none; }
+@media (max-width: 960px) {
+  .simmap circle { r: 9px; }
+  .simmap .is-near circle { r: 19px; }
+  .simmap .is-me circle { r: 17px; }
+  .simmap text { font-size: 24px; }
+}
+.t tr.is-me td { border-bottom-color: var(--ink); }
+.t tr.is-me .who { font-weight: 800; color: var(--red); }
+
 /* ---------- debriefs ---------- */
 .debrief { display: flex; gap: 32px; padding: 14px 0; border-bottom: 1px solid var(--rule); }
 .debrief__who { width: 300px; flex: none; display: flex; gap: 14px; align-items: baseline; }

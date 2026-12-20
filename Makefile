@@ -1,4 +1,4 @@
-.PHONY: install collect collect-shots collect-offline predict eval replay export check test lint web
+.PHONY: install collect collect-shots collect-offline predict eval replay export research check test lint web
 
 install:
 	uv sync
@@ -27,6 +27,13 @@ export:           ## warehouse -> web/public/data/*.json
 web:              ## local dev server on http://127.0.0.1:5173
 	npm --prefix web run dev -- --host 127.0.0.1
 
+research:         ## deep learning study: baselines, autoencoders, transformer, embedding, evaluation (about 12 min)
+	uv run --group research python -m research.race_lm.baselines
+	uv run --group research python -m research.race_lm.autoencoder
+	uv run --group research python -m research.race_lm.next_event
+	uv run --group research python -m research.race_lm.athlete
+	uv run --group research python -m research.race_lm.evaluate
+
 check:            ## data-quality report
 	uv run python scripts/check_warehouse.py
 
@@ -34,4 +41,4 @@ test:
 	uv run pytest -q
 
 lint:
-	uv run ruff check pipeline scripts tests
+	uv run ruff check pipeline scripts tests research

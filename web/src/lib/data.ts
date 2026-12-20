@@ -197,6 +197,15 @@ export interface AthleteSheet extends Omit<AthleteLine, 'ski_rank' | 'hit_prone'
   relay?: AthleteRelay | null;
 }
 
+// ---- Similar athletes (research/race_lm/evaluate.py, frozen: not part of the data cron) ----
+export interface SimilarAthlete {
+  id: string; name: string; nat: string; gender: 'W' | 'M'; races: number;
+  ranks: number[];                          // ski, first shot, tempo, prone, standing; 1 = best
+  x: number; y: number;
+  near: { id: string; votes: number }[];    // votes: how many of the 3 networks agree
+}
+export interface Similar { season: string; athletes: SimilarAthlete[] }
+
 // ---- Coach agent (`copilot debrief`): one short text per athlete of a finished race ----
 export interface DebriefItem {
   ibu_id: string; name: string; nat: string; rank: number; angle: string;

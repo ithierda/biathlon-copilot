@@ -28,6 +28,7 @@ Calendrier, résultats balle par balle, pronostics chiffrés et simulateur « Et
 - **Résultats** : le classement complet de chaque course, avec les **5 cibles de chaque passage** au tir (disque plein si touchée, anneau si manquée).
 - **Pronostics** : probabilités de victoire, de podium et de top 10, place probable, fautes attendues. Chaque pronostic s'accompagne d'un court texte écrit par un LLM, et après la course il reste affiché à côté du résultat.
 - **Athlètes** : une fiche par athlète de la saison. Vitesse à ski, temps au pas de tir et réussite au tir, chacun situé dans le plateau ; réussite balle par balle, cadence de tir, dernières courses. Tout est calculé en Python, sans LLM.
+- **Qui ressemble à qui ?** : les cinq profils les plus proches de chaque athlète, d'après un mini-transformer entraîné de zéro sur les courses ([étude complète](research/README.md), comparée à des méthodes simples).
 - **Débriefs** : après chaque course individuelle, un court texte par athlète (les six premiers et le meilleur Français) dit ce qui a fait le résultat : le ski, le tir, ce que les fautes ont coûté, l'écart avec le pronostic.
 - **Et si… ?** : sur une course terminée, on clique sur une cible pour la changer, et le classement est recalculé avec le **vrai temps de boucle de pénalité** de chaque athlète ce jour-là.
 - **Le modèle est-il bon ?** : les scores du backtest, la courbe de calibration et le comparatif des LLM sont publiés sur le site, mis à jour automatiquement.
@@ -152,7 +153,8 @@ pipeline/copilot/
   whatif.py    « Et si » (référence Python)
 web/           site Vite + React + TypeScript (PWA)
 data/          entrepôt Parquet, évals, journaux LLM
-docs/          décisions (D1–D15) et exploration des données
+research/      étude de deep learning : autoencodeur, transformer, embedding d'athlète
+docs/          décisions (D1–D29) et exploration des données
 .github/       collecte + pronostics + narration (cron), CI, éval des LLM
 ```
 
