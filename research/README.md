@@ -4,7 +4,7 @@
 (tour de ski, cinq tirs, tour de ski…). Question : un petit transformer entraîné sans étiquettes sur ces
 suites apprend-il un **profil d'athlète** plus utile que des méthodes simples ?
 
-**État : étapes 1 à 4 sur 6 terminées** (références, autoencodeur, transformer, embedding).
+**État : étapes 1 à 5 sur 6 terminées** (références, autoencodeur, transformer, embedding, évaluation).
 
 | Étape | Contenu | État |
 |---|---|---|
@@ -12,11 +12,11 @@ suites apprend-il un **profil d'athlète** plus utile que des méthodes simples 
 | 2 | Autoencodeur | ✅ |
 | 3 | Mini-transformer causal | ✅ |
 | 4 | Embedding d'athlète (contrastif) | ✅ |
-| 5 | Évaluation complète | à faire |
+| 5 | Évaluation complète | ✅ |
 | 6 | Fiche de révision, intégration éventuelle au site | à faire |
 
 ```bash
-make research        # environ 11 min sur un Mac M1 ; écrit research/results/
+make research        # environ 12 min sur un Mac M1 ; écrit research/results/
 ```
 
 ## Données
@@ -228,6 +228,65 @@ moyen entre deux courses au hasard vaut 0,9998 (0,05 avec négatifs), et le prem
   (régularisation fixée à la main) ; une fois celle-ci estimée, l'écart disparaît presque.
 - 172 des 190 athlètes étaient déjà dans les saisons d'entraînement. Sur les 18 nouveaux, le premier rang tombe à
   30 % : le modèle se généralise moins bien, mais 18 athlètes ne suffisent pas pour un chiffre fiable.
+
+## Étape 5 : l'évaluation complète
+
+241 athlètes de la saison 2025-26 (au moins 5 courses), jamais utilisée pour l'entraînement. Aucun réseau
+n'est réentraîné ici (`evaluate.py`, environ 30 s).
+
+### Y a-t-il des familles d'athlètes ? Rien ne le montre
+
+K-means renvoie toujours des groupes. On compare donc les vrais athlètes à des **athlètes fictifs tirés d'un
+continuum** (même moyenne, même dispersion, même bruit de course), passés dans le même réseau.
+
+![Groupes](results/step5_clusters.png)
+
+- **De 2 à 7 groupes, la silhouette réelle (0,15 à 0,16) reste dans la zone des athlètes fictifs.** À 8 groupes
+  elle dépasse un peu (0,167 contre 0,157), mais c'est 1 dépassement sur 14 comparaisons.
+- **Le test sait voir de vrais groupes** : si 4 groupes portent la moitié de la variance, la silhouette les
+  détecte dans 70 à 95 % des cas. Des groupes plus discrets pourraient lui échapper. Le second critère
+  (mêmes groupes sur deux moitiés) détecte mal, il ne prouve rien seul.
+- **Un piège évité** : comparée à un simple nuage gaussien dans l'espace de l'embedding, la silhouette paraît
+  significative dès 3 groupes. Les athlètes fictifs montrent que c'est le réseau qui crée cette forme.
+
+Découpés malgré tout en 4 zones, pour décrire la carte (écarts-types par rapport à la moyenne du même sexe) :
+
+| Zone | Athlètes | Trait principal | Exemples proches du centre |
+|---|---|---|---|
+| Skieurs rapides | 60 | ski 1,1 plus rapide | Wright, Claude Fabien, Grotian |
+| Tireurs rapides | 57 | rythme de tir 1,0 à 1,2 plus rapide | Sidorowicz, Dmytrenko, Knotten |
+| Plus lents partout | 51 | ski 1,3 plus lent, tir 0,7 à 0,9 plus lent | Makarov, Morton, Bouvard |
+| Milieu | 73 | proche de la moyenne | Repinc, Lie, Strolia |
+
+### Que contient l'embedding ?
+
+![Carte](results/step5_map.png)
+
+Carte t-SNE : les voisinages y sont lisibles, pas les distances ni la taille des amas.
+
+- **Les voisins se ressemblent par le ski et le rythme, peu par la réussite.** L'écart entre voisins vaut 39 % de
+  l'écart entre athlètes au hasard pour le ski, 43 à 48 % pour le rythme, mais 81 à 83 % pour la réussite.
+  C'est logique : à l'étape 2, la réussite ne dépendait de l'athlète qu'à 16-19 %.
+- **Le réseau qui n'a vu que les séquences a retrouvé les mesures.** Une simple régression les relit dans ses
+  vecteurs : R² de 0,91 à 0,96 pour ski et rythme, 0,76 et 0,81 pour la réussite, 0,52 pour la baisse à ski.
+- **Voisins de même nation** : 8,0 %, contre 3,5 % au hasard. L'effet est réel, sa cause n'est pas établie
+  (entraînement commun ou niveau de ski proche).
+- **Les voisins sont assez stables** : 81 % des 5 plus proches sont les mêmes d'une graine à l'autre.
+
+### Qui n'est pas reconnu ?
+
+Les profils moyens. Le tiers le plus ordinaire est retrouvé à 42 %, le tiers le plus atypique à 67 %.
+Pires cas : Stefansson et Zawol, vers le 50e rang, avec les 3 graines.
+
+### Les probabilités de tir sont-elles fiables ?
+
+![Calibration](results/step5_calibration.png)
+
+- **Oui en moyenne.** Quand le transformer annonce 70 %, on observe 72 % ; pour 92 %, 92 %. Écart moyen :
+  0,6 point, contre 0,35 pour un modèle parfait soumis au seul hasard.
+- **Non course par course.** La réussite d'une course s'écarte de la prévision de 2,9 points en moyenne
+  quadratique, contre 1,2 si seul le hasard jouait. Il manque ce qui est commun à une course, sans doute le vent
+  et les conditions. C'est la piste d'amélioration principale, plus qu'un réseau plus gros.
 
 ## Limites
 

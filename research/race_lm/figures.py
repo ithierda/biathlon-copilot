@@ -246,3 +246,73 @@ def step4(report: dict, results: Path) -> None:
               frameon=False, loc="upper center", bbox_to_anchor=(0.3, 1.15), ncols=3)
     fig.savefig(results / "step4_recognise.png")
     plt.close(fig)
+
+
+def step5(report: dict, results: Path) -> None:
+    _athlete_maps(report, results / "step5_map.png")
+    _clusters(report, results / "step5_clusters.png")
+    _calibration(report, results / "step5_calibration.png")
+
+
+def _athlete_maps(report: dict, out: Path) -> None:
+    """The same map three times, coloured by one quality each; blue is always the good side."""
+    from matplotlib.colors import LinearSegmentedColormap
+
+    diverging = LinearSegmentedColormap.from_list("div", [ORANGE, "#dcdcdc", BLUE])
+    points = np.array(report["map"])
+    z = np.array([p["measures"] for p in report["people"]])
+    panels = (("Vitesse à ski", -z[:, 0]), ("Rythme de tir", -z[:, 4:6].mean(1)),
+              ("Réussite au tir", z[:, 6:8].mean(1)))
+    fig, axes = plt.subplots(1, 3, figsize=(11, 4.1))
+    for ax, (title, value) in zip(axes, panels, strict=True):
+        image = ax.scatter(*points.T, c=value, cmap=diverging, vmin=-2, vmax=2, s=34,
+                           edgecolor="white", lw=0.6)
+        ax.set_title(title, fontsize=10.5)
+        ax.set_xticks([])
+        ax.set_yticks([])
+        for spine in ax.spines.values():
+            spine.set_visible(False)
+    bar = fig.colorbar(image, ax=axes, shrink=0.7, ticks=[-2, 0, 2])
+    bar.ax.set_yticklabels(["faible", "moyen", "fort"])
+    fig.savefig(out)
+    plt.close(fig)
+
+
+def _clusters(report: dict, out: Path) -> None:
+    result = report["clustering"]
+    panels = (("silhouette", "Séparation des groupes (silhouette)"),
+              ("half_agreement", "Mêmes groupes sur deux moitiés ? (Rand ajusté)"))
+    fig, axes = plt.subplots(1, 2, figsize=(10, 3.5))
+    for ax, (name, title) in zip(axes, panels, strict=True):
+        r = result[name]
+        ax.fill_between(result["k"], r["no_groups_low"], r["no_groups_high"], color=GRID, lw=0,
+                        label="Athlètes fictifs, sans groupes (95 %)")
+        ax.plot(result["k"], r["planted"], "o-", color=ORANGE, lw=2, ms=6, mec="white",
+                label="Athlètes fictifs, 4 vrais groupes")
+        ax.plot(result["k"], r["real"], "o-", color=BLUE, lw=2, ms=7, mec="white",
+                label="Vrais athlètes")
+        ax.set_title(title, fontsize=10.5)
+        ax.set_xlabel("Nombre de groupes demandé")
+        ax.grid(axis="y", color=GRID, lw=0.8)
+        ax.set_axisbelow(True)
+    handles, labels = axes[0].get_legend_handles_labels()
+    fig.tight_layout(rect=(0, 0, 1, 0.9), w_pad=2)
+    fig.legend(handles, labels, frameon=False, loc="upper center", ncols=3)
+    fig.savefig(out)
+    plt.close(fig)
+
+
+def _calibration(report: dict, out: Path) -> None:
+    fig, ax = plt.subplots(figsize=(4.8, 4.3))
+    ax.plot([68, 94], [68, 94], color=AXIS, lw=1, label="Prévision parfaite")
+    for name, label, color in (("trees", "Arbres", ORANGE), ("gpt", "Transformer", BLUE)):
+        c = report["calibration"][name]
+        ax.plot(100 * np.array(c["predicted"]), 100 * np.array(c["observed"]), "o-", color=color,
+                lw=2, ms=7, mec="white", label=label)
+    ax.set_xlabel("Réussite annoncée (%)")
+    ax.set_ylabel("Réussite observée (%)")
+    ax.grid(color=GRID, lw=0.8)
+    ax.set_axisbelow(True)
+    ax.legend(frameon=False, loc="upper left")
+    fig.savefig(out)
+    plt.close(fig)
