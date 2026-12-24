@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-23T23:31:58+00:00",
+ "generated_at": "2026-12-24T12:38:22+00:00",
  "rows": {
   "events": 51,
   "races": 347,
@@ -12,7 +12,7 @@
   "athletes": 539
  },
  "requests": {
-  "network": 14,
+  "network": 15,
   "cache": 236
  }
 }
